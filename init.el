@@ -1,6 +1,6 @@
 ;; -*- lexical-binding: t; -*-
 
-;;; System Type Helpers
+(require 'cl-lib)
 
 (defun my-macos-p ()
   (eq system-type 'darwin))
@@ -11,31 +11,30 @@
 (defun my-windows-p ()
   (eq system-type 'windows-nt))
 
-;;; Emacs
-
 ;; https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-goes-to-the-next-file-of-the-current-directory
-(defvar my-find-next-file-repeat-map
+(defvar my-emacs/find-next-file--repeat-map
   (let ((map (make-sparse-keymap)))
-    (define-key map (kbd "N") #'my-find-next-file)
-    (define-key map (kbd "P")
-                (lambda ()
-                  (interactive)
-                  (my-find-next-file -1)))
+    (define-key map (kbd "]") (lambda () (interactive) (my-emacs/find-next-file--move)))
+    (define-key map (kbd "[") (lambda () (interactive) (my-emacs/find-next-file--move t)))
     map))
 
-(defun my-find-next-file (&optional backward)
-  "Find the next file (by name) in the current directory.
+(defun my-emacs/find-next-file--move (&optional backward)
+  (unless buffer-file-name
+    (user-error "Current buffer is not visiting a file"))
+  (let* ((file (expand-file-name buffer-file-name))
+         (directory-listing-full (directory-files (file-name-directory file) t))
+         (directory-listing-clean (cl-remove-if #'file-directory-p directory-listing-full))
+         (pos (cl-position file directory-listing-clean :test #'equal)))
+    (unless pos
+      (user-error "Current file is not in the directory listing"))
+    (let* ((next-file-pos (mod (+ pos (if backward -1 1)) (length directory-listing-clean)))
+           (next-file (nth next-file-pos directory-listing-clean)))
+      (find-file next-file))))
 
-With prefix arg, find the previous file."
+(defun my-emacs/find-next-file (&optional backward)
   (interactive "P")
-  (when buffer-file-name
-    (let* ((file (expand-file-name buffer-file-name))
-           (files (cl-remove-if (lambda (file) (cl-first (file-attributes file)))
-                                (sort (directory-files (file-name-directory file) t nil t) 'string<)))
-           (pos (mod (+ (cl-position file files :test 'equal) (if backward -1 1))
-                     (length files))))
-      (find-file (nth pos files))
-      (set-transient-map my-find-next-file-repeat-map t))))
+  (my-emacs/find-next-file--move backward)
+  (set-transient-map my-emacs/find-next-file--repeat-map t))
 
 (defun my-pop-mark ()
   "Pop the last mark."
@@ -118,7 +117,7 @@ With prefix arg, find the previous file."
               ("M-Z" . zap-to-char)
               ("C-c d h" . erase-buffer)
               ("C-M-<return>" . tab-bar-switch-to-tab)
-              ("C-c n" . my-find-next-file)
+              ("C-c ]" . my-emacs/find-next-file)
               ("M-g w" . forward-to-word)
               ("M-g W" . backward-to-word)))
 
