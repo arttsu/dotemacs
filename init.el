@@ -1,7 +1,3 @@
-;; -*- lexical-binding: t; -*-
-
-(require 'cl-lib)
-
 (defun my-macos-p ()
   (eq system-type 'darwin))
 
@@ -10,6 +6,8 @@
 
 (defun my-windows-p ()
   (eq system-type 'windows-nt))
+
+(require 'cl-lib)
 
 ;; https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-goes-to-the-next-file-of-the-current-directory
 (defvar my-emacs/find-next-file--repeat-map
@@ -1267,3 +1265,7 @@ For an empty prompt, place point at end of its line."
 (unless (my-windows-p)
   (use-package gnuplot
     :ensure t))
+
+(use-package org-auto-tangle
+  :ensure
+  :hook (org-mode . org-auto-tangle-mode))
