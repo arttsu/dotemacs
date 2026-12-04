@@ -1,10 +1,10 @@
-(defun my-macos-p ()
+(defun my-emacs/macos-p ()
   (eq system-type 'darwin))
 
-(defun my-linux-p ()
+(defun my-emacs/linux-p ()
   (eq system-type 'gnu/linux))
 
-(defun my-windows-p ()
+(defun my-emacs/windows-p ()
   (eq system-type 'windows-nt))
 
 (require 'cl-lib)
@@ -87,7 +87,7 @@
   :init
   ;; Make right option behave like AltGr, so that EurKEY layout works
   ;; properly.
-  (when (my-macos-p)
+  (when (my-emacs/macos-p)
     (setq mac-right-option-modifier 'none))
   :config
   (scroll-bar-mode -1)
@@ -101,7 +101,7 @@
   (repeat-mode +1)
   (delete-selection-mode +1)
   (fset 'yes-or-no-p 'y-or-n-p)
-  (when (my-windows-p)
+  (when (my-emacs/windows-p)
     (set-language-environment "UTF-8"))
   :hook
   (elpaca-after-init . my-ui-set-theme-and-font)
@@ -124,10 +124,10 @@
 (use-package dired
   :custom
   (dired-dwim-target t)
-  (insert-directory-program (cond ((my-windows-p) insert-directory-program)
-                                  ((my-macos-p) (or (executable-find "gls") "ls"))
+  (insert-directory-program (cond ((my-emacs/windows-p) insert-directory-program)
+                                  ((my-emacs/macos-p) (or (executable-find "gls") "ls"))
                                   (t "ls")))
-  (dired-listing-switches (cond ((my-windows-p) dired-listing-switches)
+  (dired-listing-switches (cond ((my-emacs/windows-p) dired-listing-switches)
                                 (t "-alh --group-directories-first")))
   :bind (:map global-map
               ("<f7>" . dired-jump))
@@ -161,7 +161,7 @@
 ;;; macOS: Exec Path From Shell
 ;; https://github.com/purcell/exec-path-from-shell
 
-(when (my-macos-p)
+(when (my-emacs/macos-p)
   (use-package exec-path-from-shell
     :ensure
     :config
@@ -1235,7 +1235,7 @@ For an empty prompt, place point at end of its line."
 ;;; reveal-in-osx-finder
 ;; https://github.com/kaz-yos/reveal-in-osx-finder
 
-(when (my-macos-p)
+(when (my-emacs/macos-p)
   (defun my-reveal-attachment-in-osx-finder ()
     (interactive)
     (let ((element (org-element-context)))
@@ -1262,7 +1262,7 @@ For an empty prompt, place point at end of its line."
   :config
   (reverse-im-mode +1))
 
-(unless (my-windows-p)
+(unless (my-emacs/windows-p)
   (use-package gnuplot
     :ensure t))
 
