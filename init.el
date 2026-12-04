@@ -38,67 +38,92 @@
   :custom
   (create-lockfiles nil)
   (make-backup-files nil)
-  (global-auto-revert-non-file-buffers t)
+
   (inhibit-startup-message t)
   (initial-major-mode 'text-mode)
   (initial-scratch-message "✅ All systems go! 🚀🪐✨")
-  (visible-bell t)
+
   (indent-tabs-mode nil)
   (tab-width 4)
   (require-final-newline t)
-  (save-interprogram-paste-before-kill t)
-  (epg-pinentry-mode 'loopback)
-  (disabled-command-function nil)
-  (custom-file my-custom-file)
+
   (split-width-threshold 160)
   (split-height-threshold nil)
+
   (read-process-output-max (* 1024 1024))
   (process-adaptive-read-buffering nil)
   (gc-cons-threshold (* 100 1024 1024))
   (gc-cons-percentage 0.2)
+
+  (epg-pinentry-mode 'loopback)
   (epa-file-encrypt-to (list my-email))
+
+  (custom-file my-custom-file)
+  (visible-bell t)
+  (global-auto-revert-non-file-buffers t)
+  (save-interprogram-paste-before-kill t)
+  (disabled-command-function nil)
+
   :init
-  ;; Make right option behave like AltGr, so that EurKEY layout works
-  ;; properly.
+  ;; Make right option behave like AltGr, so that EurKEY layout works properly.
   (when (my-emacs/macos-p)
     (setq mac-right-option-modifier 'none))
+
   (defvar-keymap my-emacs/find-next-file-repeat-map
     :repeat t
     "]" #'my-emacs/find-next-file
     "[" #'my-emacs/find-previous-file)
+
   (defvar-keymap tab-bar-history-repeat-map
     :repeat t
     "<left>" #'tab-bar-history-back
     "<right>" #'tab-bar-history-forward)
+
   :config
   (scroll-bar-mode -1)
   (tool-bar-mode -1)
   (menu-bar-mode -1)
   (tooltip-mode -1)
-  (global-auto-revert-mode +1)
-  (global-subword-mode +1)
+
   (tab-bar-mode +1)
   (tab-bar-history-mode +1)
-  (repeat-mode +1)
+
+  (global-subword-mode +1)
+
   (delete-selection-mode +1)
+
+  (repeat-mode +1)
+
+  (global-auto-revert-mode +1)
+
   (fset 'yes-or-no-p 'y-or-n-p)
+
   (when (my-emacs/windows-p)
     (set-language-environment "UTF-8"))
+
   :hook
   (prog-mode . display-line-numbers-mode)
   (emacs-lisp-mode . flymake-mode)
+
   :bind (:map global-map
-              ("<f8>" . my-emacs/pop-mark)
-              ("<f5>" . (lambda () (interactive) (setq prefix-arg 0)))
-              ("C-M-; d" . duplicate-dwim)
               ("M-z" . zap-up-to-char)
               ("M-Z" . zap-to-char)
+
+              ("C-M-; d" . duplicate-dwim)
+
               ("C-c d h" . erase-buffer)
-              ("C-M-<return>" . tab-bar-switch-to-tab)
+
+              ("M-g w" . forward-to-word)
+              ("M-g W" . backward-to-word)
+
+              ("<f8>" . my-emacs/pop-mark)
+
               ("M-g ]" . my-emacs/find-next-file)
               ("M-g [" . my-emacs/find-previous-file)
-              ("M-g w" . forward-to-word)
-              ("M-g W" . backward-to-word)))
+
+              ("C-M-<return>" . tab-bar-switch-to-tab)
+
+              ("<f5>" . (lambda () (interactive) (setq prefix-arg 0)))))
 
 ;;; Dired
 
