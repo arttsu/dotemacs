@@ -23,13 +23,7 @@
 https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-goes-to-the-next-file-of-the-current-directory
 
 #+begin_src elisp
-  (defvar my-emacs/find-next-file--repeat-map
-    (let ((map (make-sparse-keymap)))
-      (define-key map (kbd "]") (lambda () (interactive) (my-emacs/find-next-file--cycle)))
-      (define-key map (kbd "[") (lambda () (interactive) (my-emacs/find-next-file--cycle t)))
-      map))
-
-  (defun my-emacs/find-next-file--cycle (&optional backward)
+  (defun my-emacs/find-next-file-cycle (&optional backward)
     (unless buffer-file-name
       (user-error "Current buffer is not visiting a file"))
     (let* ((file (expand-file-name buffer-file-name))
@@ -42,10 +36,13 @@ https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-go
              (next-file (nth next-file-pos directory-listing-clean)))
         (find-file next-file))))
 
-  (defun my-emacs/find-next-file (&optional backward)
-    (interactive "P")
-    (my-emacs/find-next-file--cycle backward)
-    (set-transient-map my-emacs/find-next-file--repeat-map t))
+  (defun my-emacs/find-next-file ()
+    (interactive)
+    (my-emacs/find-next-file-cycle))
+
+  (defun my-emacs/find-previous-file ()
+    (interactive)
+    (my-emacs/find-next-file-cycle t))
 #+end_src
 *** Pop mark
 #+begin_src elisp
@@ -107,6 +104,10 @@ https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-go
     ;; properly.
     (when (my-emacs/macos-p)
       (setq mac-right-option-modifier 'none))
+    (defvar-keymap my-emacs/find-next-file-repeat-map
+      :repeat t
+      "]" #'my-emacs/find-next-file
+      "[" #'my-emacs/find-previous-file)
     :config
     (scroll-bar-mode -1)
     (tool-bar-mode -1)
@@ -133,7 +134,8 @@ https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-go
                 ("M-Z" . zap-to-char)
                 ("C-c d h" . erase-buffer)
                 ("C-M-<return>" . tab-bar-switch-to-tab)
-                ("C-c ]" . my-emacs/find-next-file)
+                ("M-g ]" . my-emacs/find-next-file)
+                ("M-g [" . my-emacs/find-previous-file)
                 ("M-g w" . forward-to-word)
                 ("M-g W" . backward-to-word)))
 
