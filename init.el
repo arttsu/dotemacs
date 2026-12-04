@@ -33,7 +33,7 @@
   (my-emacs/find-next-file--cycle backward)
   (set-transient-map my-emacs/find-next-file--repeat-map t))
 
-(defun my-pop-mark ()
+(defun my-emacs/pop-mark ()
   "Pop the last mark."
   (interactive)
   (set-mark-command '(4)))
@@ -107,7 +107,7 @@
   (prog-mode . display-line-numbers-mode)
   (emacs-lisp-mode . flymake-mode)
   :bind (:map global-map
-              ("<f8>" . my-pop-mark)
+              ("<f8>" . my-emacs/pop-mark)
               ("<f5>" . (lambda () (interactive) (setq prefix-arg 0)))
               ("C-M-; d" . duplicate-dwim)
               ("M-z" . zap-up-to-char)

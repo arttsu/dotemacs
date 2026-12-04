@@ -18,6 +18,7 @@
   (defun my-emacs/windows-p ()
     (eq system-type 'windows-nt))
 #+end_src
+** Commands
 *** Find next file
 https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-goes-to-the-next-file-of-the-current-directory
 
@@ -46,12 +47,15 @@ https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-go
     (my-emacs/find-next-file--cycle backward)
     (set-transient-map my-emacs/find-next-file--repeat-map t))
 #+end_src
-** To migrate
+*** Pop mark
 #+begin_src elisp
-  (defun my-pop-mark ()
-    "Pop the last mark."
+  (defun my-emacs/pop-mark ()
     (interactive)
     (set-mark-command '(4)))
+#+end_src
+** To migrate
+#+begin_src elisp
+
 
   (defvar-keymap tab-bar-history-repeat-map
     :repeat t
@@ -122,7 +126,7 @@ https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-go
     (prog-mode . display-line-numbers-mode)
     (emacs-lisp-mode . flymake-mode)
     :bind (:map global-map
-                ("<f8>" . my-pop-mark)
+                ("<f8>" . my-emacs/pop-mark)
                 ("<f5>" . (lambda () (interactive) (setq prefix-arg 0)))
                 ("C-M-; d" . duplicate-dwim)
                 ("M-z" . zap-up-to-char)
