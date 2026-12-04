@@ -34,28 +34,6 @@
   (interactive)
   (set-mark-command '(4)))
 
-(defvar-keymap tab-bar-history-repeat-map
-  :repeat t
-  "<left>" #'tab-bar-history-back
-  "<right>" #'tab-bar-history-forward)
-
-(defun my-ui-set-theme-and-font ()
-  "Set Modus theme and font on startup."
-  (and my-ui-default-modus-theme (modus-themes-load-theme my-ui-default-modus-theme))
-  (when (and my-ui-default-font my-ui-default-font-height)
-    (set-face-attribute 'default nil :font my-ui-default-font :height my-ui-default-font-height)
-    (set-frame-font my-ui-default-font nil t))
-  (when my-ui-default-emoji-font
-    (set-fontset-font t 'unicode my-ui-default-emoji-font nil 'append)))
-
-(defun my-ui-toggle-modus-theme ()
-  "Toggle between the 'default' and 'other' themes."
-  (interactive)
-  (let ((theme (if (eq (modus-themes-get-current-theme) my-ui-default-modus-theme)
-                   my-ui-other-modus-theme
-                 my-ui-default-modus-theme)))
-    (modus-themes-load-theme theme)))
-
 (use-package emacs
   :custom
   (create-lockfiles nil)
@@ -88,6 +66,10 @@
     :repeat t
     "]" #'my-emacs/find-next-file
     "[" #'my-emacs/find-previous-file)
+  (defvar-keymap tab-bar-history-repeat-map
+    :repeat t
+    "<left>" #'tab-bar-history-back
+    "<right>" #'tab-bar-history-forward)
   :config
   (scroll-bar-mode -1)
   (tool-bar-mode -1)
@@ -103,7 +85,6 @@
   (when (my-emacs/windows-p)
     (set-language-environment "UTF-8"))
   :hook
-  (elpaca-after-init . my-ui-set-theme-and-font)
   (prog-mode . display-line-numbers-mode)
   (emacs-lisp-mode . flymake-mode)
   :bind (:map global-map
@@ -199,6 +180,23 @@
 ;;; Modus Themes
 ;; https://protesilaos.com/emacs/modus-themes
 
+(defun my-ui-set-theme-and-font ()
+  "Set Modus theme and font on startup."
+  (and my-ui-default-modus-theme (modus-themes-load-theme my-ui-default-modus-theme))
+  (when (and my-ui-default-font my-ui-default-font-height)
+    (set-face-attribute 'default nil :font my-ui-default-font :height my-ui-default-font-height)
+    (set-frame-font my-ui-default-font nil t))
+  (when my-ui-default-emoji-font
+    (set-fontset-font t 'unicode my-ui-default-emoji-font nil 'append)))
+
+(defun my-ui-toggle-modus-theme ()
+  "Toggle between the 'default' and 'other' themes."
+  (interactive)
+  (let ((theme (if (eq (modus-themes-get-current-theme) my-ui-default-modus-theme)
+                   my-ui-other-modus-theme
+                 my-ui-default-modus-theme)))
+    (modus-themes-load-theme theme)))
+
 (use-package modus-themes
   :ensure
   :demand
@@ -212,6 +210,8 @@
                            (4 . (extrabold 1.1))
                            (t . (extrabold))))
   (modus-themes-variable-pitch-ui t)
+  :hook
+  (elpaca-after-init . my-ui-set-theme-and-font)
   :bind (:map global-map
               ("<f9> t" . my-ui-toggle-modus-theme)))
 
