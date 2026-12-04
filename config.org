@@ -1,6 +1,11 @@
+#+STARTUP: show3levels
 #+PROPERTY: header-args:elisp :results silent :tangle init.el
 #+auto_tangle: t
 * arttsu's Emacs config
+** Dependencies
+#+begin_src elisp
+  (require 'cl-lib)
+#+end_src
 ** Helpers
 *** System type
 #+begin_src elisp
@@ -13,18 +18,17 @@
   (defun my-emacs/windows-p ()
     (eq system-type 'windows-nt))
 #+end_src
-** To migrate
-#+begin_src elisp
-  (require 'cl-lib)
+*** Find next file
+https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-goes-to-the-next-file-of-the-current-directory
 
-  ;; https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-goes-to-the-next-file-of-the-current-directory
+#+begin_src elisp
   (defvar my-emacs/find-next-file--repeat-map
     (let ((map (make-sparse-keymap)))
-      (define-key map (kbd "]") (lambda () (interactive) (my-emacs/find-next-file--move)))
-      (define-key map (kbd "[") (lambda () (interactive) (my-emacs/find-next-file--move t)))
+      (define-key map (kbd "]") (lambda () (interactive) (my-emacs/find-next-file--cycle)))
+      (define-key map (kbd "[") (lambda () (interactive) (my-emacs/find-next-file--cycle t)))
       map))
 
-  (defun my-emacs/find-next-file--move (&optional backward)
+  (defun my-emacs/find-next-file--cycle (&optional backward)
     (unless buffer-file-name
       (user-error "Current buffer is not visiting a file"))
     (let* ((file (expand-file-name buffer-file-name))
@@ -39,9 +43,11 @@
 
   (defun my-emacs/find-next-file (&optional backward)
     (interactive "P")
-    (my-emacs/find-next-file--move backward)
+    (my-emacs/find-next-file--cycle backward)
     (set-transient-map my-emacs/find-next-file--repeat-map t))
-
+#+end_src
+** To migrate
+#+begin_src elisp
   (defun my-pop-mark ()
     "Pop the last mark."
     (interactive)

@@ -1,3 +1,5 @@
+(require 'cl-lib)
+
 (defun my-emacs/macos-p ()
   (eq system-type 'darwin))
 
@@ -7,16 +9,13 @@
 (defun my-emacs/windows-p ()
   (eq system-type 'windows-nt))
 
-(require 'cl-lib)
-
-;; https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-goes-to-the-next-file-of-the-current-directory
 (defvar my-emacs/find-next-file--repeat-map
   (let ((map (make-sparse-keymap)))
-    (define-key map (kbd "]") (lambda () (interactive) (my-emacs/find-next-file--move)))
-    (define-key map (kbd "[") (lambda () (interactive) (my-emacs/find-next-file--move t)))
+    (define-key map (kbd "]") (lambda () (interactive) (my-emacs/find-next-file--cycle)))
+    (define-key map (kbd "[") (lambda () (interactive) (my-emacs/find-next-file--cycle t)))
     map))
 
-(defun my-emacs/find-next-file--move (&optional backward)
+(defun my-emacs/find-next-file--cycle (&optional backward)
   (unless buffer-file-name
     (user-error "Current buffer is not visiting a file"))
   (let* ((file (expand-file-name buffer-file-name))
@@ -31,7 +30,7 @@
 
 (defun my-emacs/find-next-file (&optional backward)
   (interactive "P")
-  (my-emacs/find-next-file--move backward)
+  (my-emacs/find-next-file--cycle backward)
   (set-transient-map my-emacs/find-next-file--repeat-map t))
 
 (defun my-pop-mark ()
