@@ -125,8 +125,6 @@
 
               ("<f5>" . (lambda () (interactive) (setq prefix-arg 0)))))
 
-;;; Dired
-
 (use-package dired
   :custom
   (dired-dwim-target t)
@@ -138,8 +136,7 @@
   :bind (:map global-map
               ("<f7>" . dired-jump))
   :bind (:map dired-mode-map
-              ("<tab>" . dired-find-file-other-window)
-              ("o" . crux-open-with)))
+              ("<tab>" . dired-find-file-other-window)))
 
 ;;; Project
 
@@ -337,7 +334,9 @@
               ("C-S-o" . crux-smart-open-line-above)
               ("C-^" . crux-top-join-line)
               ("C-M-; D" . crux-duplicate-and-comment-current-line-or-region)
-              ("C-x 4 !" . crux-delete-file-and-buffer)))
+              ("C-x 4 !" . crux-delete-file-and-buffer))
+  :bind (:map dired-mode-map
+              ("o" . crux-open-with)))
 
 ;;; Whole Line or Region
 ;; https://github.com/purcell/whole-line-or-region
