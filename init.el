@@ -138,6 +138,24 @@
   :bind (:map dired-mode-map
               ("<tab>" . dired-find-file-other-window)))
 
+(defun my-org/store-file-link ()
+  (interactive)
+  (let ((org-id-link-to-org-use-id nil))
+    (call-interactively #'org-store-link)))
+
+(use-package crux
+  :ensure
+  :commands (crux-open-with)
+  :init
+  (with-eval-after-load 'dired
+    (define-key dired-mode-map (kbd "o") #'crux-open-with))
+  :bind (:map global-map
+              ("C-o" . crux-smart-open-line)
+              ("C-S-o" . crux-smart-open-line-above)
+              ("C-^" . crux-top-join-line)
+              ("C-M-; D" . crux-duplicate-and-comment-current-line-or-region)
+              ("C-x 4 !" . crux-delete-file-and-buffer)))
+
 ;;; Project
 
 (use-package project
@@ -323,20 +341,6 @@
               ("C-c p [" . sp-wrap-square)
               ("C-c p {" . sp-wrap-curly)
               ("C-c p r" . sp-rewrap-sexp)))
-
-;;; Crux
-;; https://github.com/bbatsov/crux
-
-(use-package crux
-  :ensure
-  :bind (:map global-map
-              ("C-o" . crux-smart-open-line)
-              ("C-S-o" . crux-smart-open-line-above)
-              ("C-^" . crux-top-join-line)
-              ("C-M-; D" . crux-duplicate-and-comment-current-line-or-region)
-              ("C-x 4 !" . crux-delete-file-and-buffer))
-  :bind (:map dired-mode-map
-              ("o" . crux-open-with)))
 
 ;;; Whole Line or Region
 ;; https://github.com/purcell/whole-line-or-region
