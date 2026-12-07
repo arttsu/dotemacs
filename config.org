@@ -19,7 +19,7 @@
     (eq system-type 'windows-nt))
 #+end_src
 ** Core
-*** Commands
+*** Core commands
 **** Find next file
 https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-goes-to-the-next-file-of-the-current-directory
 
@@ -51,10 +51,7 @@ https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-go
     (interactive)
     (set-mark-command '(4)))
 #+end_src
-*** Use-package
-:PROPERTIES:
-:VISIBILITY: all
-:END:
+*** Core use-package
 #+begin_src elisp
   (use-package emacs
     :custom
@@ -147,7 +144,7 @@ https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-go
 
                 ("<f5>" . (lambda () (interactive) (setq prefix-arg 0)))))
 #+end_src
-** Dired
+*** Dired
 #+begin_src elisp
   (use-package dired
     :custom
@@ -162,16 +159,7 @@ https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-go
     :bind (:map dired-mode-map
                 ("<tab>" . dired-find-file-other-window)))
 #+end_src
-** Org
-*** Commands
-**** Store file link
-#+begin_src elisp
-  (defun my-org/store-file-link ()
-    (interactive)
-    (let ((org-id-link-to-org-use-id nil))
-      (call-interactively #'org-store-link)))
-#+end_src
-** Crux
+*** Crux :package:
 https://github.com/bbatsov/crux
 
 #+begin_src elisp
@@ -185,8 +173,19 @@ https://github.com/bbatsov/crux
                 ("C-o" . crux-smart-open-line)
                 ("C-S-o" . crux-smart-open-line-above)
                 ("C-^" . crux-top-join-line)
+
                 ("C-M-; D" . crux-duplicate-and-comment-current-line-or-region)
+
                 ("C-x 4 !" . crux-delete-file-and-buffer)))
+#+end_src
+** Org
+*** Org commands
+**** Store file link
+#+begin_src elisp
+  (defun my-org/store-file-link ()
+    (interactive)
+    (let ((org-id-link-to-org-use-id nil))
+      (call-interactively #'org-store-link)))
 #+end_src
 ** To migrate
 #+begin_src elisp
@@ -787,7 +786,7 @@ https://github.com/bbatsov/crux
     (org-agenda-hide-tags-regexp (rx (or "project" "area" "ATTACH" "long")))
     (org-habit-graph-column 60)
     (org-habit-show-done-always-green t)
-    
+
     :init
     (require 'org-capture)
     :config

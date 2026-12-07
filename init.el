@@ -138,11 +138,6 @@
   :bind (:map dired-mode-map
               ("<tab>" . dired-find-file-other-window)))
 
-(defun my-org/store-file-link ()
-  (interactive)
-  (let ((org-id-link-to-org-use-id nil))
-    (call-interactively #'org-store-link)))
-
 (use-package crux
   :ensure
   :commands (crux-open-with)
@@ -153,8 +148,15 @@
               ("C-o" . crux-smart-open-line)
               ("C-S-o" . crux-smart-open-line-above)
               ("C-^" . crux-top-join-line)
+
               ("C-M-; D" . crux-duplicate-and-comment-current-line-or-region)
+
               ("C-x 4 !" . crux-delete-file-and-buffer)))
+
+(defun my-org/store-file-link ()
+  (interactive)
+  (let ((org-id-link-to-org-use-id nil))
+    (call-interactively #'org-store-link)))
 
 ;;; Project
 
@@ -753,7 +755,7 @@
   (org-agenda-hide-tags-regexp (rx (or "project" "area" "ATTACH" "long")))
   (org-habit-graph-column 60)
   (org-habit-show-done-always-green t)
-  
+
   :init
   (require 'org-capture)
   :config
