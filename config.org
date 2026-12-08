@@ -165,6 +165,12 @@ https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-go
     :config
     (add-to-list 'project-switch-commands '(project-dired "Dired" "<return>") t))
 #+end_src
+*** Savehist
+#+begin_src elisp
+  (use-package savehist
+    :config
+    (savehist-mode))
+#+end_src
 *** Crux :package:
 https://github.com/bbatsov/crux
 
@@ -221,9 +227,6 @@ https://github.com/dajva/rg.el
 #+begin_src elisp
   ;;; Savehist
 
-  (use-package savehist
-    :config
-    (savehist-mode))
 
   ;;; macOS: Exec Path From Shell
   ;; https://github.com/purcell/exec-path-from-shell

@@ -142,6 +142,10 @@
   :config
   (add-to-list 'project-switch-commands '(project-dired "Dired" "<return>") t))
 
+(use-package savehist
+  :config
+  (savehist-mode))
+
 (use-package crux
   :ensure
   :commands (crux-open-with)
@@ -181,9 +185,6 @@
 
 ;;; Savehist
 
-(use-package savehist
-  :config
-  (savehist-mode))
 
 ;;; macOS: Exec Path From Shell
 ;; https://github.com/purcell/exec-path-from-shell
