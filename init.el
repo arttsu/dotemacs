@@ -157,6 +157,13 @@
 
               ("C-x 4 !" . crux-delete-file-and-buffer)))
 
+(defun my-org/rg-org-dir (arg)
+  (interactive "P")
+  (let ((query (read-string "Query: ")))
+    (if arg
+        (rg-run query "everything" my-org-dir nil nil '("--no-ignore"))
+      (rg query "*.org" my-org-dir))))
+
 (defun my-org/store-file-link ()
   (interactive)
   (let ((org-id-link-to-org-use-id nil))

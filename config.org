@@ -186,6 +186,15 @@ https://github.com/bbatsov/crux
 #+end_src
 ** Org
 *** Org commands
+**** Ripgrep org directory
+#+begin_src elisp
+  (defun my-org/rg-org-dir (arg)
+    (interactive "P")
+    (let ((query (read-string "Query: ")))
+      (if arg
+          (rg-run query "everything" my-org-dir nil nil '("--no-ignore"))
+        (rg query "*.org" my-org-dir))))
+#+end_src
 **** Store file link
 #+begin_src elisp
   (defun my-org/store-file-link ()
