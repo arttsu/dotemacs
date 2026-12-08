@@ -144,6 +144,18 @@ https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-go
 
                 ("<f5>" . (lambda () (interactive) (setq prefix-arg 0)))))
 #+end_src
+*** [macOS] Exec Path From Shell
+https://github.com/purcell/exec-path-from-shell
+
+#+begin_src elisp
+  (when (my-emacs/macos-p)
+    (use-package exec-path-from-shell
+      :ensure
+      :config
+      (exec-path-from-shell-initialize)
+      ;; TODO: Don't hardcode variables to copy. Define a list in local.el and copy them in a loop.
+      (exec-path-from-shell-copy-env "JAVA_HOME")))
+#+end_src
 *** Dired
 #+begin_src elisp
   (use-package dired
@@ -225,20 +237,6 @@ https://github.com/dajva/rg.el
 #+end_src
 ** To migrate
 #+begin_src elisp
-  ;;; Savehist
-
-
-  ;;; macOS: Exec Path From Shell
-  ;; https://github.com/purcell/exec-path-from-shell
-
-  (when (my-emacs/macos-p)
-    (use-package exec-path-from-shell
-      :ensure
-      :config
-      (exec-path-from-shell-initialize)
-      (exec-path-from-shell-copy-env "JAVA_HOME")
-      (exec-path-from-shell-copy-env "DEEPSEEK_API_KEY")))
-
   ;;; Hydra
   ;; https://github.com/abo-abo/hydra.git
 

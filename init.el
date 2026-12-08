@@ -125,6 +125,14 @@
 
               ("<f5>" . (lambda () (interactive) (setq prefix-arg 0)))))
 
+(when (my-emacs/macos-p)
+  (use-package exec-path-from-shell
+    :ensure
+    :config
+    (exec-path-from-shell-initialize)
+    ;; TODO: Don't hardcode variables to copy. Define a list in local.el and copy them in a loop.
+    (exec-path-from-shell-copy-env "JAVA_HOME")))
+
 (use-package dired
   :custom
   (dired-dwim-target t)
@@ -182,20 +190,6 @@
 
               ("C-x p g" . rg-dwim-project-dir)
               ("C-x p G" . rg-project)))
-
-;;; Savehist
-
-
-;;; macOS: Exec Path From Shell
-;; https://github.com/purcell/exec-path-from-shell
-
-(when (my-emacs/macos-p)
-  (use-package exec-path-from-shell
-    :ensure
-    :config
-    (exec-path-from-shell-initialize)
-    (exec-path-from-shell-copy-env "JAVA_HOME")
-    (exec-path-from-shell-copy-env "DEEPSEEK_API_KEY")))
 
 ;;; Hydra
 ;; https://github.com/abo-abo/hydra.git
