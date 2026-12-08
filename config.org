@@ -200,6 +200,24 @@ https://protesilaos.com/emacs/modus-themes
 
   (add-hook 'elpaca-after-init-hook #'my-emacs/set-default-theme-and-font)
 #+end_src
+*** Transient
+https://github.com/magit/transient
+
+Transient is a dependency of Magit. I install it explicitly as I ran into version incompatibility when I was installing just Magit.
+
+#+begin_src elisp
+  (use-package transient
+    :ensure)
+#+end_src
+*** Magit
+https://magit.vc
+
+#+begin_src elisp
+  (use-package magit
+    :ensure
+    :bind (:map global-map
+                ("C-c g" . magit-file-dispatch)))
+#+end_src
 *** Dired
 #+begin_src elisp
   (use-package dired
@@ -312,23 +330,6 @@ https://github.com/dajva/rg.el
 #+end_src
 ** To migrate
 #+begin_src elisp
-  ;;; Transient
-  ;; https://github.com/magit/transient
-
-  ;; Transient is a dependency of Magit. I install it explicitly as I
-  ;; ran into version incompatibility when I was installing just Magit.
-
-  (use-package transient
-    :ensure)
-
-  ;;; Magit
-  ;; https://magit.vc
-
-  (use-package magit
-    :ensure
-    :bind (:map global-map
-                ("C-c g" . magit-file-dispatch)))
-
   ;;; Super Save
   ;; https://github.com/bbatsov/super-save
 

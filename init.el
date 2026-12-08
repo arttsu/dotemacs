@@ -169,6 +169,14 @@
 
 (add-hook 'elpaca-after-init-hook #'my-emacs/set-default-theme-and-font)
 
+(use-package transient
+  :ensure)
+
+(use-package magit
+  :ensure
+  :bind (:map global-map
+              ("C-c g" . magit-file-dispatch)))
+
 (use-package dired
   :custom
   (dired-dwim-target t)
@@ -250,23 +258,6 @@
 
               ("C-x p g" . rg-dwim-project-dir)
               ("C-x p G" . rg-project)))
-
-;;; Transient
-;; https://github.com/magit/transient
-
-;; Transient is a dependency of Magit. I install it explicitly as I
-;; ran into version incompatibility when I was installing just Magit.
-
-(use-package transient
-  :ensure)
-
-;;; Magit
-;; https://magit.vc
-
-(use-package magit
-  :ensure
-  :bind (:map global-map
-              ("C-c g" . magit-file-dispatch)))
 
 ;;; Super Save
 ;; https://github.com/bbatsov/super-save
