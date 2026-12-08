@@ -138,6 +138,10 @@
   :bind (:map dired-mode-map
               ("<tab>" . dired-find-file-other-window)))
 
+(use-package project
+  :config
+  (add-to-list 'project-switch-commands '(project-dired "Dired" "<return>") t))
+
 (use-package crux
   :ensure
   :commands (crux-open-with)
@@ -158,14 +162,17 @@
   (let ((org-id-link-to-org-use-id nil))
     (call-interactively #'org-store-link)))
 
-;;; Project
-
-(use-package project
-  :config
-  (add-to-list 'project-switch-commands '(project-dired "Dired" "<return>") t)
+(use-package rg
+  :ensure
   :bind (:map global-map
+              ("M-s R" . rg-menu)
+
               ("C-x p g" . rg-dwim-project-dir)
               ("C-x p G" . rg-project)))
+
+;;; Project
+
+
 
 ;;; Imenu
 
@@ -502,12 +509,7 @@
               ("M-s r" . consult-ripgrep)))
 
 ;;; rg.el
-;; https://github.com/dajva/rg.el
 
-(use-package rg
-  :ensure
-  :bind (:map global-map
-              ("M-s R" . rg-menu)))
 
 ;;; Avy
 ;; https://github.com/abo-abo/avy

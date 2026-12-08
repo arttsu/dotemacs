@@ -159,6 +159,12 @@ https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-go
     :bind (:map dired-mode-map
                 ("<tab>" . dired-find-file-other-window)))
 #+end_src
+*** Project
+#+begin_src elisp
+  (use-package project
+    :config
+    (add-to-list 'project-switch-commands '(project-dired "Dired" "<return>") t))
+#+end_src
 *** Crux :package:
 https://github.com/bbatsov/crux
 
@@ -187,16 +193,24 @@ https://github.com/bbatsov/crux
     (let ((org-id-link-to-org-use-id nil))
       (call-interactively #'org-store-link)))
 #+end_src
+** General purpose tools
+*** ripgrep
+https://github.com/dajva/rg.el
+
+#+begin_src elisp
+  (use-package rg
+    :ensure
+    :bind (:map global-map
+                ("M-s R" . rg-menu)
+
+                ("C-x p g" . rg-dwim-project-dir)
+                ("C-x p G" . rg-project)))
+#+end_src
 ** To migrate
 #+begin_src elisp
   ;;; Project
 
-  (use-package project
-    :config
-    (add-to-list 'project-switch-commands '(project-dired "Dired" "<return>") t)
-    :bind (:map global-map
-                ("C-x p g" . rg-dwim-project-dir)
-                ("C-x p G" . rg-project)))
+
 
   ;;; Imenu
 
@@ -533,12 +547,7 @@ https://github.com/bbatsov/crux
                 ("M-s r" . consult-ripgrep)))
 
   ;;; rg.el
-  ;; https://github.com/dajva/rg.el
 
-  (use-package rg
-    :ensure
-    :bind (:map global-map
-                ("M-s R" . rg-menu)))
 
   ;;; Avy
   ;; https://github.com/abo-abo/avy
