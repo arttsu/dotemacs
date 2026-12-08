@@ -116,6 +116,7 @@
               ("M-g w" . forward-to-word)
               ("M-g W" . backward-to-word)
 
+              ;; TODO: Bind custom commands separately.
               ("<f8>" . my-emacs/pop-mark)
 
               ("M-g ]" . my-emacs/find-next-file)
