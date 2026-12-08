@@ -232,7 +232,7 @@
     ("a" (find-file "~/org/agenda/areas") "Areas")
     ("i" (find-file "~/org/agenda/inbox.org") "Inbox")
     ("x" scratch-buffer "Scratch" :column "Emacs")
-    ("C" (find-file "~/.emacs.d/config.org") "Config")
+    ("c" (find-file "~/.emacs.d/config.org") "Config")
     ("m" (switch-to-buffer "*Messages*") "Messages"))
 
   (define-key global-map (kbd "C-c j") #'my-emacs/jump-to/body))
