@@ -169,6 +169,19 @@
 
 (add-hook 'elpaca-after-init-hook #'my-emacs/set-default-theme-and-font)
 
+(use-package super-save
+  :ensure
+  :custom
+  (super-save-all-buffers t)
+  (super-save-auto-save-when-idle t)
+  (super-save-delete-trailing-whitespace nil)
+  (super-save-silent t)
+  (super-save-exclude '(".gpg" ".sbt" "project/"))
+  (auto-save-default nil)
+  :config
+  (add-to-list 'super-save-triggers 'ace-window) ; Must be before enabling 'super-save-mode'!
+  (super-save-mode +1))
+
 (use-package transient
   :ensure)
 
@@ -258,22 +271,6 @@
 
               ("C-x p g" . rg-dwim-project-dir)
               ("C-x p G" . rg-project)))
-
-;;; Super Save
-;; https://github.com/bbatsov/super-save
-
-(use-package super-save
-  :ensure
-  :custom
-  (super-save-all-buffers t)
-  (super-save-auto-save-when-idle t)
-  (super-save-delete-trailing-whitespace nil)
-  (super-save-silent t)
-  (super-save-exclude '(".gpg" ".sbt" "project/"))
-  (auto-save-default nil)
-  :config
-  (add-to-list 'super-save-triggers 'ace-window) ; Must be before enabling 'super-save-mode'!
-  (super-save-mode +1))
 
 ;;; Easysession
 ;; https://github.com/jamescherti/easysession.el
