@@ -219,18 +219,6 @@ https://github.com/dajva/rg.el
 #+end_src
 ** To migrate
 #+begin_src elisp
-  ;;; Project
-
-
-
-  ;;; Imenu
-
-  (use-package imenu
-    :config
-    (require 'my-imenu)
-    :hook
-    (emacs-lisp-mode . my-imenu-setup-elisp))
-
   ;;; Savehist
 
   (use-package savehist

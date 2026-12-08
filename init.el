@@ -179,18 +179,6 @@
               ("C-x p g" . rg-dwim-project-dir)
               ("C-x p G" . rg-project)))
 
-;;; Project
-
-
-
-;;; Imenu
-
-(use-package imenu
-  :config
-  (require 'my-imenu)
-  :hook
-  (emacs-lisp-mode . my-imenu-setup-elisp))
-
 ;;; Savehist
 
 (use-package savehist
