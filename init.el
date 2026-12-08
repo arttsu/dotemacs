@@ -135,6 +135,40 @@
     ;; TODO: Don't hardcode variables to copy. Define a list in local.el and copy them in a loop.
     (exec-path-from-shell-copy-env "JAVA_HOME")))
 
+(use-package modus-themes
+  :ensure
+  :custom
+  (modus-themes-italic-constructs t)
+  (modus-themes-org-blocks 'gray-background)
+  (modus-themes-headings '((0 . (ultrabold 1.9))
+                           (1 . (ultrabold 1.7))
+                           (2 . (extrabold 1.5))
+                           (3 . (extrabold 1.3))
+                           (4 . (extrabold 1.1))
+                           (t . (extrabold))))
+  (modus-themes-variable-pitch-ui t))
+
+(defun my-emacs/toggle-modus-theme ()
+  (interactive)
+  (let ((theme (if (eq (modus-themes-get-current-theme) my-ui-default-modus-theme)
+                   my-ui-other-modus-theme ;; TODO: Can be nil?
+                 my-ui-default-modus-theme)))
+    (modus-themes-load-theme theme)))
+
+(define-key global-map (kbd "<f9> t") #'my-emacs/toggle-modus-theme)
+
+(defun my-emacs/set-default-theme-and-font ()
+  (and my-ui-default-modus-theme (modus-themes-load-theme my-ui-default-modus-theme))
+
+  (when (and my-ui-default-font my-ui-default-font-height)
+    (set-face-attribute 'default nil :font my-ui-default-font :height my-ui-default-font-height)
+    (set-frame-font my-ui-default-font nil t))
+
+  (when my-ui-default-emoji-font
+    (set-fontset-font t 'unicode my-ui-default-emoji-font nil 'append)))
+
+(add-hook 'elpaca-after-init-hook #'my-emacs/set-default-theme-and-font)
+
 (use-package dired
   :custom
   (dired-dwim-target t)
@@ -216,44 +250,6 @@
 
               ("C-x p g" . rg-dwim-project-dir)
               ("C-x p G" . rg-project)))
-
-;;; Modus Themes
-;; https://protesilaos.com/emacs/modus-themes
-
-(defun my-ui-set-theme-and-font ()
-  "Set Modus theme and font on startup."
-  (and my-ui-default-modus-theme (modus-themes-load-theme my-ui-default-modus-theme))
-  (when (and my-ui-default-font my-ui-default-font-height)
-    (set-face-attribute 'default nil :font my-ui-default-font :height my-ui-default-font-height)
-    (set-frame-font my-ui-default-font nil t))
-  (when my-ui-default-emoji-font
-    (set-fontset-font t 'unicode my-ui-default-emoji-font nil 'append)))
-
-(defun my-ui-toggle-modus-theme ()
-  "Toggle between the 'default' and 'other' themes."
-  (interactive)
-  (let ((theme (if (eq (modus-themes-get-current-theme) my-ui-default-modus-theme)
-                   my-ui-other-modus-theme
-                 my-ui-default-modus-theme)))
-    (modus-themes-load-theme theme)))
-
-(use-package modus-themes
-  :ensure
-  :demand
-  :custom
-  (modus-themes-italic-constructs t)
-  (modus-themes-org-blocks 'gray-background)
-  (modus-themes-headings '((0 . (ultrabold 1.9))
-                           (1 . (ultrabold 1.7))
-                           (2 . (extrabold 1.5))
-                           (3 . (extrabold 1.3))
-                           (4 . (extrabold 1.1))
-                           (t . (extrabold))))
-  (modus-themes-variable-pitch-ui t)
-  :hook
-  (elpaca-after-init . my-ui-set-theme-and-font)
-  :bind (:map global-map
-              ("<f9> t" . my-ui-toggle-modus-theme)))
 
 ;;; Transient
 ;; https://github.com/magit/transient
