@@ -188,6 +188,7 @@ https://github.com/bbatsov/crux
 *** Org commands
 **** Ripgrep org directory
 #+begin_src elisp
+  ;; TODO: Bind
   (defun my-org/rg-org-dir (arg)
     (interactive "P")
     (let ((query (read-string "Query: ")))
@@ -197,6 +198,7 @@ https://github.com/bbatsov/crux
 #+end_src
 **** Store file link
 #+begin_src elisp
+  ;; TODO: Bind
   (defun my-org/store-file-link ()
     (interactive)
     (let ((org-id-link-to-org-use-id nil))
