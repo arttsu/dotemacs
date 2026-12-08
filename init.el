@@ -65,6 +65,7 @@
   (disabled-command-function nil)
 
   :init
+  ;; TODO: Extract both macOS specific setting and repeat maps.
   ;; Make right option behave like AltGr, so that EurKEY layout works properly.
   (when (my-emacs/macos-p)
     (setq mac-right-option-modifier 'none))
