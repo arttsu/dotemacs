@@ -146,7 +146,7 @@ https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-go
 
                 ("<f5>" . (lambda () (interactive) (setq prefix-arg 0)))))
 #+end_src
-*** [macOS] Exec Path From Shell
+*** [macOS] Exec Path From Shell :package:
 https://github.com/purcell/exec-path-from-shell
 
 #+begin_src elisp
@@ -158,7 +158,7 @@ https://github.com/purcell/exec-path-from-shell
       ;; TODO: Don't hardcode variables to copy. Define a list in local.el and copy them in a loop.
       (exec-path-from-shell-copy-env "JAVA_HOME")))
 #+end_src
-*** Modus Themes
+*** Modus Themes :package:
 https://protesilaos.com/emacs/modus-themes
 **** Modus Themes use-package
 #+begin_src elisp
@@ -200,7 +200,7 @@ https://protesilaos.com/emacs/modus-themes
 
   (add-hook 'elpaca-after-init-hook #'my-emacs/set-default-theme-and-font)
 #+end_src
-*** Transient
+*** Transient :package:
 https://github.com/magit/transient
 
 Transient is a dependency of Magit. I install it explicitly as I ran into version incompatibility when I was installing just Magit.
@@ -209,7 +209,7 @@ Transient is a dependency of Magit. I install it explicitly as I ran into versio
   (use-package transient
     :ensure)
 #+end_src
-*** Magit
+*** Magit :package:
 https://magit.vc
 
 #+begin_src elisp
@@ -264,7 +264,7 @@ https://github.com/bbatsov/crux
 
                 ("C-x 4 !" . crux-delete-file-and-buffer)))
 #+end_src
-*** Hydra
+*** Hydra :package:
 https://github.com/abo-abo/hydra.git
 
 #+begin_src elisp
@@ -316,7 +316,7 @@ https://github.com/abo-abo/hydra.git
       (call-interactively #'org-store-link)))
 #+end_src
 ** General purpose tools
-*** ripgrep
+*** ripgrep :package:
 https://github.com/dajva/rg.el
 
 #+begin_src elisp
