@@ -169,6 +169,30 @@
 
               ("C-x 4 !" . crux-delete-file-and-buffer)))
 
+(use-package hydra
+  :ensure)
+
+(with-eval-after-load 'hydra
+  (defhydra my-emacs/jump-to (:exit t)
+    "Jump to"
+    ("h" (find-file "~/") "home" :column "File System")
+    ("d" (find-file "~/Documents") "Documents")
+    ("D" (find-file "~/Downloads") "Downloads")
+    ("l" (find-file "~/lib") "Lib")
+    ("v" (find-file "~/media") "Media")
+    ("V" (find-file "~/my-media") "My media")
+    ("s" (find-file "~/stash") "Stash")
+    ("o" (find-file "~/org") "Org" :column "Org")
+    ("n" (find-file "~/org/notes") "Notes")
+    ("p" (find-file "~/org/agenda/projects") "Projects")
+    ("a" (find-file "~/org/agenda/areas") "Areas")
+    ("i" (find-file "~/org/agenda/inbox.org") "Inbox")
+    ("x" scratch-buffer "Scratch" :column "Emacs")
+    ("C" (find-file "~/.emacs.d/config.org") "Config")
+    ("m" (switch-to-buffer "*Messages*") "Messages"))
+
+  (define-key global-map (kbd "C-c j") #'my-emacs/jump-to/body))
+
 ;; TODO: Bind
 (defun my-org/rg-org-dir (arg)
   (interactive "P")
@@ -190,33 +214,6 @@
 
               ("C-x p g" . rg-dwim-project-dir)
               ("C-x p G" . rg-project)))
-
-;;; Hydra
-;; https://github.com/abo-abo/hydra.git
-
-(use-package hydra
-  :ensure
-  :config
-;;;; Jump hydra
-  (defhydra my-hydra-jump (:exit t)
-    "jump"
-    ("h" (find-file "~/") "home" :column "File System")
-    ("d" (find-file "~/Documents") "Documents")
-    ("D" (find-file "~/Downloads") "Downloads")
-    ("l" (find-file "~/lib") "Lib")
-    ("M" (find-file "~/my-media") "My media")
-    ("S" (find-file "~/stash") "Stash")
-    ("o" (find-file "~/org") "Org" :column "Org")
-    ("I" (find-file "~/org/index.org") "Index")
-    ("n" (find-file "~/org/notes") "Notes")
-    ("p" (find-file "~/org/agenda/projects") "Projects")
-    ("a" (find-file "~/org/agenda/areas") "Areas")
-    ("i" (find-file "~/org/agenda/inbox.org") "Inbox")
-    ("x" scratch-buffer "scratch" :column "Emacs")
-    ("C" (find-file "~/.emacs.d/init.el") "Init")
-    ("m" (switch-to-buffer "*Messages*") "Messages"))
-  :bind (:map global-map
-              ("C-c j" . my-hydra-jump/body)))
 
 ;;; Modus Themes
 ;; https://protesilaos.com/emacs/modus-themes
