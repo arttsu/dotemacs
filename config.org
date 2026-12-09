@@ -390,6 +390,13 @@ https://protesilaos.com/emacs/pulsar
                 ("C-x l" . pulsar-pulse-line)
                 ("C-x L" . pulsar-highlight-temporarily)))
 #+end_src
+** Transpose Frame
+https://github.com/emacsorphanage/transpose-frame
+
+#+begin_src elisp
+    (use-package transpose-frame
+      :ensure)
+#+end_src
 ** Smartparens
 https://github.com/Fuco1/smartparens
 
@@ -529,12 +536,6 @@ https://github.com/dajva/rg.el
 #+end_src
 ** To migrate
 #+begin_src elisp
-  ;;; Transpose Frame
-  ;; https://github.com/emacsorphanage/transpose-frame
-
-  (use-package transpose-frame
-    :ensure)
-
   ;;; Vertico
   ;; https://github.com/minad/vertico
 

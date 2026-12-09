@@ -313,6 +313,9 @@
               ("C-x l" . pulsar-pulse-line)
               ("C-x L" . pulsar-highlight-temporarily)))
 
+(use-package transpose-frame
+  :ensure)
+
 (use-package smartparens
   :ensure
   :custom
@@ -411,12 +414,6 @@
 
               ("C-x p g" . rg-dwim-project-dir)
               ("C-x p G" . rg-project)))
-
-;;; Transpose Frame
-;; https://github.com/emacsorphanage/transpose-frame
-
-(use-package transpose-frame
-  :ensure)
 
 ;;; Vertico
 ;; https://github.com/minad/vertico
