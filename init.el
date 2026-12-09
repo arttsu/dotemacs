@@ -338,6 +338,30 @@
   :bind (:map global-map
               ("M-/" . whole-line-or-region-comment-dwim)))
 
+(use-package multiple-cursors
+  :ensure
+  :bind (:map global-map
+              ("C-c k l" . mc/edit-lines)
+              ("C-+" . mc/mark-next-like-this)
+              ("C-c k m" . mc/mark-all-dwim)
+              ("C-S-<mouse-1>" . mc/add-cursor-on-click)
+              ("C-<return>" . set-rectangular-region-anchor)))
+
+(use-package expand-region
+  :ensure
+  :bind (:map global-map
+              ("C-=" . er/expand-region)))
+
+(use-package iy-go-to-char
+  :ensure (:host github :repo "arttsu/iy-go-to-char")
+  :bind (:map global-map
+              ("M-g f" . iy-go-to-char)
+              ("M-g F" . iy-go-to-char-backward)
+              ("M-g t" . iy-go-up-to-char)
+              ("M-g T" . iy-go-up-to-char-backward)
+              ("M-g ;" . iy-go-to-or-up-to-continue)
+              ("M-g ," . iy-go-to-or-up-to-continue-backward)))
+
 ;; TODO: Bind
 (defun my-org/rg-org-dir (arg)
   (interactive "P")
@@ -359,39 +383,6 @@
 
               ("C-x p g" . rg-dwim-project-dir)
               ("C-x p G" . rg-project)))
-
-;;; Multiple Cursors
-;; https://github.com/magnars/multiple-cursors.el
-
-(use-package multiple-cursors
-  :ensure
-  :bind (:map global-map
-              ("C-c k l" . mc/edit-lines)
-              ("C-+" . mc/mark-next-like-this)
-              ("C-c k m" . mc/mark-all-dwim)
-              ("C-S-<mouse-1>" . mc/add-cursor-on-click)
-              ("C-<return>" . set-rectangular-region-anchor)))
-
-;;; Expand Region
-;; https://github.com/magnars/expand-region.el
-
-(use-package expand-region
-  :ensure
-  :bind (:map global-map
-              ("C-=" . er/expand-region)))
-
-;;; Go to Char
-;; https://github.com/arttsu/iy-go-to-char (forked from https://github.com/doitian/iy-go-to-char)
-
-(use-package iy-go-to-char
-  :ensure (:host github :repo "arttsu/iy-go-to-char")
-  :bind (:map global-map
-              ("M-g f" . iy-go-to-char)
-              ("M-g F" . iy-go-to-char-backward)
-              ("M-g t" . iy-go-up-to-char)
-              ("M-g T" . iy-go-up-to-char-backward)
-              ("M-g ;" . iy-go-to-or-up-to-continue)
-              ("M-g ," . iy-go-to-or-up-to-continue-backward)))
 
 ;;; Rainbow Delimiters
 ;; https://github.com/Fanael/rainbow-delimiters
