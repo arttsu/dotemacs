@@ -455,6 +455,15 @@ https://github.com/arttsu/iy-go-to-char (forked from https://github.com/doitian/
                 ("M-g ;" . iy-go-to-or-up-to-continue)
                 ("M-g ," . iy-go-to-or-up-to-continue-backward)))
 #+end_src
+** Rainbow Delimiters
+https://github.com/Fanael/rainbow-delimiters
+
+#+begin_src elisp
+  (use-package rainbow-delimiters
+    :ensure
+    :hook
+    (prog-mode . rainbow-delimiters-mode))
+#+end_src
 ** Org
 *** Commands
 **** Ripgrep org directory
@@ -489,14 +498,6 @@ https://github.com/dajva/rg.el
 #+end_src
 ** To migrate
 #+begin_src elisp
-  ;;; Rainbow Delimiters
-  ;; https://github.com/Fanael/rainbow-delimiters
-
-  (use-package rainbow-delimiters
-    :ensure
-    :hook
-    (prog-mode . rainbow-delimiters-mode))
-
   ;;; Ace Window
   ;; https://github.com/abo-abo/ace-window
 

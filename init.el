@@ -362,6 +362,11 @@
               ("M-g ;" . iy-go-to-or-up-to-continue)
               ("M-g ," . iy-go-to-or-up-to-continue-backward)))
 
+(use-package rainbow-delimiters
+  :ensure
+  :hook
+  (prog-mode . rainbow-delimiters-mode))
+
 ;; TODO: Bind
 (defun my-org/rg-org-dir (arg)
   (interactive "P")
@@ -383,14 +388,6 @@
 
               ("C-x p g" . rg-dwim-project-dir)
               ("C-x p G" . rg-project)))
-
-;;; Rainbow Delimiters
-;; https://github.com/Fanael/rainbow-delimiters
-
-(use-package rainbow-delimiters
-  :ensure
-  :hook
-  (prog-mode . rainbow-delimiters-mode))
 
 ;;; Ace Window
 ;; https://github.com/abo-abo/ace-window
