@@ -316,6 +316,42 @@
 (use-package transpose-frame
   :ensure)
 
+(use-package vertico
+  :ensure
+  :demand
+  :custom
+  (vertico-cycle t)
+  :config
+  (vertico-mode +1)
+  (vertico-multiform-mode +1)
+  (add-to-list 'vertico-multiform-categories '(jinx grid (vertico-grid-annotate . 20)))
+  (add-to-list 'vertico-multiform-categories '(consult-ripgrep buffer indexed))
+  :bind (:map vertico-map
+              ("C-;" . vertico-quick-insert)))
+
+(use-package orderless
+  :ensure
+  :custom
+  (completion-styles '(orderless basic))
+  (completion-category-overrides '((file (styles partial-completion)))))
+
+(use-package corfu
+  :ensure
+  :demand
+  :custom
+  (corfu-cycle t)
+  (corfu-auto t)
+  (corfu-auto-prefix 2)
+  (corfu-auto-delay 0.3)
+  (corfu-quit-at-boundary 'separator)
+  (corfu-quit-no-match t)
+  :config
+  (global-corfu-mode +1)
+  (corfu-history-mode +1)
+  :bind (:map corfu-map
+              ("C-SPC" . corfu-insert-separator)
+              ("C-;" . corfu-quick-select)))
+
 (use-package smartparens
   :ensure
   :custom
@@ -414,51 +450,6 @@
 
               ("C-x p g" . rg-dwim-project-dir)
               ("C-x p G" . rg-project)))
-
-;;; Vertico
-;; https://github.com/minad/vertico
-
-(use-package vertico
-  :ensure
-  :demand
-  :custom
-  (vertico-cycle t)
-  :config
-  (vertico-mode +1)
-  (vertico-multiform-mode +1)
-  (add-to-list 'vertico-multiform-categories '(jinx grid (vertico-grid-annotate . 20)))
-  (add-to-list 'vertico-multiform-categories '(consult-ripgrep buffer indexed))
-  :bind (:map vertico-map
-              ("C-;" . vertico-quick-insert)))
-
-;;; Orderless
-;; https://github.com/oantolin/orderless
-
-(use-package orderless
-  :ensure
-  :custom
-  (completion-styles '(orderless basic))
-  (completion-category-overrides '((file (styles partial-completion)))))
-
-;;; Corfu
-;; https://github.com/minad/corfu
-
-(use-package corfu
-  :ensure
-  :demand
-  :custom
-  (corfu-cycle t)
-  (corfu-auto t)
-  (corfu-auto-prefix 2)
-  (corfu-auto-delay 0.3)
-  (corfu-quit-at-boundary 'separator)
-  (corfu-quit-no-match t)
-  :config
-  (global-corfu-mode +1)
-  (corfu-history-mode +1)
-  :bind (:map corfu-map
-              ("C-SPC" . corfu-insert-separator)
-              ("C-;" . corfu-quick-select)))
 
 ;;; Consult
 ;; https://github.com/minad/consult
