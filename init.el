@@ -9,31 +9,6 @@
 (defun my-emacs/windows-p ()
   (eq system-type 'windows-nt))
 
-(defun my-emacs/find-next-file-cycle (&optional backward)
-  (unless buffer-file-name
-    (user-error "Current buffer is not visiting a file"))
-  (let* ((file (expand-file-name buffer-file-name))
-         (directory-listing-full (directory-files (file-name-directory file) t))
-         (directory-listing-clean (cl-remove-if #'file-directory-p directory-listing-full))
-         (pos (cl-position file directory-listing-clean :test #'equal)))
-    (unless pos
-      (user-error "Current file is not in the directory listing"))
-    (let* ((next-file-pos (mod (+ pos (if backward -1 1)) (length directory-listing-clean)))
-           (next-file (nth next-file-pos directory-listing-clean)))
-      (find-file next-file))))
-
-(defun my-emacs/find-next-file ()
-  (interactive)
-  (my-emacs/find-next-file-cycle))
-
-(defun my-emacs/find-previous-file ()
-  (interactive)
-  (my-emacs/find-next-file-cycle t))
-
-(defun my-emacs/pop-mark ()
-  (interactive)
-  (set-mark-command '(4)))
-
 (use-package emacs
   :custom
   (create-lockfiles nil)
@@ -133,26 +108,30 @@
 
               ("<f5>" . (lambda () (interactive) (setq prefix-arg 0)))))
 
-(use-package dired
-  :custom
-  (dired-dwim-target t)
-  (insert-directory-program (cond ((my-emacs/windows-p) insert-directory-program)
-                                  ((my-emacs/macos-p) (or (executable-find "gls") "ls"))
-                                  (t "ls")))
-  (dired-listing-switches (cond ((my-emacs/windows-p) dired-listing-switches)
-                                (t "-alh --group-directories-first")))
-  :bind (:map global-map
-              ("<f7>" . dired-jump))
-  :bind (:map dired-mode-map
-              ("<tab>" . dired-find-file-other-window)))
+(defun my-emacs/find-next-file-cycle (&optional backward)
+  (unless buffer-file-name
+    (user-error "Current buffer is not visiting a file"))
+  (let* ((file (expand-file-name buffer-file-name))
+         (directory-listing-full (directory-files (file-name-directory file) t))
+         (directory-listing-clean (cl-remove-if #'file-directory-p directory-listing-full))
+         (pos (cl-position file directory-listing-clean :test #'equal)))
+    (unless pos
+      (user-error "Current file is not in the directory listing"))
+    (let* ((next-file-pos (mod (+ pos (if backward -1 1)) (length directory-listing-clean)))
+           (next-file (nth next-file-pos directory-listing-clean)))
+      (find-file next-file))))
 
-(use-package project
-  :config
-  (add-to-list 'project-switch-commands '(project-dired "Dired" "<return>") t))
+(defun my-emacs/find-next-file ()
+  (interactive)
+  (my-emacs/find-next-file-cycle))
 
-(use-package savehist
-  :config
-  (savehist-mode))
+(defun my-emacs/find-previous-file ()
+  (interactive)
+  (my-emacs/find-next-file-cycle t))
+
+(defun my-emacs/pop-mark ()
+  (interactive)
+  (set-mark-command '(4)))
 
 (when (my-emacs/macos-p)
   (use-package exec-path-from-shell
@@ -161,15 +140,6 @@
     (exec-path-from-shell-initialize)
     ;; TODO: Don't hardcode variables to copy. Define a list in local.el and copy them in a loop.
     (exec-path-from-shell-copy-env "JAVA_HOME")))
-
-(defun my-modus-themes/toggle ()
-  (interactive)
-  (let ((theme (if (eq (modus-themes-get-current-theme) my-ui-default-modus-theme)
-                   my-ui-other-modus-theme ;; TODO: Can be nil?
-                 my-ui-default-modus-theme)))
-    (modus-themes-load-theme theme)))
-
-(define-key global-map (kbd "<f9> t") #'my-modus-themes/toggle)
 
 (use-package modus-themes
   :ensure
@@ -188,6 +158,15 @@
   (and my-ui-default-modus-theme (modus-themes-load-theme my-ui-default-modus-theme)))
 
 (add-hook 'elpaca-after-init-hook #'my-modus-themes/set-default-theme)
+
+(defun my-modus-themes/toggle ()
+  (interactive)
+  (let ((theme (if (eq (modus-themes-get-current-theme) my-ui-default-modus-theme)
+                   my-ui-other-modus-theme ;; TODO: Can be nil?
+                 my-ui-default-modus-theme)))
+    (modus-themes-load-theme theme)))
+
+(define-key global-map (kbd "<f9> t") #'my-modus-themes/toggle)
 
 (use-package super-save
   :ensure
@@ -210,20 +189,26 @@
   :bind (:map global-map
               ("C-c g" . magit-file-dispatch)))
 
-(use-package crux
-  :ensure
-  :commands (crux-open-with)
-  :init
-  (with-eval-after-load 'dired
-    (define-key dired-mode-map (kbd "o") #'crux-open-with))
+(use-package savehist
+  :config
+  (savehist-mode))
+
+(use-package project
+  :config
+  (add-to-list 'project-switch-commands '(project-dired "Dired" "<return>") t))
+
+(use-package dired
+  :custom
+  (dired-dwim-target t)
+  (insert-directory-program (cond ((my-emacs/windows-p) insert-directory-program)
+                                  ((my-emacs/macos-p) (or (executable-find "gls") "ls"))
+                                  (t "ls")))
+  (dired-listing-switches (cond ((my-emacs/windows-p) dired-listing-switches)
+                                (t "-alh --group-directories-first")))
   :bind (:map global-map
-              ("C-o" . crux-smart-open-line)
-              ("C-S-o" . crux-smart-open-line-above)
-              ("C-^" . crux-top-join-line)
-
-              ("C-M-; D" . crux-duplicate-and-comment-current-line-or-region)
-
-              ("C-x 4 !" . crux-delete-file-and-buffer)))
+              ("<f7>" . dired-jump))
+  :bind (:map dired-mode-map
+              ("<tab>" . dired-find-file-other-window)))
 
 (use-package hydra
   :ensure)
@@ -248,6 +233,28 @@
     ("m" (switch-to-buffer "*Messages*") "Messages"))
 
   (define-key global-map (kbd "C-c j") #'my-emacs/jump-to/body))
+
+(use-package easysession
+  :ensure (:host github :repo "jamescherti/easysession.el")
+  :custom
+  (easysession-mode-line-misc-info t)
+  (easysession-save-interval 60)
+  (easysession-buffer-list-function #'my-easysession/visible-buffer-list)
+  (easysession-switch-to-exclude-current t)
+  :init
+  (add-hook 'emacs-startup-hook #'easysession-load-including-geometry 102)
+  (add-hook 'emacs-startup-hook #'easysession-save-mode 103)
+  :hook
+  (easysession-new-session . my-easysession/do-reset)
+  :config
+  (require 'my-easysession)
+  :bind (:map global-map
+              ("<f12> <f12>" . easysession-switch-to)
+              ("<f12> s" . easysession-save)
+              ("<f12> k" . easysession-delete)
+              ("<f12> r" . easysession-rename)
+              ("<f12> x" . my-easysession/reset)
+              ("<f12> m" . my-easysession/switch-to-main)))
 
 (defun my-easysession/visible-buffer-list ()
   (let ((visible-buffers '()))
@@ -283,28 +290,6 @@
   (interactive)
   (easysession-switch-to "main"))
 
-(use-package easysession
-  :ensure (:host github :repo "jamescherti/easysession.el")
-  :custom
-  (easysession-mode-line-misc-info t)
-  (easysession-save-interval 60)
-  (easysession-buffer-list-function #'my-easysession/visible-buffer-list)
-  (easysession-switch-to-exclude-current t)
-  :init
-  (add-hook 'emacs-startup-hook #'easysession-load-including-geometry 102)
-  (add-hook 'emacs-startup-hook #'easysession-save-mode 103)
-  :hook
-  (easysession-new-session . my-easysession/do-reset)
-  :config
-  (require 'my-easysession)
-  :bind (:map global-map
-              ("<f12> <f12>" . easysession-switch-to)
-              ("<f12> s" . easysession-save)
-              ("<f12> k" . easysession-delete)
-              ("<f12> r" . easysession-rename)
-              ("<f12> x" . my-easysession/reset)
-              ("<f12> m" . my-easysession/switch-to-main)))
-
 (use-package smartparens
   :ensure
   :custom
@@ -329,6 +314,21 @@
               ("C-c p [" . sp-wrap-square)
               ("C-c p {" . sp-wrap-curly)
               ("C-c p r" . sp-rewrap-sexp)))
+
+(use-package crux
+  :ensure
+  :commands (crux-open-with)
+  :init
+  (with-eval-after-load 'dired
+    (define-key dired-mode-map (kbd "o") #'crux-open-with))
+  :bind (:map global-map
+              ("C-o" . crux-smart-open-line)
+              ("C-S-o" . crux-smart-open-line-above)
+              ("C-^" . crux-top-join-line)
+
+              ("C-M-; D" . crux-duplicate-and-comment-current-line-or-region)
+
+              ("C-x 4 !" . crux-delete-file-and-buffer)))
 
 (use-package whole-line-or-region
   :ensure

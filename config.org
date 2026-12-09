@@ -1,4 +1,4 @@
-#+STARTUP: show3levels
+#+STARTUP: show2levels
 #+PROPERTY: header-args:elisp :results silent :tangle init.el
 #+auto_tangle: t
 * Literate init.el
@@ -19,39 +19,6 @@
     (eq system-type 'windows-nt))
 #+end_src
 ** Emacs
-*** Commands
-**** Find next file
-https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-goes-to-the-next-file-of-the-current-directory
-
-#+begin_src elisp
-  (defun my-emacs/find-next-file-cycle (&optional backward)
-    (unless buffer-file-name
-      (user-error "Current buffer is not visiting a file"))
-    (let* ((file (expand-file-name buffer-file-name))
-           (directory-listing-full (directory-files (file-name-directory file) t))
-           (directory-listing-clean (cl-remove-if #'file-directory-p directory-listing-full))
-           (pos (cl-position file directory-listing-clean :test #'equal)))
-      (unless pos
-        (user-error "Current file is not in the directory listing"))
-      (let* ((next-file-pos (mod (+ pos (if backward -1 1)) (length directory-listing-clean)))
-             (next-file (nth next-file-pos directory-listing-clean)))
-        (find-file next-file))))
-
-  (defun my-emacs/find-next-file ()
-    (interactive)
-    (my-emacs/find-next-file-cycle))
-
-  (defun my-emacs/find-previous-file ()
-    (interactive)
-    (my-emacs/find-next-file-cycle t))
-#+end_src
-**** Pop mark
-#+begin_src elisp
-  (defun my-emacs/pop-mark ()
-    (interactive)
-    (set-mark-command '(4)))
-#+end_src
-*** Use-package
 #+begin_src elisp
     (use-package emacs
       :custom
@@ -152,36 +119,39 @@ https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-go
 
                   ("<f5>" . (lambda () (interactive) (setq prefix-arg 0)))))
 #+end_src
-** Built-in packages
-*** Dired
+*** Commands
+**** Find next file
+https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-goes-to-the-next-file-of-the-current-directory
+
 #+begin_src elisp
-  (use-package dired
-    :custom
-    (dired-dwim-target t)
-    (insert-directory-program (cond ((my-emacs/windows-p) insert-directory-program)
-                                    ((my-emacs/macos-p) (or (executable-find "gls") "ls"))
-                                    (t "ls")))
-    (dired-listing-switches (cond ((my-emacs/windows-p) dired-listing-switches)
-                                  (t "-alh --group-directories-first")))
-    :bind (:map global-map
-                ("<f7>" . dired-jump))
-    :bind (:map dired-mode-map
-                ("<tab>" . dired-find-file-other-window)))
+  (defun my-emacs/find-next-file-cycle (&optional backward)
+    (unless buffer-file-name
+      (user-error "Current buffer is not visiting a file"))
+    (let* ((file (expand-file-name buffer-file-name))
+           (directory-listing-full (directory-files (file-name-directory file) t))
+           (directory-listing-clean (cl-remove-if #'file-directory-p directory-listing-full))
+           (pos (cl-position file directory-listing-clean :test #'equal)))
+      (unless pos
+        (user-error "Current file is not in the directory listing"))
+      (let* ((next-file-pos (mod (+ pos (if backward -1 1)) (length directory-listing-clean)))
+             (next-file (nth next-file-pos directory-listing-clean)))
+        (find-file next-file))))
+
+  (defun my-emacs/find-next-file ()
+    (interactive)
+    (my-emacs/find-next-file-cycle))
+
+  (defun my-emacs/find-previous-file ()
+    (interactive)
+    (my-emacs/find-next-file-cycle t))
 #+end_src
-*** Project
+**** Pop mark
 #+begin_src elisp
-  (use-package project
-    :config
-    (add-to-list 'project-switch-commands '(project-dired "Dired" "<return>") t))
+  (defun my-emacs/pop-mark ()
+    (interactive)
+    (set-mark-command '(4)))
 #+end_src
-*** Savehist
-#+begin_src elisp
-  (use-package savehist
-    :config
-    (savehist-mode))
-#+end_src
-** Core packages
-*** Exec Path From Shell :macOS:
+** Exec Path From Shell :macOS:
 https://github.com/purcell/exec-path-from-shell
 
 #+begin_src elisp
@@ -193,21 +163,8 @@ https://github.com/purcell/exec-path-from-shell
       ;; TODO: Don't hardcode variables to copy. Define a list in local.el and copy them in a loop.
       (exec-path-from-shell-copy-env "JAVA_HOME")))
 #+end_src
-*** Modus Themes
+** Modus Themes
 https://protesilaos.com/emacs/modus-themes
-**** Commands
-***** Toggle Modus theme
-#+begin_src elisp
-  (defun my-modus-themes/toggle ()
-    (interactive)
-    (let ((theme (if (eq (modus-themes-get-current-theme) my-ui-default-modus-theme)
-                     my-ui-other-modus-theme ;; TODO: Can be nil?
-                   my-ui-default-modus-theme)))
-      (modus-themes-load-theme theme)))
-
-  (define-key global-map (kbd "<f9> t") #'my-modus-themes/toggle)
-#+end_src
-**** Use-package
 #+begin_src elisp
   (use-package modus-themes
     :ensure
@@ -222,14 +179,26 @@ https://protesilaos.com/emacs/modus-themes
                              (t . (extrabold))))
     (modus-themes-variable-pitch-ui t))
 #+end_src
-**** Set theme after startup
+*** Set theme after startup
 #+begin_src elisp
   (defun my-modus-themes/set-default-theme ()
     (and my-ui-default-modus-theme (modus-themes-load-theme my-ui-default-modus-theme)))
 
   (add-hook 'elpaca-after-init-hook #'my-modus-themes/set-default-theme)
 #+end_src
-*** Supersave
+*** Commands
+**** Toggle Modus theme
+#+begin_src elisp
+  (defun my-modus-themes/toggle ()
+    (interactive)
+    (let ((theme (if (eq (modus-themes-get-current-theme) my-ui-default-modus-theme)
+                     my-ui-other-modus-theme ;; TODO: Can be nil?
+                   my-ui-default-modus-theme)))
+      (modus-themes-load-theme theme)))
+
+  (define-key global-map (kbd "<f9> t") #'my-modus-themes/toggle)
+#+end_src
+** Supersave
 https://github.com/bbatsov/super-save
 
 #+begin_src elisp
@@ -246,7 +215,7 @@ https://github.com/bbatsov/super-save
     (add-to-list 'super-save-triggers 'ace-window) ; Must be before enabling 'super-save-mode'!
     (super-save-mode +1))
 #+end_src
-*** Transient
+** Transient
 https://github.com/magit/transient
 
 Transient is a dependency of Magit. I install it explicitly as I ran into version incompatibility when I was installing just Magit.
@@ -255,7 +224,7 @@ Transient is a dependency of Magit. I install it explicitly as I ran into versio
   (use-package transient
     :ensure)
 #+end_src
-*** Magit
+** Magit
 https://magit.vc
 
 #+begin_src elisp
@@ -264,33 +233,40 @@ https://magit.vc
     :bind (:map global-map
                 ("C-c g" . magit-file-dispatch)))
 #+end_src
-*** Crux
-https://github.com/bbatsov/crux
-
+** Savehist
 #+begin_src elisp
-  (use-package crux
-    :ensure
-    :commands (crux-open-with)
-    :init
-    (with-eval-after-load 'dired
-      (define-key dired-mode-map (kbd "o") #'crux-open-with))
-    :bind (:map global-map
-                ("C-o" . crux-smart-open-line)
-                ("C-S-o" . crux-smart-open-line-above)
-                ("C-^" . crux-top-join-line)
-
-                ("C-M-; D" . crux-duplicate-and-comment-current-line-or-region)
-
-                ("C-x 4 !" . crux-delete-file-and-buffer)))
+  (use-package savehist
+    :config
+    (savehist-mode))
 #+end_src
-*** Hydra
+** Project
+#+begin_src elisp
+  (use-package project
+    :config
+    (add-to-list 'project-switch-commands '(project-dired "Dired" "<return>") t))
+#+end_src
+** Dired
+#+begin_src elisp
+  (use-package dired
+    :custom
+    (dired-dwim-target t)
+    (insert-directory-program (cond ((my-emacs/windows-p) insert-directory-program)
+                                    ((my-emacs/macos-p) (or (executable-find "gls") "ls"))
+                                    (t "ls")))
+    (dired-listing-switches (cond ((my-emacs/windows-p) dired-listing-switches)
+                                  (t "-alh --group-directories-first")))
+    :bind (:map global-map
+                ("<f7>" . dired-jump))
+    :bind (:map dired-mode-map
+                ("<tab>" . dired-find-file-other-window)))
+#+end_src
+** Hydra
 https://github.com/abo-abo/hydra.git
-
 #+begin_src elisp
   (use-package hydra
     :ensure)
 #+end_src
-*** Core hydras
+*** Hydras
 **** Jump to
 #+begin_src elisp
   (with-eval-after-load 'hydra
@@ -314,53 +290,8 @@ https://github.com/abo-abo/hydra.git
 
     (define-key global-map (kbd "C-c j") #'my-emacs/jump-to/body))
 #+end_src
-*** Easysession
+** Easysession
 https://github.com/jamescherti/easysession.el
-**** Helpers
-***** Visible buffer list
-#+begin_src elisp
-  (defun my-easysession/visible-buffer-list ()
-    (let ((visible-buffers '()))
-      (dolist (buffer (buffer-list))
-        (when (and (buffer-live-p buffer)
-                   (or ;; Exception: The scratch buffer
-                    (string= (buffer-name buffer) "*scratch*")
-                    ;; Windows
-                    (get-buffer-window buffer 'visible)
-                    ;; Tab-bar windows
-                    (and (bound-and-true-p tab-bar-mode)
-                         (fboundp 'tab-bar-get-buffer-tab)
-                         (tab-bar-get-buffer-tab buffer t nil))))
-          (push buffer visible-buffers)))
-      visible-buffers))
-#+end_src
-***** Session exists predicate
-#+begin_src elisp
-  (defun my-easysession/exists-p (name)
-    (file-exists-p (expand-file-name (format "easysession/%s" name) user-emacs-directory)))
-#+end_src
-**** Commands
-***** Reset
-#+begin_src elisp
-  (defun my-easysession/do-reset ()
-    (when (and (boundp 'tab-bar-mode) tab-bar-mode)
-      (tab-bar-close-other-tabs)
-      (tab-bar-rename-tab ""))
-    (delete-other-windows)
-    (scratch-buffer))
-
-  (defun my-easysession/reset ()
-    (interactive)
-    (when (yes-or-no-p "Reset the current session?")
-      (my-easysession/do-reset)))
-#+end_src
-***** Switch to main
-#+begin_src elisp
-  (defun my-easysession/switch-to-main ()
-    (interactive)
-    (easysession-switch-to "main"))
-#+end_src
-**** Use-package
 #+begin_src elisp
   (use-package easysession
     :ensure (:host github :repo "jamescherti/easysession.el")
@@ -384,7 +315,51 @@ https://github.com/jamescherti/easysession.el
                 ("<f12> x" . my-easysession/reset)
                 ("<f12> m" . my-easysession/switch-to-main)))
 #+end_src
-*** Smartparens
+*** Helpers
+**** Visible buffer list
+#+begin_src elisp
+  (defun my-easysession/visible-buffer-list ()
+    (let ((visible-buffers '()))
+      (dolist (buffer (buffer-list))
+        (when (and (buffer-live-p buffer)
+                   (or ;; Exception: The scratch buffer
+                    (string= (buffer-name buffer) "*scratch*")
+                    ;; Windows
+                    (get-buffer-window buffer 'visible)
+                    ;; Tab-bar windows
+                    (and (bound-and-true-p tab-bar-mode)
+                         (fboundp 'tab-bar-get-buffer-tab)
+                         (tab-bar-get-buffer-tab buffer t nil))))
+          (push buffer visible-buffers)))
+      visible-buffers))
+#+end_src
+**** Session exists predicate
+#+begin_src elisp
+  (defun my-easysession/exists-p (name)
+    (file-exists-p (expand-file-name (format "easysession/%s" name) user-emacs-directory)))
+#+end_src
+*** Commands
+**** Reset
+#+begin_src elisp
+  (defun my-easysession/do-reset ()
+    (when (and (boundp 'tab-bar-mode) tab-bar-mode)
+      (tab-bar-close-other-tabs)
+      (tab-bar-rename-tab ""))
+    (delete-other-windows)
+    (scratch-buffer))
+
+  (defun my-easysession/reset ()
+    (interactive)
+    (when (yes-or-no-p "Reset the current session?")
+      (my-easysession/do-reset)))
+#+end_src
+**** Switch to main
+#+begin_src elisp
+  (defun my-easysession/switch-to-main ()
+    (interactive)
+    (easysession-switch-to "main"))
+#+end_src
+** Smartparens
 https://github.com/Fuco1/smartparens
 
 #+begin_src elisp
@@ -413,7 +388,26 @@ https://github.com/Fuco1/smartparens
                 ("C-c p {" . sp-wrap-curly)
                 ("C-c p r" . sp-rewrap-sexp)))
 #+end_src
-*** Whole Line or Region
+** Crux
+https://github.com/bbatsov/crux
+
+#+begin_src elisp
+  (use-package crux
+    :ensure
+    :commands (crux-open-with)
+    :init
+    (with-eval-after-load 'dired
+      (define-key dired-mode-map (kbd "o") #'crux-open-with))
+    :bind (:map global-map
+                ("C-o" . crux-smart-open-line)
+                ("C-S-o" . crux-smart-open-line-above)
+                ("C-^" . crux-top-join-line)
+
+                ("C-M-; D" . crux-duplicate-and-comment-current-line-or-region)
+
+                ("C-x 4 !" . crux-delete-file-and-buffer)))
+#+end_src
+** Whole Line or Region
 https://github.com/purcell/whole-line-or-region
 
 #+begin_src elisp
@@ -425,7 +419,7 @@ https://github.com/purcell/whole-line-or-region
     :bind (:map global-map
                 ("M-/" . whole-line-or-region-comment-dwim)))
 #+end_src
-*** Multiple Cursors
+** Multiple Cursors
 https://github.com/magnars/multiple-cursors.el
 
 #+begin_src elisp
@@ -438,7 +432,7 @@ https://github.com/magnars/multiple-cursors.el
                 ("C-S-<mouse-1>" . mc/add-cursor-on-click)
                 ("C-<return>" . set-rectangular-region-anchor)))
 #+end_src
-*** Expand Region
+** Expand Region
 https://github.com/magnars/expand-region.el
 
 #+begin_src elisp
@@ -447,7 +441,7 @@ https://github.com/magnars/expand-region.el
     :bind (:map global-map
                 ("C-=" . er/expand-region)))
 #+end_src
-*** Go to Char
+** Go to Char
 https://github.com/arttsu/iy-go-to-char (forked from https://github.com/doitian/iy-go-to-char)
 
 #+begin_src elisp
@@ -481,8 +475,7 @@ https://github.com/arttsu/iy-go-to-char (forked from https://github.com/doitian/
     (let ((org-id-link-to-org-use-id nil))
       (call-interactively #'org-store-link)))
 #+end_src
-** General purpose tools
-*** ripgrep
+** ripgrep
 https://github.com/dajva/rg.el
 
 #+begin_src elisp
