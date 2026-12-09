@@ -250,6 +250,62 @@
 
   (define-key global-map (kbd "C-c j") #'my-emacs/jump-to/body))
 
+(defun my-easysession/visible-buffer-list ()
+  (let ((visible-buffers '()))
+    (dolist (buffer (buffer-list))
+      (when (and (buffer-live-p buffer)
+                 (or ;; Exception: The scratch buffer
+                  (string= (buffer-name buffer) "*scratch*")
+                  ;; Windows
+                  (get-buffer-window buffer 'visible)
+                  ;; Tab-bar windows
+                  (and (bound-and-true-p tab-bar-mode)
+                       (fboundp 'tab-bar-get-buffer-tab)
+                       (tab-bar-get-buffer-tab buffer t nil))))
+        (push buffer visible-buffers)))
+    visible-buffers))
+
+(defun my-easysession/exists-p (name)
+  (file-exists-p (expand-file-name (format "easysession/%s" name) user-emacs-directory)))
+
+(defun my-easysession/do-reset ()
+  (when (and (boundp 'tab-bar-mode) tab-bar-mode)
+    (tab-bar-close-other-tabs)
+    (tab-bar-rename-tab ""))
+  (delete-other-windows)
+  (scratch-buffer))
+
+(defun my-easysession/reset ()
+  (interactive)
+  (when (yes-or-no-p "Reset the current session?")
+    (my-easysession/do-reset)))
+
+(defun my-easysession/switch-to-main ()
+  (interactive)
+  (easysession-switch-to "main"))
+
+(use-package easysession
+  :ensure (:host github :repo "jamescherti/easysession.el")
+  :custom
+  (easysession-mode-line-misc-info t)
+  (easysession-save-interval 60)
+  (easysession-buffer-list-function #'my-easysession/visible-buffer-list)
+  (easysession-switch-to-exclude-current t)
+  :init
+  (add-hook 'emacs-startup-hook #'easysession-load-including-geometry 102)
+  (add-hook 'emacs-startup-hook #'easysession-save-mode 103)
+  :hook
+  (easysession-new-session . my-easysession/do-reset)
+  :config
+  (require 'my-easysession)
+  :bind (:map global-map
+              ("<f12> <f12>" . easysession-switch-to)
+              ("<f12> s" . easysession-save)
+              ("<f12> k" . easysession-delete)
+              ("<f12> r" . easysession-rename)
+              ("<f12> x" . my-easysession/reset)
+              ("<f12> m" . my-easysession/switch-to-main)))
+
 ;; TODO: Bind
 (defun my-org/rg-org-dir (arg)
   (interactive "P")
@@ -271,32 +327,6 @@
 
               ("C-x p g" . rg-dwim-project-dir)
               ("C-x p G" . rg-project)))
-
-;;; Easysession
-;; https://github.com/jamescherti/easysession.el
-
-(use-package easysession
-  :ensure (:host github :repo "jamescherti/easysession.el")
-  :custom
-  (easysession-mode-line-misc-info t)
-  (easysession-save-interval 60)
-  (easysession-buffer-list-function #'my-easysession-visible-buffer-list)
-  (easysession-switch-to-exclude-current t)
-  :init
-  (add-hook 'emacs-startup-hook #'easysession-load-including-geometry 102)
-  (add-hook 'emacs-startup-hook #'easysession-save-mode 103)
-  :hook
-  (easysession-new-session . my-easysession-do-reset)
-  :config
-  (require 'my-easysession)
-  :bind (:map global-map
-              ("<f12> <f12>" . easysession-switch-to)
-              ("<f12> s" . easysession-save)
-              ("<f12> S" . easysession-save-as)
-              ("<f12> k" . easysession-delete)
-              ("<f12> r" . easysession-rename)
-              ("<f12> x" . my-easysession-reset)
-              ("<f12> m" . my-easysession-switch-to-main)))
 
 ;;; Smartparens
 ;; https://github.com/Fuco1/smartparens

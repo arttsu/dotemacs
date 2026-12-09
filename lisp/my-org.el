@@ -349,7 +349,7 @@ If RECURSIVE is t, include org files in subdirectories."
         (cond ((string= (easysession-get-session-name) session-name) (when (yes-or-no-p "Delete the session and switch to 'main'?")
                                                                        (easysession-switch-to-and-restore-geometry "main")
                                                                        (easysession-delete session-name)))
-              ((my-easysession-exists-p session-name) (when (yes-or-no-p (format "Delete session '%s'?" session-name))
+              ((my-easysession/exists-p session-name) (when (yes-or-no-p (format "Delete session '%s'?" session-name))
                                                         (easysession-delete session-name))))))))
 
 (defun my-org-create-area-contents (title id)
