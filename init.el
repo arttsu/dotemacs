@@ -305,31 +305,6 @@
               ("<f12> x" . my-easysession/reset)
               ("<f12> m" . my-easysession/switch-to-main)))
 
-;; TODO: Bind
-(defun my-org/rg-org-dir (arg)
-  (interactive "P")
-  (let ((query (read-string "Query: ")))
-    (if arg
-        (rg-run query "everything" my-org-dir nil nil '("--no-ignore"))
-      (rg query "*.org" my-org-dir))))
-
-;; TODO: Bind
-(defun my-org/store-file-link ()
-  (interactive)
-  (let ((org-id-link-to-org-use-id nil))
-    (call-interactively #'org-store-link)))
-
-(use-package rg
-  :ensure
-  :bind (:map global-map
-              ("M-s R" . rg-menu)
-
-              ("C-x p g" . rg-dwim-project-dir)
-              ("C-x p G" . rg-project)))
-
-;;; Smartparens
-;; https://github.com/Fuco1/smartparens
-
 (use-package smartparens
   :ensure
   :custom
@@ -354,6 +329,28 @@
               ("C-c p [" . sp-wrap-square)
               ("C-c p {" . sp-wrap-curly)
               ("C-c p r" . sp-rewrap-sexp)))
+
+;; TODO: Bind
+(defun my-org/rg-org-dir (arg)
+  (interactive "P")
+  (let ((query (read-string "Query: ")))
+    (if arg
+        (rg-run query "everything" my-org-dir nil nil '("--no-ignore"))
+      (rg query "*.org" my-org-dir))))
+
+;; TODO: Bind
+(defun my-org/store-file-link ()
+  (interactive)
+  (let ((org-id-link-to-org-use-id nil))
+    (call-interactively #'org-store-link)))
+
+(use-package rg
+  :ensure
+  :bind (:map global-map
+              ("M-s R" . rg-menu)
+
+              ("C-x p g" . rg-dwim-project-dir)
+              ("C-x p G" . rg-project)))
 
 ;;; Whole Line or Region
 ;; https://github.com/purcell/whole-line-or-region
