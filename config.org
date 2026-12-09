@@ -470,6 +470,42 @@ https://github.com/minad/consult
                 ("M-s f" . consult-focus-lines)
                 ("M-s r" . consult-ripgrep)))
 #+end_src
+** Avy
+https://github.com/abo-abo/avy
+
+#+begin_src elisp
+  (use-package avy
+    :ensure
+    :custom
+    (avy-single-candidate-jump t)
+    :bind (:map global-map
+                ("C-;" . avy-goto-char-timer)
+                ("M-;" . avy-pop-mark)
+                ("M-g g" . avy-goto-line)
+                ("M-g G" . avy-goto-end-of-line)
+                ("M-g h" . avy-org-goto-heading-timer)
+                ("M-g s" . avy-goto-word-1)
+                ("C-M-; c" . avy-copy-line)
+                ("C-M-; C" . avy-copy-region)
+                ("C-M-; m" . avy-move-line)
+                ("C-M-; M" . avy-move-region)
+                ("C-M-; k" . avy-kill-whole-line)
+                ("C-M-; K" . avy-kill-region)
+                ("C-M-; s" . avy-kill-ring-save-whole-line)
+                ("C-M-; S" . avy-kill-ring-save-region))
+    :bind (:map isearch-mode-map
+                ("C-;" . avy-isearch)))
+#+end_src
+** Link Hint
+https://github.com/noctuid/link-hint.el
+
+#+begin_src elisp
+  (use-package link-hint
+    :ensure
+    :bind (:map global-map
+                ("C-c f" . link-hint-open-link)
+                ("C-c y" . link-hint-copy-link)))
+#+end_src
 ** Smartparens
 https://github.com/Fuco1/smartparens
 
@@ -609,40 +645,6 @@ https://github.com/dajva/rg.el
 #+end_src
 ** To migrate
 #+begin_src elisp
-  ;;; Avy
-  ;; https://github.com/abo-abo/avy
-
-  (use-package avy
-    :ensure
-    :custom
-    (avy-single-candidate-jump t)
-    :bind (:map global-map
-                ("C-;" . avy-goto-char-timer)
-                ("M-;" . avy-pop-mark)
-                ("M-g g" . avy-goto-line)
-                ("M-g G" . avy-goto-end-of-line)
-                ("M-g h" . avy-org-goto-heading-timer)
-                ("M-g s" . avy-goto-word-1)
-                ("C-M-; c" . avy-copy-line)
-                ("C-M-; C" . avy-copy-region)
-                ("C-M-; m" . avy-move-line)
-                ("C-M-; M" . avy-move-region)
-                ("C-M-; k" . avy-kill-whole-line)
-                ("C-M-; K" . avy-kill-region)
-                ("C-M-; s" . avy-kill-ring-save-whole-line)
-                ("C-M-; S" . avy-kill-ring-save-region))
-    :bind (:map isearch-mode-map
-                ("C-;" . avy-isearch)))
-
-  ;;; Link Hint
-  ;; https://github.com/noctuid/link-hint.el
-
-  (use-package link-hint
-    :ensure
-    :bind (:map global-map
-                ("C-c f" . link-hint-open-link)
-                ("C-c y" . link-hint-copy-link)))
-
   ;;; Jinx
   ;; https://github.com/minad/jinx
 

@@ -373,6 +373,34 @@
               ("M-s f" . consult-focus-lines)
               ("M-s r" . consult-ripgrep)))
 
+(use-package avy
+  :ensure
+  :custom
+  (avy-single-candidate-jump t)
+  :bind (:map global-map
+              ("C-;" . avy-goto-char-timer)
+              ("M-;" . avy-pop-mark)
+              ("M-g g" . avy-goto-line)
+              ("M-g G" . avy-goto-end-of-line)
+              ("M-g h" . avy-org-goto-heading-timer)
+              ("M-g s" . avy-goto-word-1)
+              ("C-M-; c" . avy-copy-line)
+              ("C-M-; C" . avy-copy-region)
+              ("C-M-; m" . avy-move-line)
+              ("C-M-; M" . avy-move-region)
+              ("C-M-; k" . avy-kill-whole-line)
+              ("C-M-; K" . avy-kill-region)
+              ("C-M-; s" . avy-kill-ring-save-whole-line)
+              ("C-M-; S" . avy-kill-ring-save-region))
+  :bind (:map isearch-mode-map
+              ("C-;" . avy-isearch)))
+
+(use-package link-hint
+  :ensure
+  :bind (:map global-map
+              ("C-c f" . link-hint-open-link)
+              ("C-c y" . link-hint-copy-link)))
+
 (use-package smartparens
   :ensure
   :custom
@@ -471,40 +499,6 @@
 
               ("C-x p g" . rg-dwim-project-dir)
               ("C-x p G" . rg-project)))
-
-;;; Avy
-;; https://github.com/abo-abo/avy
-
-(use-package avy
-  :ensure
-  :custom
-  (avy-single-candidate-jump t)
-  :bind (:map global-map
-              ("C-;" . avy-goto-char-timer)
-              ("M-;" . avy-pop-mark)
-              ("M-g g" . avy-goto-line)
-              ("M-g G" . avy-goto-end-of-line)
-              ("M-g h" . avy-org-goto-heading-timer)
-              ("M-g s" . avy-goto-word-1)
-              ("C-M-; c" . avy-copy-line)
-              ("C-M-; C" . avy-copy-region)
-              ("C-M-; m" . avy-move-line)
-              ("C-M-; M" . avy-move-region)
-              ("C-M-; k" . avy-kill-whole-line)
-              ("C-M-; K" . avy-kill-region)
-              ("C-M-; s" . avy-kill-ring-save-whole-line)
-              ("C-M-; S" . avy-kill-ring-save-region))
-  :bind (:map isearch-mode-map
-              ("C-;" . avy-isearch)))
-
-;;; Link Hint
-;; https://github.com/noctuid/link-hint.el
-
-(use-package link-hint
-  :ensure
-  :bind (:map global-map
-              ("C-c f" . link-hint-open-link)
-              ("C-c y" . link-hint-copy-link)))
 
 ;;; Jinx
 ;; https://github.com/minad/jinx
