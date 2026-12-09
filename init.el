@@ -330,6 +330,14 @@
               ("C-c p {" . sp-wrap-curly)
               ("C-c p r" . sp-rewrap-sexp)))
 
+(use-package whole-line-or-region
+  :ensure
+  :demand
+  :config
+  (whole-line-or-region-global-mode +1)
+  :bind (:map global-map
+              ("M-/" . whole-line-or-region-comment-dwim)))
+
 ;; TODO: Bind
 (defun my-org/rg-org-dir (arg)
   (interactive "P")
@@ -351,17 +359,6 @@
 
               ("C-x p g" . rg-dwim-project-dir)
               ("C-x p G" . rg-project)))
-
-;;; Whole Line or Region
-;; https://github.com/purcell/whole-line-or-region
-
-(use-package whole-line-or-region
-  :ensure
-  :demand
-  :config
-  (whole-line-or-region-global-mode +1)
-  :bind (:map global-map
-              ("M-/" . whole-line-or-region-comment-dwim)))
 
 ;;; Multiple Cursors
 ;; https://github.com/magnars/multiple-cursors.el

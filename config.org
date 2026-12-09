@@ -413,6 +413,18 @@ https://github.com/Fuco1/smartparens
                 ("C-c p {" . sp-wrap-curly)
                 ("C-c p r" . sp-rewrap-sexp)))
 #+end_src
+*** Whole Line or Region
+https://github.com/purcell/whole-line-or-region
+
+#+begin_src elisp
+  (use-package whole-line-or-region
+    :ensure
+    :demand
+    :config
+    (whole-line-or-region-global-mode +1)
+    :bind (:map global-map
+                ("M-/" . whole-line-or-region-comment-dwim)))
+#+end_src
 ** Org
 *** Commands
 **** Ripgrep org directory
@@ -448,17 +460,6 @@ https://github.com/dajva/rg.el
 #+end_src
 ** To migrate
 #+begin_src elisp
-  ;;; Whole Line or Region
-  ;; https://github.com/purcell/whole-line-or-region
-
-  (use-package whole-line-or-region
-    :ensure
-    :demand
-    :config
-    (whole-line-or-region-global-mode +1)
-    :bind (:map global-map
-                ("M-/" . whole-line-or-region-comment-dwim)))
-
   ;;; Multiple Cursors
   ;; https://github.com/magnars/multiple-cursors.el
 
