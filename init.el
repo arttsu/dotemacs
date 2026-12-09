@@ -102,6 +102,12 @@
   (when (my-emacs/windows-p)
     (set-language-environment "UTF-8"))
 
+  (when (and my-ui-default-font my-ui-default-font-height)
+    (set-face-attribute 'default nil :font my-ui-default-font :height my-ui-default-font-height)
+    (set-frame-font my-ui-default-font nil t))
+
+  (when my-ui-default-emoji-font
+    (set-fontset-font t 'unicode my-ui-default-emoji-font nil 'append))
   :hook
   (prog-mode . display-line-numbers-mode)
   (emacs-lisp-mode . flymake-mode)
@@ -127,6 +133,27 @@
 
               ("<f5>" . (lambda () (interactive) (setq prefix-arg 0)))))
 
+(use-package dired
+  :custom
+  (dired-dwim-target t)
+  (insert-directory-program (cond ((my-emacs/windows-p) insert-directory-program)
+                                  ((my-emacs/macos-p) (or (executable-find "gls") "ls"))
+                                  (t "ls")))
+  (dired-listing-switches (cond ((my-emacs/windows-p) dired-listing-switches)
+                                (t "-alh --group-directories-first")))
+  :bind (:map global-map
+              ("<f7>" . dired-jump))
+  :bind (:map dired-mode-map
+              ("<tab>" . dired-find-file-other-window)))
+
+(use-package project
+  :config
+  (add-to-list 'project-switch-commands '(project-dired "Dired" "<return>") t))
+
+(use-package savehist
+  :config
+  (savehist-mode))
+
 (when (my-emacs/macos-p)
   (use-package exec-path-from-shell
     :ensure
@@ -134,6 +161,15 @@
     (exec-path-from-shell-initialize)
     ;; TODO: Don't hardcode variables to copy. Define a list in local.el and copy them in a loop.
     (exec-path-from-shell-copy-env "JAVA_HOME")))
+
+(defun my-modus-themes/toggle ()
+  (interactive)
+  (let ((theme (if (eq (modus-themes-get-current-theme) my-ui-default-modus-theme)
+                   my-ui-other-modus-theme ;; TODO: Can be nil?
+                 my-ui-default-modus-theme)))
+    (modus-themes-load-theme theme)))
+
+(define-key global-map (kbd "<f9> t") #'my-modus-themes/toggle)
 
 (use-package modus-themes
   :ensure
@@ -148,26 +184,10 @@
                            (t . (extrabold))))
   (modus-themes-variable-pitch-ui t))
 
-(defun my-emacs/toggle-modus-theme ()
-  (interactive)
-  (let ((theme (if (eq (modus-themes-get-current-theme) my-ui-default-modus-theme)
-                   my-ui-other-modus-theme ;; TODO: Can be nil?
-                 my-ui-default-modus-theme)))
-    (modus-themes-load-theme theme)))
+(defun my-modus-themes/set-default-theme ()
+  (and my-ui-default-modus-theme (modus-themes-load-theme my-ui-default-modus-theme)))
 
-(define-key global-map (kbd "<f9> t") #'my-emacs/toggle-modus-theme)
-
-(defun my-emacs/set-default-theme-and-font ()
-  (and my-ui-default-modus-theme (modus-themes-load-theme my-ui-default-modus-theme))
-
-  (when (and my-ui-default-font my-ui-default-font-height)
-    (set-face-attribute 'default nil :font my-ui-default-font :height my-ui-default-font-height)
-    (set-frame-font my-ui-default-font nil t))
-
-  (when my-ui-default-emoji-font
-    (set-fontset-font t 'unicode my-ui-default-emoji-font nil 'append)))
-
-(add-hook 'elpaca-after-init-hook #'my-emacs/set-default-theme-and-font)
+(add-hook 'elpaca-after-init-hook #'my-modus-themes/set-default-theme)
 
 (use-package super-save
   :ensure
@@ -189,27 +209,6 @@
   :ensure
   :bind (:map global-map
               ("C-c g" . magit-file-dispatch)))
-
-(use-package dired
-  :custom
-  (dired-dwim-target t)
-  (insert-directory-program (cond ((my-emacs/windows-p) insert-directory-program)
-                                  ((my-emacs/macos-p) (or (executable-find "gls") "ls"))
-                                  (t "ls")))
-  (dired-listing-switches (cond ((my-emacs/windows-p) dired-listing-switches)
-                                (t "-alh --group-directories-first")))
-  :bind (:map global-map
-              ("<f7>" . dired-jump))
-  :bind (:map dired-mode-map
-              ("<tab>" . dired-find-file-other-window)))
-
-(use-package project
-  :config
-  (add-to-list 'project-switch-commands '(project-dired "Dired" "<return>") t))
-
-(use-package savehist
-  :config
-  (savehist-mode))
 
 (use-package crux
   :ensure
@@ -506,7 +505,7 @@
               ("M-g M-g" . consult-goto-line)
               ("M-g i" . consult-imenu)
               ("M-g I" . consult-imenu-multi)
-              ("M-g o" . consult-outline)
+              ("M-g o" . consult-org-heading)
               ("M-g !" . consult-flymake)
               ("M-s l" . consult-line)
               ("M-s k" . consult-keep-lines)

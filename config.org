@@ -1,7 +1,7 @@
 #+STARTUP: show3levels
 #+PROPERTY: header-args:elisp :results silent :tangle init.el
 #+auto_tangle: t
-* arttsu's Emacs config
+* Literate init.el
 ** Dependencies
 #+begin_src elisp
   (require 'cl-lib)
@@ -18,8 +18,8 @@
   (defun my-emacs/windows-p ()
     (eq system-type 'windows-nt))
 #+end_src
-** Core
-*** Core commands
+** Emacs
+*** Commands
 **** Find next file
 https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-goes-to-the-next-file-of-the-current-directory
 
@@ -51,190 +51,108 @@ https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-go
     (interactive)
     (set-mark-command '(4)))
 #+end_src
-*** Core use-package
+*** Use-package
 #+begin_src elisp
-  (use-package emacs
-    :custom
-    (create-lockfiles nil)
-    (make-backup-files nil)
+    (use-package emacs
+      :custom
+      (create-lockfiles nil)
+      (make-backup-files nil)
 
-    (inhibit-startup-message t)
-    (initial-major-mode 'text-mode)
-    (initial-scratch-message "✅ All systems go! 🚀🪐✨")
+      (inhibit-startup-message t)
+      (initial-major-mode 'text-mode)
+      (initial-scratch-message "✅ All systems go! 🚀🪐✨")
 
-    (indent-tabs-mode nil)
-    (tab-width 4)
-    (require-final-newline t)
+      (indent-tabs-mode nil)
+      (tab-width 4)
+      (require-final-newline t)
 
-    (split-width-threshold 160)
-    (split-height-threshold nil)
+      (split-width-threshold 160)
+      (split-height-threshold nil)
 
-    (read-process-output-max (* 1024 1024))
-    (process-adaptive-read-buffering nil)
-    (gc-cons-threshold (* 100 1024 1024))
-    (gc-cons-percentage 0.2)
+      (read-process-output-max (* 1024 1024))
+      (process-adaptive-read-buffering nil)
+      (gc-cons-threshold (* 100 1024 1024))
+      (gc-cons-percentage 0.2)
 
-    (epg-pinentry-mode 'loopback)
-    (epa-file-encrypt-to (list my-email))
+      (epg-pinentry-mode 'loopback)
+      (epa-file-encrypt-to (list my-email))
 
-    (custom-file my-custom-file)
-    (visible-bell t)
-    (global-auto-revert-non-file-buffers t)
-    (save-interprogram-paste-before-kill t)
-    (disabled-command-function nil)
+      (custom-file my-custom-file)
+      (visible-bell t)
+      (global-auto-revert-non-file-buffers t)
+      (save-interprogram-paste-before-kill t)
+      (disabled-command-function nil)
 
-    :init
-    ;; TODO: Extract both macOS specific setting and repeat maps.
-    ;; Make right option behave like AltGr, so that EurKEY layout works properly.
-    (when (my-emacs/macos-p)
-      (setq mac-right-option-modifier 'none))
+      :init
+      ;; TODO: Extract both macOS specific setting and repeat maps.
+      ;; Make right option behave like AltGr, so that EurKEY layout works properly.
+      (when (my-emacs/macos-p)
+        (setq mac-right-option-modifier 'none))
 
-    (defvar-keymap my-emacs/find-next-file-repeat-map
-      :repeat t
-      "]" #'my-emacs/find-next-file
-      "[" #'my-emacs/find-previous-file)
+      (defvar-keymap my-emacs/find-next-file-repeat-map
+        :repeat t
+        "]" #'my-emacs/find-next-file
+        "[" #'my-emacs/find-previous-file)
 
-    (defvar-keymap tab-bar-history-repeat-map
-      :repeat t
-      "<left>" #'tab-bar-history-back
-      "<right>" #'tab-bar-history-forward)
+      (defvar-keymap tab-bar-history-repeat-map
+        :repeat t
+        "<left>" #'tab-bar-history-back
+        "<right>" #'tab-bar-history-forward)
 
-    :config
-    (scroll-bar-mode -1)
-    (tool-bar-mode -1)
-    (menu-bar-mode -1)
-    (tooltip-mode -1)
-
-    (tab-bar-mode +1)
-    (tab-bar-history-mode +1)
-
-    (global-subword-mode +1)
-
-    (delete-selection-mode +1)
-
-    (repeat-mode +1)
-
-    (global-auto-revert-mode +1)
-
-    (fset 'yes-or-no-p 'y-or-n-p)
-
-    (when (my-emacs/windows-p)
-      (set-language-environment "UTF-8"))
-
-    :hook
-    (prog-mode . display-line-numbers-mode)
-    (emacs-lisp-mode . flymake-mode)
-
-    :bind (:map global-map
-                ("M-z" . zap-up-to-char)
-                ("M-Z" . zap-to-char)
-
-                ("C-M-; d" . duplicate-dwim)
-
-                ("C-c d h" . erase-buffer)
-
-                ("M-g w" . forward-to-word)
-                ("M-g W" . backward-to-word)
-
-                ;; TODO: Bind custom commands separately.
-                ("<f8>" . my-emacs/pop-mark)
-
-                ("M-g ]" . my-emacs/find-next-file)
-                ("M-g [" . my-emacs/find-previous-file)
-
-                ("C-M-<return>" . tab-bar-switch-to-tab)
-
-                ("<f5>" . (lambda () (interactive) (setq prefix-arg 0)))))
-#+end_src
-*** [macOS] Exec Path From Shell :package:
-https://github.com/purcell/exec-path-from-shell
-
-#+begin_src elisp
-  (when (my-emacs/macos-p)
-    (use-package exec-path-from-shell
-      :ensure
       :config
-      (exec-path-from-shell-initialize)
-      ;; TODO: Don't hardcode variables to copy. Define a list in local.el and copy them in a loop.
-      (exec-path-from-shell-copy-env "JAVA_HOME")))
+      (scroll-bar-mode -1)
+      (tool-bar-mode -1)
+      (menu-bar-mode -1)
+      (tooltip-mode -1)
+
+      (tab-bar-mode +1)
+      (tab-bar-history-mode +1)
+
+      (global-subword-mode +1)
+
+      (delete-selection-mode +1)
+
+      (repeat-mode +1)
+
+      (global-auto-revert-mode +1)
+
+      (fset 'yes-or-no-p 'y-or-n-p)
+
+      (when (my-emacs/windows-p)
+        (set-language-environment "UTF-8"))
+
+      (when (and my-ui-default-font my-ui-default-font-height)
+        (set-face-attribute 'default nil :font my-ui-default-font :height my-ui-default-font-height)
+        (set-frame-font my-ui-default-font nil t))
+
+      (when my-ui-default-emoji-font
+        (set-fontset-font t 'unicode my-ui-default-emoji-font nil 'append))
+      :hook
+      (prog-mode . display-line-numbers-mode)
+      (emacs-lisp-mode . flymake-mode)
+
+      :bind (:map global-map
+                  ("M-z" . zap-up-to-char)
+                  ("M-Z" . zap-to-char)
+
+                  ("C-M-; d" . duplicate-dwim)
+
+                  ("C-c d h" . erase-buffer)
+
+                  ("M-g w" . forward-to-word)
+                  ("M-g W" . backward-to-word)
+
+                  ;; TODO: Bind custom commands separately.
+                  ("<f8>" . my-emacs/pop-mark)
+
+                  ("M-g ]" . my-emacs/find-next-file)
+                  ("M-g [" . my-emacs/find-previous-file)
+
+                  ("C-M-<return>" . tab-bar-switch-to-tab)
+
+                  ("<f5>" . (lambda () (interactive) (setq prefix-arg 0)))))
 #+end_src
-*** Modus Themes :package:
-https://protesilaos.com/emacs/modus-themes
-**** Modus Themes use-package
-#+begin_src elisp
-  (use-package modus-themes
-    :ensure
-    :custom
-    (modus-themes-italic-constructs t)
-    (modus-themes-org-blocks 'gray-background)
-    (modus-themes-headings '((0 . (ultrabold 1.9))
-                             (1 . (ultrabold 1.7))
-                             (2 . (extrabold 1.5))
-                             (3 . (extrabold 1.3))
-                             (4 . (extrabold 1.1))
-                             (t . (extrabold))))
-    (modus-themes-variable-pitch-ui t))
-#+end_src
-**** [command] Toggle Modus theme
-#+begin_src elisp
-  (defun my-emacs/toggle-modus-theme ()
-    (interactive)
-    (let ((theme (if (eq (modus-themes-get-current-theme) my-ui-default-modus-theme)
-                     my-ui-other-modus-theme ;; TODO: Can be nil?
-                   my-ui-default-modus-theme)))
-      (modus-themes-load-theme theme)))
-
-  (define-key global-map (kbd "<f9> t") #'my-emacs/toggle-modus-theme)
-#+end_src
-*** Set theme and font after startup
-#+begin_src elisp
-  (defun my-emacs/set-default-theme-and-font ()
-    (and my-ui-default-modus-theme (modus-themes-load-theme my-ui-default-modus-theme))
-
-    (when (and my-ui-default-font my-ui-default-font-height)
-      (set-face-attribute 'default nil :font my-ui-default-font :height my-ui-default-font-height)
-      (set-frame-font my-ui-default-font nil t))
-
-    (when my-ui-default-emoji-font
-      (set-fontset-font t 'unicode my-ui-default-emoji-font nil 'append)))
-
-  (add-hook 'elpaca-after-init-hook #'my-emacs/set-default-theme-and-font)
-#+end_src
-*** Supersave
-https://github.com/bbatsov/super-save
-
-#+begin_src elisp
-  (use-package super-save
-    :ensure
-    :custom
-    (super-save-all-buffers t)
-    (super-save-auto-save-when-idle t)
-    (super-save-delete-trailing-whitespace nil)
-    (super-save-silent t)
-    (super-save-exclude '(".gpg" ".sbt" "project/"))
-    (auto-save-default nil)
-    :config
-    (add-to-list 'super-save-triggers 'ace-window) ; Must be before enabling 'super-save-mode'!
-    (super-save-mode +1))
-#+end_src
-*** Transient :package:
-https://github.com/magit/transient
-
-Transient is a dependency of Magit. I install it explicitly as I ran into version incompatibility when I was installing just Magit.
-
-#+begin_src elisp
-  (use-package transient
-    :ensure)
-#+end_src
-*** Magit :package:
-https://magit.vc
-
-#+begin_src elisp
-  (use-package magit
-    :ensure
-    :bind (:map global-map
-                ("C-c g" . magit-file-dispatch)))
-#+end_src
+** Built-in packages
 *** Dired
 #+begin_src elisp
   (use-package dired
@@ -262,7 +180,91 @@ https://magit.vc
     :config
     (savehist-mode))
 #+end_src
-*** Crux :package:
+** Core packages
+*** Exec Path From Shell :macOS:
+https://github.com/purcell/exec-path-from-shell
+
+#+begin_src elisp
+  (when (my-emacs/macos-p)
+    (use-package exec-path-from-shell
+      :ensure
+      :config
+      (exec-path-from-shell-initialize)
+      ;; TODO: Don't hardcode variables to copy. Define a list in local.el and copy them in a loop.
+      (exec-path-from-shell-copy-env "JAVA_HOME")))
+#+end_src
+*** Modus Themes
+https://protesilaos.com/emacs/modus-themes
+**** Commands
+***** Toggle Modus theme
+#+begin_src elisp
+  (defun my-modus-themes/toggle ()
+    (interactive)
+    (let ((theme (if (eq (modus-themes-get-current-theme) my-ui-default-modus-theme)
+                     my-ui-other-modus-theme ;; TODO: Can be nil?
+                   my-ui-default-modus-theme)))
+      (modus-themes-load-theme theme)))
+
+  (define-key global-map (kbd "<f9> t") #'my-modus-themes/toggle)
+#+end_src
+**** Use-package
+#+begin_src elisp
+  (use-package modus-themes
+    :ensure
+    :custom
+    (modus-themes-italic-constructs t)
+    (modus-themes-org-blocks 'gray-background)
+    (modus-themes-headings '((0 . (ultrabold 1.9))
+                             (1 . (ultrabold 1.7))
+                             (2 . (extrabold 1.5))
+                             (3 . (extrabold 1.3))
+                             (4 . (extrabold 1.1))
+                             (t . (extrabold))))
+    (modus-themes-variable-pitch-ui t))
+#+end_src
+**** Set theme after startup
+#+begin_src elisp
+  (defun my-modus-themes/set-default-theme ()
+    (and my-ui-default-modus-theme (modus-themes-load-theme my-ui-default-modus-theme)))
+
+  (add-hook 'elpaca-after-init-hook #'my-modus-themes/set-default-theme)
+#+end_src
+*** Supersave
+https://github.com/bbatsov/super-save
+
+#+begin_src elisp
+  (use-package super-save
+    :ensure
+    :custom
+    (super-save-all-buffers t)
+    (super-save-auto-save-when-idle t)
+    (super-save-delete-trailing-whitespace nil)
+    (super-save-silent t)
+    (super-save-exclude '(".gpg" ".sbt" "project/"))
+    (auto-save-default nil)
+    :config
+    (add-to-list 'super-save-triggers 'ace-window) ; Must be before enabling 'super-save-mode'!
+    (super-save-mode +1))
+#+end_src
+*** Transient
+https://github.com/magit/transient
+
+Transient is a dependency of Magit. I install it explicitly as I ran into version incompatibility when I was installing just Magit.
+
+#+begin_src elisp
+  (use-package transient
+    :ensure)
+#+end_src
+*** Magit
+https://magit.vc
+
+#+begin_src elisp
+  (use-package magit
+    :ensure
+    :bind (:map global-map
+                ("C-c g" . magit-file-dispatch)))
+#+end_src
+*** Crux
 https://github.com/bbatsov/crux
 
 #+begin_src elisp
@@ -281,7 +283,7 @@ https://github.com/bbatsov/crux
 
                 ("C-x 4 !" . crux-delete-file-and-buffer)))
 #+end_src
-*** Hydra :package:
+*** Hydra
 https://github.com/abo-abo/hydra.git
 
 #+begin_src elisp
@@ -358,7 +360,7 @@ https://github.com/jamescherti/easysession.el
     (interactive)
     (easysession-switch-to "main"))
 #+end_src
-**** Easysession use-package
+**** Use-package
 #+begin_src elisp
   (use-package easysession
     :ensure (:host github :repo "jamescherti/easysession.el")
@@ -383,7 +385,7 @@ https://github.com/jamescherti/easysession.el
                 ("<f12> m" . my-easysession/switch-to-main)))
 #+end_src
 ** Org
-*** Org commands
+*** Commands
 **** Ripgrep org directory
 #+begin_src elisp
   ;; TODO: Bind
@@ -403,7 +405,7 @@ https://github.com/jamescherti/easysession.el
       (call-interactively #'org-store-link)))
 #+end_src
 ** General purpose tools
-*** ripgrep :package:
+*** ripgrep
 https://github.com/dajva/rg.el
 
 #+begin_src elisp
@@ -595,7 +597,7 @@ https://github.com/dajva/rg.el
                 ("M-g M-g" . consult-goto-line)
                 ("M-g i" . consult-imenu)
                 ("M-g I" . consult-imenu-multi)
-                ("M-g o" . consult-outline)
+                ("M-g o" . consult-org-heading)
                 ("M-g !" . consult-flymake)
                 ("M-s l" . consult-line)
                 ("M-s k" . consult-keep-lines)
