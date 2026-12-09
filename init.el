@@ -290,6 +290,29 @@
   (interactive)
   (easysession-switch-to "main"))
 
+(use-package ace-window
+  :ensure
+  :custom
+  (aw-keys '(?a ?s ?d ?f ?g ?h ?k ?l))
+  (aw-scope 'frame)
+  :bind
+  ("M-o" . ace-window))
+
+(use-package pulsar
+  :ensure
+  :demand
+  :custom
+  (pulsar-delay 0.055)
+  (pulsar-iterations 10)
+  (pulsar-face 'pulsar-green)
+  (pulsar-region-face 'pulsar-yellow)
+  (pulsar-highlight-face 'pulsar-magenta)
+  :config
+  (pulsar-global-mode +1)
+  :bind (:map global-map
+              ("C-x l" . pulsar-pulse-line)
+              ("C-x L" . pulsar-highlight-temporarily)))
+
 (use-package smartparens
   :ensure
   :custom
@@ -314,6 +337,11 @@
               ("C-c p [" . sp-wrap-square)
               ("C-c p {" . sp-wrap-curly)
               ("C-c p r" . sp-rewrap-sexp)))
+
+(use-package rainbow-delimiters
+  :ensure
+  :hook
+  (prog-mode . rainbow-delimiters-mode))
 
 (use-package crux
   :ensure
@@ -362,11 +390,6 @@
               ("M-g ;" . iy-go-to-or-up-to-continue)
               ("M-g ," . iy-go-to-or-up-to-continue-backward)))
 
-(use-package rainbow-delimiters
-  :ensure
-  :hook
-  (prog-mode . rainbow-delimiters-mode))
-
 ;; TODO: Bind
 (defun my-org/rg-org-dir (arg)
   (interactive "P")
@@ -388,35 +411,6 @@
 
               ("C-x p g" . rg-dwim-project-dir)
               ("C-x p G" . rg-project)))
-
-;;; Ace Window
-;; https://github.com/abo-abo/ace-window
-
-(use-package ace-window
-  :ensure
-  :custom
-  (aw-keys '(?a ?s ?d ?f ?g ?h ?k ?l))
-  (aw-scope 'frame)
-  :bind
-  ("M-o" . ace-window))
-
-;;; Pulsar
-;; https://protesilaos.com/emacs/pulsar
-
-(use-package pulsar
-  :ensure
-  :demand
-  :custom
-  (pulsar-delay 0.055)
-  (pulsar-iterations 10)
-  (pulsar-face 'pulsar-green)
-  (pulsar-region-face 'pulsar-yellow)
-  (pulsar-highlight-face 'pulsar-magenta)
-  :config
-  (pulsar-global-mode +1)
-  :bind (:map global-map
-              ("C-x l" . pulsar-pulse-line)
-              ("C-x L" . pulsar-highlight-temporarily)))
 
 ;;; Transpose Frame
 ;; https://github.com/emacsorphanage/transpose-frame
