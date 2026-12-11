@@ -371,7 +371,9 @@
               ("M-s l" . consult-line)
               ("M-s k" . consult-keep-lines)
               ("M-s f" . consult-focus-lines)
-              ("M-s r" . consult-ripgrep)))
+              ("M-s r" . consult-ripgrep))
+  :bind (:map isearch-mode-map
+              ("M-l" . consult-line)))
 
 (use-package avy
   :ensure
