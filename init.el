@@ -494,6 +494,22 @@
   (let ((org-id-link-to-org-use-id nil))
     (call-interactively #'org-store-link)))
 
+(defun my-org/play-attached-mp3 ()
+  (interactive)
+  (let ((element (org-element-context)))
+    (if (org-element-type-p element 'link)
+        (let ((type (org-element-property :type element))
+              (path (org-element-property :path element)))
+          (cond ((not (string= type "attachment")) (user-error "Not an attachment"))
+                ((not (string= (file-name-extension path) "mp3")) (user-error "Not an mp3"))
+                (t (let ((full-path (org-attach-expand path)))
+                     (make-process :name "play-attached-mp3"
+                                   :buffer nil
+                                   :command (list "mpv" "--terminal=no" full-path)
+                                   :noquery t
+                                   :connection-type 'pipe)))))
+      (user-error "The cursor must be at a link"))))
+
 (use-package rg
   :ensure
   :bind (:map global-map
@@ -528,21 +544,7 @@
 
 ;;; Org
 
-(defun my-org-play-mp3-attachment ()
-  (interactive)
-  (let ((element (org-element-context)))
-    (if (org-element-type-p element 'link)
-        (let ((type (org-element-property :type element))
-              (path (org-element-property :path element)))
-          (cond ((not (string= type "attachment")) (user-error "Not an attachment"))
-                ((not (string= (file-name-extension path) "mp3")) (user-error "Not an mp3"))
-                (t (let ((full-path (org-attach-expand path)))
-                     (make-process :name "org-play-mp3-attachment"
-                                   :buffer nil
-                                   :command (list "mpv" "--terminal=no" full-path)
-                                   :noquery t
-                                   :connection-type 'pipe)))))
-      (user-error "No link"))))
+
 
 (defun my-org-copy-src-block ()
   (interactive)
