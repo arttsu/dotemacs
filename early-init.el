@@ -24,7 +24,7 @@
 
 ;;;; Functionality Variables
 
-(defvar my-jinx-languages nil)
+(defvar my-jinx/languages nil)
 
 (defvar my-use-vterm nil)
 

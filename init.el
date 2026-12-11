@@ -502,14 +502,11 @@
               ("C-x p g" . rg-dwim-project-dir)
               ("C-x p G" . rg-project)))
 
-;;; Jinx
-;; https://github.com/minad/jinx
-
-(when my-jinx-languages
+(when my-jinx/languages
   (use-package jinx
     :ensure
     :custom
-    (jinx-languages my-jinx-languages)
+    (jinx-languages my-jinx/languages)
     :hook
     (emacs-startup . global-jinx-mode)
     :bind (:map global-map
