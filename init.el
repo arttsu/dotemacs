@@ -542,18 +542,14 @@
                                    :connection-type 'pipe)))))
       (user-error "The cursor must be at a link"))))
 
-;;; Org
-
-
-
-(defun my-org-copy-src-block ()
+(defun my-org/copy-src-block ()
   (interactive)
   (let ((element (org-element-context)))
     (if (org-element-type-p element 'src-block)
         (let ((info (org-babel-get-src-block-info)))
           (kill-new (nth 1 info))
           (message "Source block copied"))
-      (user-error "No src block"))))
+      (user-error "The cursor must be at a source block"))))
 
 ;;;; MPV
 
