@@ -11,8 +11,7 @@
 
 ;;;; Org Variables
 
-(defvar my-org-dir nil)
-(defvar my-org-day-agenda-include-shared-by-default nil)
+(defvar my-org/dir nil)
 
 ;;;; UI Variables
 
@@ -44,3 +43,9 @@
 
 (when (file-readable-p my-custom-file)
   (load-file my-custom-file))
+
+;;; Set up org dir
+
+(when my-org/dir
+  (unless (file-directory-p my-org/dir)
+    (copy-directory (expand-file-name "templates/org" user-emacs-directory) my-org/dir)))

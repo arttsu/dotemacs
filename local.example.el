@@ -1,7 +1,6 @@
 ;;;; Org Variables
 
-(setq my-org-dir "~/org")
-(setq my-org-day-agenda-include-shared-by-default t)
+(setq my-org/dir "~/org")
 
 ;;;; UI Variables
 
