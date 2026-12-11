@@ -480,36 +480,6 @@
               ("M-g ;" . iy-go-to-or-up-to-continue)
               ("M-g ," . iy-go-to-or-up-to-continue-backward)))
 
-;; TODO: Bind
-(defun my-org/rg-org-dir (arg)
-  (interactive "P")
-  (let ((query (read-string "Query: ")))
-    (if arg
-        (rg-run query "everything" my-org-dir nil nil '("--no-ignore"))
-      (rg query "*.org" my-org-dir))))
-
-;; TODO: Bind
-(defun my-org/store-file-link ()
-  (interactive)
-  (let ((org-id-link-to-org-use-id nil))
-    (call-interactively #'org-store-link)))
-
-(defun my-org/play-attached-mp3 ()
-  (interactive)
-  (let ((element (org-element-context)))
-    (if (org-element-type-p element 'link)
-        (let ((type (org-element-property :type element))
-              (path (org-element-property :path element)))
-          (cond ((not (string= type "attachment")) (user-error "Not an attachment"))
-                ((not (string= (file-name-extension path) "mp3")) (user-error "Not an mp3"))
-                (t (let ((full-path (org-attach-expand path)))
-                     (make-process :name "play-attached-mp3"
-                                   :buffer nil
-                                   :command (list "mpv" "--terminal=no" full-path)
-                                   :noquery t
-                                   :connection-type 'pipe)))))
-      (user-error "The cursor must be at a link"))))
-
 (use-package rg
   :ensure
   :bind (:map global-map
@@ -541,6 +511,36 @@
     (ledger-reports-add "commitments" "%(binary) -f %(ledger-file) bal ^Envelopes:Committed --pivot category --sort display_total --invert")
     (ledger-reports-add "consumables" "%(binary) -f %(ledger-file) bal ^Expenses:Consumables --pivot category --sort display_total --invert")
     (ledger-reports-add "last-month-expenses" "%(binary) -f %(ledger-file) --invert --period 'last month' --sort display_total bal ^Expenses")))
+
+;; TODO: Bind
+(defun my-org/rg-org-dir (arg)
+  (interactive "P")
+  (let ((query (read-string "Query: ")))
+    (if arg
+        (rg-run query "everything" my-org-dir nil nil '("--no-ignore"))
+      (rg query "*.org" my-org-dir))))
+
+;; TODO: Bind
+(defun my-org/store-file-link ()
+  (interactive)
+  (let ((org-id-link-to-org-use-id nil))
+    (call-interactively #'org-store-link)))
+
+(defun my-org/play-attached-mp3 ()
+  (interactive)
+  (let ((element (org-element-context)))
+    (if (org-element-type-p element 'link)
+        (let ((type (org-element-property :type element))
+              (path (org-element-property :path element)))
+          (cond ((not (string= type "attachment")) (user-error "Not an attachment"))
+                ((not (string= (file-name-extension path) "mp3")) (user-error "Not an mp3"))
+                (t (let ((full-path (org-attach-expand path)))
+                     (make-process :name "play-attached-mp3"
+                                   :buffer nil
+                                   :command (list "mpv" "--terminal=no" full-path)
+                                   :noquery t
+                                   :connection-type 'pipe)))))
+      (user-error "The cursor must be at a link"))))
 
 ;;; Org
 
