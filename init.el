@@ -938,13 +938,6 @@
                     (todo "TODO" ((org-agenda-overriding-header "Commitments")
                                   (org-agenda-skip-function 'my-org/day-agenda-skip-commitment)))))))
 
-;;;; Org Config
-
-
-
-;;;; Org Modern
-;; https://github.com/minad/org-modern
-
 (use-package org-modern
   :ensure
   :after org
@@ -960,22 +953,13 @@
                                (?C :background "SeaGreen" :foreground "White")
                                (?D :background "MediumOrchid" :foreground "White")
                                (?E :background "Seashell3" :foreground "Black")))
-  (org-modern-tag-faces '(("ATTACH" :background "CornflowerBlue" :foreground "White" :slant normal)
-                          ("IMPORTANT" :background "Firebrick2" :foreground "White" :slant normal :box (:line-width -1 :color "Firebrick2"))
-                          ("refile" :inherit default :height 0.75 :slant normal)
+  (org-modern-tag-faces '(("refile" :inherit default :height 0.75 :slant normal)
                           ("agenda" :inherit default :height 0.75 :slant normal)
                           ("project" :inherit default :height 0.75 :slant normal)
                           ("area" :inherit default :height 0.75 :slant normal)
                           ("sort" :inherit default :height 0.75 :slant normal)
                           ("log" :inherit default :height 0.75 :slant normal)
-                          ("checklist" :inherit default :height 0.75 :slant normal)
-                          ("attachments" :inherit default :height 0.75 :slant normal)
-                          ("long" :inherit default :height 0.75 :slant normal)
-                          ("commit" :inherit default :height 0.75 :slant normal)
-                          ("AIChat" :background "MediumPurple1" :foreground "White")
-                          ("favorite" :background "VioletRed1" :foreground "White")
-                          ("salsa" :background "LimeGreen" :foreground "Black")
-                          ("birthday" :background "yellow" :foreground "Black")))
+                          ("commit" :inherit default :height 0.75 :slant normal)))
   :custom-face
   (org-modern-tag ((t (:background "unspecified" :slant italic :height 0.85 :box (:line-width -1 :color "#5f5f87")))))
   :config
