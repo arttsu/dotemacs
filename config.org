@@ -1174,11 +1174,10 @@ https://github.com/minad/org-modern
     :config
     (global-org-modern-mode +1))
 #+end_src
-** To migrate
-#+begin_src elisp
-  ;;;; Org Node
-  ;; https://github.com/meedstrom/org-node
+** Org Node
+https://github.com/meedstrom/org-node
 
+#+begin_src elisp
   (use-package org-node
     :ensure
     :custom
@@ -1196,7 +1195,9 @@ https://github.com/minad/org-modern
                 ("M-s M-f" . org-node-find)
                 ("M-s M-i" . org-node-insert-link)
                 ("M-s M-t" . org-node-add-tags-here)))
-
+#+end_src
+** To migrate
+#+begin_src elisp
   ;;; Anki Editor
   ;; https://github.com/louietan/anki-editor
 

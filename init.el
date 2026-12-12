@@ -965,9 +965,6 @@
   :config
   (global-org-modern-mode +1))
 
-;;;; Org Node
-;; https://github.com/meedstrom/org-node
-
 (use-package org-node
   :ensure
   :custom
