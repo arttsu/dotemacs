@@ -692,7 +692,7 @@
   (let ((original-targets org-refile-targets))
     (unwind-protect
         (let* ((org-file-regex (rx ".org" string-end))
-               (targets (directory-files-recursively (expand-file-name "notes" my-org/dir) regex)))
+               (targets (directory-files-recursively (expand-file-name "notes" my-org/dir) org-file-regex)))
           (setq org-refile-targets `((,targets :tag "refile")))
           (apply refile-f ()))
       (setq org-refile-targets original-targets))))
