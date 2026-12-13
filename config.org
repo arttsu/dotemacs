@@ -1316,24 +1316,26 @@ https://github.com/louietan/anki-editor
             (kill-new attachment-link)
             (message "Added the attachment link to the kill-ring"))))))
 #+end_src
-** To migrate
-#+begin_src elisp
-  ;;; AUCTeX
-  ;; https://www.gnu.org/software/auctex/
+** AUCTeX
+https://www.gnu.org/software/auctex/
 
+#+begin_src elisp
   (use-package auctex
     :ensure
     :config
     (add-hook 'LaTeX-mode-hook #'visual-line-mode))
+#+end_src
+** PDF Tools
+https://github.com/vedang/pdf-tools
 
-  ;;; PDF Tools
-  ;; https://github.com/vedang/pdf-tools
-
+#+begin_src elisp
   (use-package pdf-tools
     :ensure
     :custom
     (TeX-view-program-selection '((output-pdf "PDF Tools"))))
-
+#+end_src
+** To migrate
+#+begin_src elisp
   ;;; Markdown Mode
   ;; https://github.com/jrblevin/markdown-mode
 

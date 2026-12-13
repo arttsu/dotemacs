@@ -1067,16 +1067,10 @@
           (kill-new attachment-link)
           (message "Added the attachment link to the kill-ring"))))))
 
-;;; AUCTeX
-;; https://www.gnu.org/software/auctex/
-
 (use-package auctex
   :ensure
   :config
   (add-hook 'LaTeX-mode-hook #'visual-line-mode))
-
-;;; PDF Tools
-;; https://github.com/vedang/pdf-tools
 
 (use-package pdf-tools
   :ensure
