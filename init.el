@@ -1045,11 +1045,6 @@
       voice
     (my-anki/random-voice language)))
 
-(defun my-anki/tts-filename (title &optional extension)
-  (let ((slug (my-emacs/slug (format "%s_%s" (format-time-string "%Y%m%d%H%M%S") title) 64))
-        (ext  (or extension "mp3")))
-    (format "%s.%s" slug ext)))
-
 (defun my-anki/tts (start end &optional prefix)
   (interactive "r\nP")
   (let ((title (last (org-get-outline-path)))
@@ -1057,8 +1052,9 @@
         (language (org-entry-get nil "TTS_LANG" t)))
     (unless language (user-error "TTS_LANG property is missing"))
     (let* ((dir (org-attach-dir-get-create))
-           (file-name (my-anki/tts-filename title))
-           (path (expand-file-name file-name dir))
+           (slug (my-emacs/slug (format "%s-%s" (format-time-string "%Y%m%d%H%M%S") title) 64 "-"))
+           (filename (format "%s.mp3" slug))
+           (path (expand-file-name filename dir))
            (voice (my-anki/voice language))
            (clean-text (replace-regexp-in-string "\"" "\\\\\"" text)))
       (message "Generating audio for note '%s' using voice '%s'" title voice)
