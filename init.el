@@ -1067,6 +1067,9 @@
           (kill-new attachment-link)
           (message "Added the attachment link to the kill-ring"))))))
 
+(use-package htmlize
+  :ensure t)
+
 (use-package auctex
   :ensure
   :config
@@ -1077,19 +1080,8 @@
   :custom
   (TeX-view-program-selection '((output-pdf "PDF Tools"))))
 
-;;; Markdown Mode
-;; https://github.com/jrblevin/markdown-mode
-
 (use-package markdown-mode
   :ensure)
-
-;;; Htmlize
-;; https://github.com/emacsorphanage/htmlize
-
-;; Needed it for exporting Anki notes containing source code.
-
-(use-package htmlize
-  :ensure t)
 
 ;;; Vterm
 ;; https://github.com/akermu/emacs-libvterm
