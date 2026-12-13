@@ -9,6 +9,20 @@
 (defun my-emacs/windows-p ()
   (eq system-type 'windows-nt))
 
+(defun my-emacs/slug (text &optional maxlen separator)
+  (let ((separator (or separator "_")))
+    (unless (member separator '("_" "-"))
+      (error "SEPARATOR must be \"_\" or \"-\""))
+    (unless (or (null maxlen) (and (integerp maxlen) (> maxlen 0)))
+      (error "MAXLEN must be a positive integer"))
+    (let* ((parts (split-string (downcase (string-trim text))
+                                "[^[:alnum:]]+" t))
+           (s (if parts (mapconcat #'identity parts separator) "untitled")))
+      (if (and maxlen (> (length s) maxlen))
+          (string-trim-right (substring s 0 maxlen)
+                             (concat (regexp-quote separator) "+"))
+        s))))
+
 (use-package emacs
   :custom
   (create-lockfiles nil)
@@ -983,26 +997,79 @@
               ("M-s M-i" . org-node-insert-link)
               ("M-s M-t" . org-node-add-tags-here)))
 
-;;; Anki Editor
-;; https://github.com/louietan/anki-editor
-
 (use-package anki-editor
   :ensure
-  :init
-  (require 'my-anki)
-  :hook (my-anki-mode . my-anki-mode-init)
-  :config
-  (add-to-list 'anki-editor-ignored-org-tags "ATTACH")
-  :bind (:map my-anki-mode-map
+  :hook (my-anki/mode . my-anki/init)
+  :bind (:map my-anki/mode-map
               ("C-M-<return>" . anki-editor-insert-note)
               ("C-c p p" . anki-editor-push-note-at-point)
               ("C-c p P" . anki-editor-push-notes)
               ("C-c p n" . anki-editor-push-new-notes)
               ("C-c p r" . anki-editor-retry-failure-notes)
               ("C-c M-z" . anki-editor-cloze-dwim)
-              ("C-c v g" . anki-editor-tts-generate)
-              ("C-c v G" . my-anki-tts)
-              ("C-c v p" . anki-editor-tts-play)))
+              ("C-c v g" . my-anki/tts)
+              ("C-c v p" . my-org/play-attached-mp3)))
+
+(define-derived-mode my-anki/mode org-mode "Anki")
+
+(add-to-list 'auto-mode-alist '("\\.anki\\'" . my-anki/mode))
+
+(defun my-anki/init ()
+  ;; Anki Editor requires Org mode.
+  (let ((major-mode 'org-mode))
+    (anki-editor-mode +1)))
+
+(defconst my-anki/voices '(("German" . ("de-DE-KatjaNeural"
+                                        "de-DE-AmalaNeural"
+                                        "de-DE-ConradNeural"
+                                        "de-DE-KillianNeural"))
+                           ("Spanish" . ("es-ES-ElviraNeural"
+                                         "es-ES-XimenaNeural"
+                                         "es-ES-AlvaroNeural"
+                                         "es-MX-DaliaNeural"
+                                         "es-MX-JorgeNeural"
+                                         "es-US-PalomaNeural"
+                                         "es-PE-CamilaNeural"
+                                         "es-CU-BelkysNeural"
+                                         "es-CU-ManuelNeural"))
+                           ("Romanian" . ("ro-RO-AlinaNeural"
+                                          "ro-RO-EmilNeural"))))
+
+(defun my-anki/random-voice (language)
+  (if-let ((voices (cdr (assoc language my-anki/voices))))
+      (nth (random (length voices)) voices)
+    (user-error "Unknown language: %s" language)))
+
+(defun my-anki/voice (language)
+  (if-let ((voice (org-entry-get-with-inheritance "TTS_VOICE")))
+      voice
+    (my-anki/random-voice language)))
+
+(defun my-anki/tts-filename (title &optional extension)
+  (let ((slug (my-emacs/slug (format "%s_%s" (format-time-string "%Y%m%d%H%M%S") title) 64))
+        (ext  (or extension "mp3")))
+    (format "%s.%s" slug ext)))
+
+(defun my-anki/tts (start end &optional prefix)
+  (interactive "r\nP")
+  (let ((title (last (org-get-outline-path)))
+        (text (buffer-substring-no-properties start end))
+        (language (org-entry-get nil "TTS_LANG" t)))
+    (unless language (user-error "TTS_LANG property is missing"))
+    (let* ((dir (org-attach-dir-get-create))
+           (file-name (my-anki/tts-filename title))
+           (path (expand-file-name file-name dir))
+           (voice (my-anki/voice language))
+           (clean-text (replace-regexp-in-string "\"" "\\\\\"" text)))
+      (message "Generating audio for note '%s' using voice '%s'" title voice)
+      (call-process "edge-tts" nil nil nil"--write-media" path "--voice" voice "--text" clean-text)
+      (let ((attachment-link (format "[[attachment:%s]]" path)))
+        (if prefix
+            (progn
+              (insert (format "\n\n%s" attachment-link))
+              (my-org/play-attached-mp3))
+          (kill-new attachment-link)
+          (message "Added the attachment link to the kill-ring"))))))
 
 ;;; AUCTeX
 ;; https://www.gnu.org/software/auctex/
