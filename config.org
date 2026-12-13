@@ -1350,25 +1350,65 @@ https://github.com/jrblevin/markdown-mode
   (use-package markdown-mode
     :ensure)
 #+end_src
-** To migrate
-#+begin_src elisp
-  ;;; Vterm
-  ;; https://github.com/akermu/emacs-libvterm
+** Vterm
+https://github.com/akermu/emacs-libvterm
 
-  (when my-use-vterm
+#+begin_src elisp
+  (when my-vterm/flag
     (use-package vterm
-      :ensure t
+      :ensure
       :custom
       (vterm-max-scrollback 50000)
       (vterm-clear-scrollback-when-clearing t)
       :config
-      (require 'my-vterm)
-      (add-hook 'vterm-mode-hook #'my-vterm-unbind-keys)
+      (add-hook 'vterm-mode-hook #'my-vterm/unbind-conflicting-keys)
       :bind (:map global-map
                   ("C-x v" . vterm)
                   ("C-x 4 v" . vterm-other-window)
-                  ("C-x p v" . my-vterm-project))))
+                  ("C-x p v" . my-vterm/project))))
+#+end_src
+*** Unbind conflicting keys
+#+begin_src elisp
+  (defun my-vterm/unbind-conflicting-keys ()
+    (local-unset-key (kbd "<f1>"))
+    (local-unset-key (kbd "<f2>"))
+    (local-unset-key (kbd "<f3>"))
+    (local-unset-key (kbd "<f4>"))
+    (local-unset-key (kbd "<f5>"))
+    (local-unset-key (kbd "<f6>"))
+    (local-unset-key (kbd "<f7>"))
+    (local-unset-key (kbd "<f8>"))
+    (local-unset-key (kbd "<f9>"))
+    (local-unset-key (kbd "<f10>"))
+    (local-unset-key (kbd "<f11>"))
+    (local-unset-key (kbd "<f12>"))
+    (local-unset-key (kbd "M-s")))
+#+end_src
+*** Open in a project
+#+begin_src elisp
+  (defun my-vterm/switch-to-new-buffer (name dir)
+    (let ((default-directory dir))
+      (vterm name)
+      (switch-to-buffer name)))
 
+  (defun my-vterm/project (&optional prefix)
+    (interactive "P")
+    (if-let ((current-project (project-current)))
+        (let ((root (project-root current-project))
+              (target-buffer-name (format "*%s: vterm*" (project-name current-project))))
+          (if (get-buffer target-buffer-name)
+              (if prefix
+                  (let ((new-buffer-name (generate-new-buffer-name target-buffer-name)))
+                    (my-vterm/switch-to-new-buffer new-buffer-name root))
+                (switch-to-buffer target-buffer-name))
+            (my-vterm/switch-to-new-buffer target-buffer-name root)))
+      (message "Not in a project"))) ; TODO: Better to ask to select a project, similar to other project commands.
+
+  (with-eval-after-load 'project
+    (add-to-list 'project-switch-commands '(my-vterm/project "Vterm" "V") t))
+#+end_src
+** To migrate
+#+begin_src elisp
   ;;; Life Calendar
   ;; https://github.com/vshender/emacs-life-calendar
 

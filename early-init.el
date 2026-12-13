@@ -23,9 +23,11 @@
 
 ;;;; Functionality Variables
 
+;; TODO: Should these use 'my-emacs' prefix?
+
 (defvar my-jinx/languages nil)
 
-(defvar my-use-vterm nil)
+(defvar my-vterm/flag nil)
 
 (defvar my-custom-file (expand-file-name "custom.el" user-emacs-directory))
 
