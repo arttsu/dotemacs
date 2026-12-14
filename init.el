@@ -1181,9 +1181,6 @@
                          (require 'lsp-pyright)
                          (lsp))))
 
-;;; Just Mode
-;; https://github.com/leon-barrett/just-mode.el
-
 (use-package just-mode
   :ensure)
 

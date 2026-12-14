@@ -1485,14 +1485,15 @@ https://emacs-lsp.github.io/lsp-pyright/
                            (require 'lsp-pyright)
                            (lsp))))
 #+end_src
-** To migrate
-#+begin_src elisp
-  ;;; Just Mode
-  ;; https://github.com/leon-barrett/just-mode.el
+** Just
+https://github.com/leon-barrett/just-mode.el
 
+#+begin_src elisp
   (use-package just-mode
     :ensure)
-
+#+end_src
+** To migrate
+#+begin_src elisp
   ;;; Agent Shell
   ;; https://github.com/xenodium/agent-shell
 
