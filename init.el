@@ -1,3 +1,5 @@
+;; -*- lexical-binding: t; -*-
+
 (require 'cl-lib)
 
 (defun my-emacs/macos-p ()
@@ -261,8 +263,6 @@
   (add-hook 'emacs-startup-hook #'easysession-save-mode 103)
   :hook
   (easysession-new-session . my-easysession/do-reset)
-  :config
-  (require 'my-easysession)
   :bind (:map global-map
               ("<f12> <f12>" . easysession-switch-to)
               ("<f12> s" . easysession-save)
@@ -1209,7 +1209,7 @@
   :ensure)
 
 (use-package just-mode
-  :ENSURE)
+  :ensure)
 
 (use-package agent-shell
   :ensure

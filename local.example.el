@@ -1,3 +1,5 @@
+;;  -*- lexical-binding: t; -*-
+
 ;;;; Org Variables
 
 (setq my-org/dir "~/org")
