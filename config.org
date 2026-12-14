@@ -208,6 +208,7 @@ https://github.com/purcell/exec-path-from-shell
 #+end_src
 ** Modus Themes
 https://protesilaos.com/emacs/modus-themes
+
 #+begin_src elisp
   (use-package modus-themes
     :ensure
@@ -1474,6 +1475,7 @@ https://github.com/wwwjfy/emacs-fish
 #+end_src
 ** Programming Languages
 *** LSP
+**** Info
 https://github.com/emacs-lsp/lsp-mode
 **** Use package
 #+begin_src elisp
@@ -1482,8 +1484,6 @@ https://github.com/emacs-lsp/lsp-mode
     :custom
     (lsp-keymap-prefix "C-c ;")
     (lsp-completion-provider :none)
-    :hook
-    (clojure-mode . lsp)
     :commands lsp
     :bind (:map lsp-mode-map
                 ("M-." . lsp-find-definition)
@@ -1503,10 +1503,15 @@ https://github.com/emacs-lsp/lsp-mode
 *** Clojure
 **** Clojure Mode
 https://github.com/clojure-emacs/clojure-mode
-
+***** Use package
 #+begin_src elisp
   (use-package clojure-mode
     :ensure)
+#+end_src
+***** Enable LSP mode
+#+begin_src elisp
+  (with-eval-after-load 'clojure-mode
+    (add-hook 'clojure-mode-hook #'lsp))
 #+end_src
 **** CIDER
 https://github.com/clojure-emacs/cider

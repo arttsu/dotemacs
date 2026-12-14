@@ -1169,8 +1169,6 @@
   :custom
   (lsp-keymap-prefix "C-c ;")
   (lsp-completion-provider :none)
-  :hook
-  (clojure-mode . lsp)
   :commands lsp
   :bind (:map lsp-mode-map
               ("M-." . lsp-find-definition)
@@ -1187,6 +1185,9 @@
 
 (use-package clojure-mode
   :ensure)
+
+(with-eval-after-load 'clojure-mode
+  (add-hook 'clojure-mode-hook #'lsp))
 
 (use-package cider
   :ensure
