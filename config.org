@@ -293,6 +293,7 @@ https://magit.vc
                                     ((my-emacs/macos-p) (or (executable-find "gls") "ls"))
                                     (t "ls")))
     (dired-listing-switches (cond ((my-emacs/windows-p) dired-listing-switches)
+                                  ((my-emacs/macos-p) (if (executable-find "gls") "-alh --group-directories-first" "-alh"))
                                   (t "-alh --group-directories-first")))
     :bind (:map global-map
                 ("<f7>" . dired-jump))
