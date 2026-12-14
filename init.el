@@ -806,6 +806,8 @@
                          (buffer-string)))
              (timestamp (my-org/now-timestamp))
              (content (format template title id timestamp)))
+        (when (file-exists-p path)
+          (user-error "File already exists: %s" path))
         (with-temp-buffer
           (insert content)
           (write-file path))
@@ -834,6 +836,8 @@
                        (insert-file-contents (my-org/template "notes"))
                        (buffer-string)))
            (content (format template title id timestamp)))
+      (when (file-exists-p path)
+        (user-error "File already exists: %s" path))
       (with-temp-buffer
         (insert content)
         (write-file path))
