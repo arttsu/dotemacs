@@ -1211,44 +1211,37 @@
 (use-package just-mode
   :ensure)
 
-(use-package agent-shell
-  :ensure
-  :config
-  (setq agent-shell-openai-authentication
-        (agent-shell-openai-make-authentication :login t)))
-
 (use-package gptel
-    :ensure
-    :custom
-    (gptel-model 'gpt-6.1-terra)
-    (gptel-default-mode 'my-gptel/mode)
-    (gptel-prompt-prefix-alist
-     '((my-gptel/mode . "user> ")
-       (org-mode . "user> ")
-       (markdown-mode . "user> ")
-       (text-mode . "user> ")))
-    (gptel-response-prefix-alist
-     '((my-gptel/mode . "assistant>\n\n")
-       (org-mode . "assistant>\n\n")
-       (markdown-mode . "assistant>\n\n")
-       (text-mode . "assistant>\n\n")))
-    (gptel-response-separator "\n\n")
-    :init
-    (add-to-list 'auto-mode-alist '("\\.gpt\\'" . my-gptel/mode))
-    :hook
-    ((my-gptel/mode . my-gptel/init))
-    :config
-    (setq gptel-backend
-          (gptel-make-openai-responses
-           "OpenAI"
-           :key #'gptel-api-key-from-auth-source
-           :stream t
-           :request-params '(:tools [(:type "web_search")])))
-    :bind
-    (("C-c SPC" . gptel)
-     ("C-c m" . gptel-menu)
-     :map gptel-mode-map
-     ("C-c C-c" . my-gptel/send-at-end)))
+  :ensure
+  :custom
+  (gptel-model 'gpt-6.1-terra)
+  (gptel-default-mode 'my-gptel/mode)
+  (gptel-prompt-prefix-alist
+   '((my-gptel/mode . "user> ")
+     (org-mode . "user> ")
+     (markdown-mode . "user> ")
+     (text-mode . "user> ")))
+  (gptel-response-prefix-alist
+   '((my-gptel/mode . "assistant>\n\n")
+     (org-mode . "assistant>\n\n")
+     (markdown-mode . "assistant>\n\n")
+     (text-mode . "assistant>\n\n")))
+  (gptel-response-separator "\n\n")
+  :init
+  (add-to-list 'auto-mode-alist '("\\.gpt\\'" . my-gptel/mode))
+  :hook
+  ((my-gptel/mode . my-gptel/init))
+  :config
+  (setq gptel-backend
+        (gptel-make-openai-responses "OpenAI"
+          :key #'gptel-api-key-from-auth-source
+          :stream t
+          :request-params '(:tools [(:type "web_search")])))
+  :bind
+  (("C-c SPC" . gptel)
+   ("C-c m" . gptel-menu)
+   :map gptel-mode-map
+   ("C-c C-c" . my-gptel/send-at-end)))
 
 (define-derived-mode my-gptel/mode markdown-mode "MyGPT")
 
@@ -1262,3 +1255,8 @@
   (deactivate-mark)
   (goto-char (point-max))
   (gptel-send))
+
+(use-package agent-shell
+  :ensure
+  :config
+  (setq agent-shell-openai-authentication (agent-shell-openai-make-authentication :login t)))
