@@ -287,7 +287,7 @@
     visible-buffers))
 
 (defun my-easysession/exists-p (name)
-  (file-exists-p (expand-file-name (format "easysession/%s" name) user-emacs-directory)))
+  (file-exists-p (easysession-get-session-file-path name)))
 
 (defun my-easysession/do-reset ()
   (when (and (boundp 'tab-bar-mode) tab-bar-mode)

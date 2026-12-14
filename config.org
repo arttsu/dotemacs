@@ -376,7 +376,7 @@ https://github.com/jamescherti/easysession.el
 **** Session exists predicate
 #+begin_src elisp
   (defun my-easysession/exists-p (name)
-    (file-exists-p (expand-file-name (format "easysession/%s" name) user-emacs-directory)))
+    (file-exists-p (easysession-get-session-file-path name)))
 #+end_src
 *** Commands
 **** Reset
