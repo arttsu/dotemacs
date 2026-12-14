@@ -1194,9 +1194,13 @@
 (use-package lsp-pyright
   :ensure t
   :custom (lsp-pyright-langserver-command "basedpyright")
-  :hook (python-mode . (lambda ()
-                         (require 'lsp-pyright)
-                         (lsp))))
+  :hook
+  (python-mode . (lambda ()
+                   (require 'lsp-pyright)
+                   (lsp)))
+  (python-ts-mode . (lambda ()
+                      (require 'lsp-pyright)
+                      (lsp))))
 
 (use-package scala-ts-mode
   :ensure)
