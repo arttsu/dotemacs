@@ -1132,6 +1132,10 @@
 (with-eval-after-load 'project
   (add-to-list 'project-switch-commands '(my-vterm/project "Vterm" "V") t))
 
+(use-package envrc
+  :ensure
+  :hook (elpaca-after-init . envrc-global-mode))
+
 (use-package lsp-mode
   :ensure
   :custom
@@ -1163,13 +1167,6 @@
   :hook (clojure-mode . cider-mode)
   :custom
   (cider-save-file-on-load t))
-
-;;; envrc
-;; https://github.com/purcell/envrc
-
-(use-package envrc
-  :ensure
-  :hook (elpaca-after-init . envrc-global-mode))
 
 ;;; Python Pet
 ;; https://github.com/wyuenho/emacs-pet

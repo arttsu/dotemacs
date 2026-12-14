@@ -1407,6 +1407,14 @@ https://github.com/akermu/emacs-libvterm
   (with-eval-after-load 'project
     (add-to-list 'project-switch-commands '(my-vterm/project "Vterm" "V") t))
 #+end_src
+** envrc
+https://github.com/purcell/envrc
+
+#+begin_src elisp
+  (use-package envrc
+    :ensure
+    :hook (elpaca-after-init . envrc-global-mode))
+#+end_src
 ** LSP
 https://github.com/emacs-lsp/lsp-mode
 
@@ -1456,13 +1464,6 @@ https://github.com/clojure-emacs/cider
 #+end_src
 ** To migrate
 #+begin_src elisp
-  ;;; envrc
-  ;; https://github.com/purcell/envrc
-
-  (use-package envrc
-    :ensure
-    :hook (elpaca-after-init . envrc-global-mode))
-
   ;;; Python Pet
   ;; https://github.com/wyuenho/emacs-pet
 
