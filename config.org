@@ -904,7 +904,7 @@ https://github.com/ledger/ledger-mode
       (unwind-protect
           (let* ((org-file-regex (rx ".org" string-end))
                  (targets (directory-files-recursively (expand-file-name "notes" my-org/dir) org-file-regex)))
-            (setq org-refile-targets `((,targets :tag "refile")))
+            (setq org-refile-targets `((,targets :tag . "refile")))
             (apply refile-f ()))
         (setq org-refile-targets original-targets))))
 
