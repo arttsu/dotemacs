@@ -1340,8 +1340,9 @@ https://github.com/louietan/anki-editor
                       (my-org/play-attached-mp3))
                   (kill-new attachment-link)
                   (message "Added the attachment link to the kill-ring")))
-            (error "edge-tts failed: %s" status)
-            (delete-file path))))))
+            (when (file-exists-p path)
+              (delete-file path))
+            (error "edge-tts failed: %s" status))))))
 #+end_src
 ** HTMLize
 https://github.com/emacsorphanage/htmlize

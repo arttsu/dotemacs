@@ -1075,8 +1075,9 @@
                     (my-org/play-attached-mp3))
                 (kill-new attachment-link)
                 (message "Added the attachment link to the kill-ring")))
-          (error "edge-tts failed: %s" status)
-          (delete-file path))))))
+          (when (file-exists-p path)
+            (delete-file path))
+          (error "edge-tts failed: %s" status))))))
 
 (use-package htmlize
   :ensure t)
