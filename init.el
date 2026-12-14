@@ -1132,14 +1132,6 @@
 (with-eval-after-load 'project
   (add-to-list 'project-switch-commands '(my-vterm/project "Vterm" "V") t))
 
-;;; Life Calendar
-;; https://github.com/vshender/emacs-life-calendar
-
-(use-package life-calendar
-  :ensure (:host github :repo "vshender/emacs-life-calendar")
-  :bind (:map global-map
-              ("<f9> l" . life-calendar)))
-
 ;;; LSP Mode
 ;; https://github.com/emacs-lsp/lsp-mode
 
