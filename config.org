@@ -1359,6 +1359,16 @@ https://github.com/jrblevin/markdown-mode
   (use-package markdown-mode
     :ensure)
 #+end_src
+** CSV mode
+https://github.com/emacsmirror/csv-mode/blob/master/csv-mode.el
+
+#+begin_src elisp
+  (use-package csv-mode
+    :ensure
+    :config
+    (add-hook 'csv-mode-hook 'csv-align-mode)
+    (add-hook 'tsv-mode-hook 'csv-align-mode))
+#+end_src
 ** Vterm
 https://github.com/akermu/emacs-libvterm
 
@@ -1494,6 +1504,22 @@ https://emacs-lsp.github.io/lsp-pyright/
                            (require 'lsp-pyright)
                            (lsp))))
 #+end_src
+** Scala
+*** Tree-Sitter Mode
+https://github.com/KaranAhlawat/scala-ts-mode
+
+#+begin_src elisp
+  (use-package scala-ts-mode
+    :ensure)
+#+end_src
+** Fish
+https://github.com/wwwjfy/emacs-fish
+
+
+#+begin_src elisp
+  (use-package fish-mode
+    :ensure)
+#+end_src
 ** Just
 https://github.com/leon-barrett/just-mode.el
 
@@ -1568,26 +1594,6 @@ https://github.com/karthink/gptel
 #+end_src
 ** TO MIGRATE
 #+begin_src elisp
-  ;;; Scala Tree-Sitter Mode
-  ;; https://github.com/KaranAhlawat/scala-ts-mode
-  (use-package scala-ts-mode
-    :ensure t)
-
-  ;;; CSV mode
-  ;; https://github.com/emacsmirror/csv-mode/blob/master/csv-mode.el
-
-  (use-package csv-mode
-    :ensure
-    :config
-    (add-hook 'csv-mode-hook 'csv-align-mode)
-    (add-hook 'tsv-mode-hook 'csv-align-mode))
-
-  ;;; Fish mode
-  ;; https://github.com/wwwjfy/emacs-fish
-
-  (use-package fish-mode
-    :ensure t)
-
   ;;; reveal-in-osx-finder
   ;; https://github.com/kaz-yos/reveal-in-osx-finder
 

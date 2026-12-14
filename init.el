@@ -1088,6 +1088,12 @@
 (use-package markdown-mode
   :ensure)
 
+(use-package csv-mode
+  :ensure
+  :config
+  (add-hook 'csv-mode-hook 'csv-align-mode)
+  (add-hook 'tsv-mode-hook 'csv-align-mode))
+
 (when my-vterm/flag
   (use-package vterm
     :ensure
@@ -1186,6 +1192,12 @@
                          (require 'lsp-pyright)
                          (lsp))))
 
+(use-package scala-ts-mode
+  :ensure)
+
+(use-package fish-mode
+  :ensure)
+
 (use-package just-mode
   :ENSURE)
 
@@ -1240,26 +1252,6 @@
   (deactivate-mark)
   (goto-char (point-max))
   (gptel-send))
-
-;;; Scala Tree-Sitter Mode
-;; https://github.com/KaranAhlawat/scala-ts-mode
-(use-package scala-ts-mode
-  :ensure t)
-
-;;; CSV mode
-;; https://github.com/emacsmirror/csv-mode/blob/master/csv-mode.el
-
-(use-package csv-mode
-  :ensure
-  :config
-  (add-hook 'csv-mode-hook 'csv-align-mode)
-  (add-hook 'tsv-mode-hook 'csv-align-mode))
-
-;;; Fish mode
-;; https://github.com/wwwjfy/emacs-fish
-
-(use-package fish-mode
-  :ensure t)
 
 ;;; reveal-in-osx-finder
 ;; https://github.com/kaz-yos/reveal-in-osx-finder
