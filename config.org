@@ -1452,9 +1452,25 @@ https://github.com/purcell/envrc
     :ensure
     :hook (elpaca-after-init . envrc-global-mode))
 #+end_src
-** LSP
-https://github.com/emacs-lsp/lsp-mode
+** Just
+https://github.com/leon-barrett/just-mode.el
 
+#+begin_src elisp
+  (use-package just-mode
+    :ensure)
+#+END_SRC
+** Fish
+https://github.com/wwwjfy/emacs-fish
+
+
+#+begin_src elisp
+  (use-package fish-mode
+    :ensure)
+#+end_src
+** Programming Languages
+*** LSP
+https://github.com/emacs-lsp/lsp-mode
+**** Use package
 #+begin_src elisp
   (use-package lsp-mode
     :ensure
@@ -1466,8 +1482,6 @@ https://github.com/emacs-lsp/lsp-mode
     (clojure-mode . lsp)
     (python-mode . lsp)
     (python-ts-mode . lsp)
-    :config
-    (add-hook 'lsp-mode-hook #'my-lsp/init-corfu)
     :commands lsp
     :bind (:map lsp-mode-map
                 ("M-." . lsp-find-definition)
@@ -1475,21 +1489,24 @@ https://github.com/emacs-lsp/lsp-mode
                 ([M-mouse-1] . lsp-find-definition)
                 ([M-mouse-3] . xref-go-back)))
 #+end_src
-*** Init Corfu
+**** Configure Corfu
 #+begin_src elisp
-  (defun my-lsp/init-corfu ()
+  (defun my-lsp/configure-corfu ()
     (setq-local completion-styles '(orderless)
                 completion-category-defaults nil))
+
+  (with-eval-after-load 'lsp-mode
+    (add-hook 'lsp-mode-hook #'my-lsp/configure-corfu))
 #+end_src
-** Clojure
-*** Clojure Mode
+*** Clojure
+**** Clojure Mode
 https://github.com/clojure-emacs/clojure-mode
 
 #+begin_src elisp
   (use-package clojure-mode
     :ensure)
 #+end_src
-*** CIDER
+**** CIDER
 https://github.com/clojure-emacs/cider
 
 #+begin_src elisp
@@ -1499,8 +1516,16 @@ https://github.com/clojure-emacs/cider
     :custom
     (cider-save-file-on-load t))
 #+end_src
-** Python
-*** Pet
+*** Scala
+**** Tree-Sitter Mode
+https://github.com/KaranAhlawat/scala-ts-mode
+
+#+begin_src elisp
+  (use-package scala-ts-mode
+    :ensure)
+#+end_src
+*** Python
+**** Pet
 https://github.com/wyuenho/emacs-pet
 
 #+begin_src elisp
@@ -1510,7 +1535,7 @@ https://github.com/wyuenho/emacs-pet
     :config
     (add-hook 'python-base-mode-hook 'pet-mode -10))
 #+end_src
-*** Pyright
+**** Pyright
 https://emacs-lsp.github.io/lsp-pyright/
 
 
@@ -1526,29 +1551,6 @@ https://emacs-lsp.github.io/lsp-pyright/
                         (require 'lsp-pyright)
                         (lsp))))
 #+end_src
-** Scala
-*** Tree-Sitter Mode
-https://github.com/KaranAhlawat/scala-ts-mode
-
-#+begin_src elisp
-  (use-package scala-ts-mode
-    :ensure)
-#+end_src
-** Fish
-https://github.com/wwwjfy/emacs-fish
-
-
-#+begin_src elisp
-  (use-package fish-mode
-    :ensure)
-#+end_src
-** Just
-https://github.com/leon-barrett/just-mode.el
-
-#+begin_src elisp
-  (use-package just-mode
-    :ensure)
-#+END_SRC
 ** LLMs
 *** GPTel
 https://github.com/karthink/gptel

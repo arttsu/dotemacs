@@ -1153,6 +1153,12 @@
   :ensure
   :hook (elpaca-after-init . envrc-global-mode))
 
+(use-package just-mode
+  :ensure)
+
+(use-package fish-mode
+  :ensure)
+
 (use-package lsp-mode
   :ensure
   :custom
@@ -1163,8 +1169,6 @@
   (clojure-mode . lsp)
   (python-mode . lsp)
   (python-ts-mode . lsp)
-  :config
-  (add-hook 'lsp-mode-hook #'my-lsp/init-corfu)
   :commands lsp
   :bind (:map lsp-mode-map
               ("M-." . lsp-find-definition)
@@ -1172,9 +1176,12 @@
               ([M-mouse-1] . lsp-find-definition)
               ([M-mouse-3] . xref-go-back)))
 
-(defun my-lsp/init-corfu ()
+(defun my-lsp/configure-corfu ()
   (setq-local completion-styles '(orderless)
               completion-category-defaults nil))
+
+(with-eval-after-load 'lsp-mode
+  (add-hook 'lsp-mode-hook #'my-lsp/configure-corfu))
 
 (use-package clojure-mode
   :ensure)
@@ -1184,6 +1191,9 @@
   :hook (clojure-mode . cider-mode)
   :custom
   (cider-save-file-on-load t))
+
+(use-package scala-ts-mode
+  :ensure)
 
 (use-package pet
   :ensure
@@ -1201,15 +1211,6 @@
   (python-ts-mode . (lambda ()
                       (require 'lsp-pyright)
                       (lsp))))
-
-(use-package scala-ts-mode
-  :ensure)
-
-(use-package fish-mode
-  :ensure)
-
-(use-package just-mode
-  :ensure)
 
 (use-package gptel
   :ensure
