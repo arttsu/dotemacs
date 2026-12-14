@@ -1436,23 +1436,26 @@ https://github.com/emacs-lsp/lsp-mode
     (setq-local completion-styles '(orderless)
                 completion-category-defaults nil))
 #+end_src
-** To migrate
-#+begin_src elisp
-  ;;; Clojure Mode
-  ;; https://github.com/clojure-emacs/clojure-mode
+** Clojure
+*** Clojure Mode
+https://github.com/clojure-emacs/clojure-mode
 
+#+begin_src elisp
   (use-package clojure-mode
     :ensure)
+#+end_src
+*** CIDER
+https://github.com/clojure-emacs/cider
 
-  ;;; CIDER
-  ;; https://github.com/clojure-emacs/cider
-
+#+begin_src elisp
   (use-package cider
     :ensure
     :hook (clojure-mode . cider-mode)
     :custom
     (cider-save-file-on-load t))
-
+#+end_src
+** To migrate
+#+begin_src elisp
   ;;; envrc
   ;; https://github.com/purcell/envrc
 

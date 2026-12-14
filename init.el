@@ -1155,14 +1155,8 @@
   (setq-local completion-styles '(orderless)
               completion-category-defaults nil))
 
-;;; Clojure Mode
-;; https://github.com/clojure-emacs/clojure-mode
-
 (use-package clojure-mode
   :ensure)
-
-;;; CIDER
-;; https://github.com/clojure-emacs/cider
 
 (use-package cider
   :ensure
