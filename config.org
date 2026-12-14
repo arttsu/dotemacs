@@ -1462,27 +1462,31 @@ https://github.com/clojure-emacs/cider
     :custom
     (cider-save-file-on-load t))
 #+end_src
-** To migrate
-#+begin_src elisp
-  ;;; Python Pet
-  ;; https://github.com/wyuenho/emacs-pet
+** Python
+*** Pet
+https://github.com/wyuenho/emacs-pet
 
+#+begin_src elisp
   (use-package pet
     :ensure
     :after envrc
     :config
     (add-hook 'python-base-mode-hook 'pet-mode -10))
+#+end_src
+*** Pyright
+https://emacs-lsp.github.io/lsp-pyright/
 
-  ;;; LSP Pyright
-  ;; https://emacs-lsp.github.io/lsp-pyright/
 
+#+begin_src elisp
   (use-package lsp-pyright
     :ensure t
-    :custom (lsp-pyright-langserver-command "basedpyright") ;; or basedpyright
+    :custom (lsp-pyright-langserver-command "basedpyright")
     :hook (python-mode . (lambda ()
-                            (require 'lsp-pyright)
-                            (lsp))))  ; or lsp-deferred
-
+                           (require 'lsp-pyright)
+                           (lsp))))
+#+end_src
+** To migrate
+#+begin_src elisp
   ;;; Just Mode
   ;; https://github.com/leon-barrett/just-mode.el
 

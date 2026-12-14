@@ -1168,24 +1168,18 @@
   :custom
   (cider-save-file-on-load t))
 
-;;; Python Pet
-;; https://github.com/wyuenho/emacs-pet
-
 (use-package pet
   :ensure
   :after envrc
   :config
   (add-hook 'python-base-mode-hook 'pet-mode -10))
 
-;;; LSP Pyright
-;; https://emacs-lsp.github.io/lsp-pyright/
-
 (use-package lsp-pyright
   :ensure t
-  :custom (lsp-pyright-langserver-command "basedpyright") ;; or basedpyright
+  :custom (lsp-pyright-langserver-command "basedpyright")
   :hook (python-mode . (lambda ()
-                          (require 'lsp-pyright)
-                          (lsp))))  ; or lsp-deferred
+                         (require 'lsp-pyright)
+                         (lsp))))
 
 ;;; Just Mode
 ;; https://github.com/leon-barrett/just-mode.el
