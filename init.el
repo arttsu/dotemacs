@@ -638,23 +638,10 @@
       (org-entry-put (point) "PRIORITY" nil))))
 
 (defun my-org/extract-created-timestamp ()
-  (save-excursion
-    (save-restriction
-      (org-narrow-to-subtree) ; TODO: Narrow to element.
-      (goto-char (point-min))
-      (if (re-search-forward (rx "CREATED_AT: " (group "[" (1+ (not "]")) "]")) nil t) ; TODO: Get prop instead.
-          (match-string-no-properties 1)
-        my-org/default-timestamp))))
+  (or (org-entry-get nil "CREATED_AT") my-org/default-timestamp))
 
 (defun my-org/extract-closed-timestamp ()
-  (save-excursion
-    (save-restriction
-      (org-narrow-to-subtree) ; TODO: Narrow to element.
-      (goto-char (point-min))
-      ;; TODO: DRY timestamp capture group.
-      (if (re-search-forward (rx "CLOSED: " (group "[" (1+ (not "]")) "]")) nil t)
-          (match-string-no-properties 1)
-        my-org/default-timestamp))))
+  (or (org-entry-get nil "CLOSED") my-org/default-timestamp))
 
 (defun my-org/now-timestamp ()
   (format-time-string "[%Y-%m-%d %a %H:%M]"))
