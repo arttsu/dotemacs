@@ -1169,11 +1169,8 @@
   :custom
   (lsp-keymap-prefix "C-c ;")
   (lsp-completion-provider :none)
-  (lsp-pylsp-plugins-black-enabled t)
   :hook
   (clojure-mode . lsp)
-  (python-mode . lsp)
-  (python-ts-mode . lsp)
   :commands lsp
   :bind (:map lsp-mode-map
               ("M-." . lsp-find-definition)
