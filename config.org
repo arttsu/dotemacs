@@ -1339,17 +1339,19 @@ https://github.com/louietan/anki-editor
              (slug (my-emacs/slug (format "%s-%s" (format-time-string "%Y%m%d%H%M%S") title) 64 "-"))
              (filename (format "%s.mp3" slug))
              (path (expand-file-name filename dir))
-             (voice (my-anki/voice language))
-             (clean-text (replace-regexp-in-string "\"" "\\\\\"" text)))
+             (voice (my-anki/voice language)))
         (message "Generating audio for note '%s' using voice '%s'" title voice)
-        (call-process "edge-tts" nil nil nil"--write-media" path "--voice" voice "--text" clean-text)
-        (let ((attachment-link (format "[[attachment:%s]]" path)))
-          (if prefix
-              (progn
-                (insert (format "\n\n%s" attachment-link))
-                (my-org/play-attached-mp3))
-            (kill-new attachment-link)
-            (message "Added the attachment link to the kill-ring"))))))
+        (let ((status (call-process "edge-tts" nil nil nil"--write-media" path "--voice" voice "--text" text)))
+          (if (equal status 0)
+              (let ((attachment-link (format "[[attachment:%s]]" path)))
+                (if prefix
+                    (progn
+                      (insert (format "\n\n%s" attachment-link))
+                      (my-org/play-attached-mp3))
+                  (kill-new attachment-link)
+                  (message "Added the attachment link to the kill-ring")))
+            (error "edge-tts failed: %s" status)
+            (delete-file path))))))
 #+end_src
 ** HTMLize
 https://github.com/emacsorphanage/htmlize
