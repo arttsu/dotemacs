@@ -585,6 +585,15 @@ https://github.com/Fanael/rainbow-delimiters
     :hook
     (prog-mode . rainbow-delimiters-mode))
 #+end_src
+** Yasnippet
+https://github.com/joaotavora/yasnippet
+
+#+begin_src elisp
+  (use-package yasnippet
+    :ensure
+    :config
+    (yas-global-mode +1))
+#+end_src
 ** Crux
 https://github.com/bbatsov/crux
 
@@ -1490,30 +1499,21 @@ https://github.com/leon-barrett/just-mode.el
 
 #+begin_src elisp
   (use-package just-mode
-    :ensure)
-#+end_src
-** LLMs
-*** Agent Shell
-https://github.com/xenodium/agent-shell
+    :ENSURE)
+#+END_SRC
+** LLMS
+*** AGENT SHELL
+HTTPS://GITHUB.COM/XENODIUM/AGENT-SHELL
 
-#+begin_src elisp
-  (use-package agent-shell
-    :ensure
-    :config
-    (setq agent-shell-openai-authentication
-          (agent-shell-openai-make-authentication :login t)))
-#+end_src
-** To migrate
-#+begin_src elisp
-
-
-  ;;; Yasnippet
-  ;; https://github.com/joaotavora/yasnippet
-
-  (use-package yasnippet
-    :ensure t
-    :config
-    (yas-global-mode +1))
+#+BEGIN_SRC ELISP
+  (USE-PACKAGE AGENT-SHELL
+    :ENSURE
+    :CONFIG
+    (SETQ AGENT-SHELL-OPENAI-AUTHENTICATION
+          (AGENT-SHELL-OPENAI-MAKE-AUTHENTICATION :LOGIN T)))
+#+END_SRC
+** TO MIGRATE
+#+BEGIN_SRC ELISP
 
   ;;; Gptel
   ;; https://github.com/karthink/gptel

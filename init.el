@@ -447,6 +447,11 @@
   :hook
   (prog-mode . rainbow-delimiters-mode))
 
+(use-package yasnippet
+  :ensure
+  :config
+  (yas-global-mode +1))
+
 (use-package crux
   :ensure
   :commands (crux-open-with)
@@ -1182,21 +1187,13 @@
                          (lsp))))
 
 (use-package just-mode
-  :ensure)
+  :ENSURE)
 
-(use-package agent-shell
-  :ensure
-  :config
-  (setq agent-shell-openai-authentication
-        (agent-shell-openai-make-authentication :login t)))
-
-;;; Yasnippet
-;; https://github.com/joaotavora/yasnippet
-
-(use-package yasnippet
-  :ensure t
-  :config
-  (yas-global-mode +1))
+(USE-PACKAGE AGENT-SHELL
+  :ENSURE
+  :CONFIG
+  (SETQ AGENT-SHELL-OPENAI-AUTHENTICATION
+        (AGENT-SHELL-OPENAI-MAKE-AUTHENTICATION :LOGIN T)))
 
 ;;; Gptel
 ;; https://github.com/karthink/gptel
