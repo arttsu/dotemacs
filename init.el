@@ -1132,14 +1132,10 @@
 (with-eval-after-load 'project
   (add-to-list 'project-switch-commands '(my-vterm/project "Vterm" "V") t))
 
-;;; LSP Mode
-;; https://github.com/emacs-lsp/lsp-mode
-
 (use-package lsp-mode
   :ensure
-  ;; TODO: Might need to set 'lsp-clojure-custom-server-command'.
   :custom
-  (lsp-keymap-prefix "<f5>")
+  (lsp-keymap-prefix "C-c ;")
   (lsp-completion-provider :none)
   (lsp-pylsp-plugins-black-enabled t)
   :hook
@@ -1147,14 +1143,17 @@
   (python-mode . lsp)
   (python-ts-mode . lsp)
   :config
-  (require 'my-lsp)
-  (add-hook 'lsp-mode-hook #'my-lsp-setup-corfu)
+  (add-hook 'lsp-mode-hook #'my-lsp/init-corfu)
   :commands lsp
   :bind (:map lsp-mode-map
               ("M-." . lsp-find-definition)
               ([M-down-mouse-1] . mouse-set-point)
               ([M-mouse-1] . lsp-find-definition)
               ([M-mouse-3] . xref-go-back)))
+
+(defun my-lsp/init-corfu ()
+  (setq-local completion-styles '(orderless)
+              completion-category-defaults nil))
 
 ;;; Clojure Mode
 ;; https://github.com/clojure-emacs/clojure-mode
