@@ -304,6 +304,14 @@
   (interactive)
   (easysession-switch-to "main"))
 
+(use-package reverse-im
+  :ensure
+  :demand
+  :custom
+  (reverse-im-input-methods '("ukrainian-computer" "russian-computer"))
+  :config
+  (reverse-im-mode +1))
+
 (use-package ace-window
   :ensure
   :custom
@@ -1002,6 +1010,14 @@
               ("M-s M-i" . org-node-insert-link)
               ("M-s M-t" . org-node-add-tags-here)))
 
+(use-package org-auto-tangle
+  :ensure
+  :hook (org-mode . org-auto-tangle-mode))
+
+(unless (my-emacs/windows-p)
+  (use-package gnuplot
+    :ensure))
+
 (use-package anki-editor
   :ensure
   :hook (my-anki/mode . my-anki/init)
@@ -1252,41 +1268,3 @@
   (deactivate-mark)
   (goto-char (point-max))
   (gptel-send))
-
-;;; reveal-in-osx-finder
-;; https://github.com/kaz-yos/reveal-in-osx-finder
-
-(when (my-emacs/macos-p)
-  (defun my-reveal-attachment-in-osx-finder ()
-    (interactive)
-    (let ((element (org-element-context)))
-      (if (and (org-element-type-p element 'link) (string= (org-element-property :type element) "attachment"))
-          (progn
-            (message "Revealing attachment")
-            (reveal-in-osx-finder-as (org-attach-dir) (org-element-property :path element)))
-        (let ((dir (org-attach-dir)))
-          (when dir
-            ("Revealing attachment dir")
-            (reveal-in-osx-finder-as dir nil))))))
-
-  (use-package reveal-in-osx-finder
-    :ensure))
-
-;;; reverse-im
-;; https://github.com/a13/reverse-im.el
-
-(use-package reverse-im
-  :ensure
-  :demand
-  :custom
-  (reverse-im-input-methods '("ukrainian-computer" "russian-computer"))
-  :config
-  (reverse-im-mode +1))
-
-(unless (my-emacs/windows-p)
-  (use-package gnuplot
-    :ensure t))
-
-(use-package org-auto-tangle
-  :ensure
-  :hook (org-mode . org-auto-tangle-mode))

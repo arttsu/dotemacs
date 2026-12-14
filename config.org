@@ -398,6 +398,18 @@ https://github.com/jamescherti/easysession.el
     (interactive)
     (easysession-switch-to "main"))
 #+end_src
+** Reverse Input Mode
+https://github.com/a13/reverse-im.el
+
+#+begin_src elisp
+  (use-package reverse-im
+    :ensure
+    :demand
+    :custom
+    (reverse-im-input-methods '("ukrainian-computer" "russian-computer"))
+    :config
+    (reverse-im-mode +1))
+#+end_src
 ** Ace Window
 https://github.com/abo-abo/ace-window
 
@@ -1244,6 +1256,20 @@ https://github.com/meedstrom/org-node
                 ("M-s M-i" . org-node-insert-link)
                 ("M-s M-t" . org-node-add-tags-here)))
 #+end_src
+** Org Auto Tangle
+https://github.com/yilkalargaw/org-auto-tangle
+
+#+begin_src elisp
+  (use-package org-auto-tangle
+    :ensure
+    :hook (org-mode . org-auto-tangle-mode))
+#+end_src
+** Gnuplot
+#+begin_src elisp
+  (unless (my-emacs/windows-p)
+    (use-package gnuplot
+      :ensure))
+#+end_src
 ** Anki Editor
 https://github.com/louietan/anki-editor
 
@@ -1591,44 +1617,4 @@ https://github.com/karthink/gptel
     (deactivate-mark)
     (goto-char (point-max))
     (gptel-send))
-#+end_src
-** TO MIGRATE
-#+begin_src elisp
-  ;;; reveal-in-osx-finder
-  ;; https://github.com/kaz-yos/reveal-in-osx-finder
-
-  (when (my-emacs/macos-p)
-    (defun my-reveal-attachment-in-osx-finder ()
-      (interactive)
-      (let ((element (org-element-context)))
-        (if (and (org-element-type-p element 'link) (string= (org-element-property :type element) "attachment"))
-            (progn
-              (message "Revealing attachment")
-              (reveal-in-osx-finder-as (org-attach-dir) (org-element-property :path element)))
-          (let ((dir (org-attach-dir)))
-            (when dir
-              ("Revealing attachment dir")
-              (reveal-in-osx-finder-as dir nil))))))
-
-    (use-package reveal-in-osx-finder
-      :ensure))
-
-  ;;; reverse-im
-  ;; https://github.com/a13/reverse-im.el
-
-  (use-package reverse-im
-    :ensure
-    :demand
-    :custom
-    (reverse-im-input-methods '("ukrainian-computer" "russian-computer"))
-    :config
-    (reverse-im-mode +1))
-
-  (unless (my-emacs/windows-p)
-    (use-package gnuplot
-      :ensure t))
-
-  (use-package org-auto-tangle
-    :ensure
-    :hook (org-mode . org-auto-tangle-mode))
 #+end_src
