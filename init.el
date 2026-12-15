@@ -116,9 +116,7 @@
               ("M-g ]" . my-emacs/find-next-file)
               ("M-g [" . my-emacs/find-previous-file)
 
-              ("C-M-<return>" . tab-bar-switch-to-tab)
-
-              ("<f5>" . (lambda () (interactive) (setq prefix-arg 0)))))
+              ("C-M-<return>" . tab-bar-switch-to-tab)))
 
 (defun my-emacs/find-next-file-cycle (&optional backward)
   (unless buffer-file-name
@@ -144,6 +142,12 @@
 (defun my-emacs/pop-mark ()
   (interactive)
   (set-mark-command '(4)))
+
+(defun my-emacs/set-0-prefix-arg ()
+  (interactive)
+  (setq prefix-arg 0))
+
+(define-key global-map (kbd "<f5>") #'my-emacs/set-0-prefix-arg)
 
 (defmacro my-emacs/define-jump (name key target)
   `(progn

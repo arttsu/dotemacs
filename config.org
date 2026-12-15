@@ -148,9 +148,7 @@
                 ("M-g ]" . my-emacs/find-next-file)
                 ("M-g [" . my-emacs/find-previous-file)
 
-                ("C-M-<return>" . tab-bar-switch-to-tab)
-
-                ("<f5>" . (lambda () (interactive) (setq prefix-arg 0)))))
+                ("C-M-<return>" . tab-bar-switch-to-tab)))
 #+end_src
 *** Commands
 **** Find next file
@@ -183,6 +181,14 @@ https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-go
   (defun my-emacs/pop-mark ()
     (interactive)
     (set-mark-command '(4)))
+#+end_src
+**** Set 0 prefix arg
+#+begin_src elisp
+  (defun my-emacs/set-0-prefix-arg ()
+    (interactive)
+    (setq prefix-arg 0))
+
+  (define-key global-map (kbd "<f5>") #'my-emacs/set-0-prefix-arg)
 #+end_src
 **** Jumping
 #+begin_src elisp
