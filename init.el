@@ -102,20 +102,10 @@
   :bind (:map global-map
               ("M-z" . zap-up-to-char)
               ("M-Z" . zap-to-char)
-
               ("C-M-; d" . duplicate-dwim)
-
               ("C-c d h" . erase-buffer)
-
               ("M-g w" . forward-to-word)
               ("M-g W" . backward-to-word)
-
-              ;; TODO: Bind custom commands separately.
-              ("<f8>" . my-emacs/pop-mark)
-
-              ("M-g ]" . my-emacs/find-next-file)
-              ("M-g [" . my-emacs/find-previous-file)
-
               ("C-M-<return>" . tab-bar-switch-to-tab)))
 
 (defun my-emacs/find-next-file-cycle (&optional backward)
@@ -139,9 +129,14 @@
   (interactive)
   (my-emacs/find-next-file-cycle t))
 
+(define-key global-map (kbd "M-g ]") #'my-emacs/find-next-file)
+(define-key global-map (kbd "M-g [") #'my-emacs/find-previous-file)
+
 (defun my-emacs/pop-mark ()
   (interactive)
   (set-mark-command '(4)))
+
+(define-key global-map (kbd "<f8>") #'my-emacs/pop-mark)
 
 (defun my-emacs/set-0-prefix-arg ()
   (interactive)
