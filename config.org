@@ -194,7 +194,7 @@ https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-go
     (interactive)
     (set-mark-command '(4)))
 #+end_src
-**** Jump commands
+**** Jumping
 #+begin_src elisp
   (defmacro my-emacs/define-jump (name key target)
     `(progn
