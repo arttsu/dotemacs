@@ -329,8 +329,9 @@ https://github.com/abo-abo/hydra.git
       ("p" (find-file "~/org/agenda/projects") "Projects")
       ("a" (find-file "~/org/agenda/areas") "Areas")
       ("i" (find-file "~/org/agenda/inbox.org") "Inbox")
+      ("c" (find-file "~/org/agenda/calendar.org") "Calendar")
       ("x" scratch-buffer "Scratch" :column "Emacs")
-      ("c" (find-file "~/.emacs.d/config.org") "Config")
+      ("C" (find-file "~/.emacs.d/config.org") "Config")
       ("m" (switch-to-buffer "*Messages*") "Messages"))
 
     (define-key global-map (kbd "C-c j") #'my-emacs/jump-to/body))
@@ -1475,9 +1476,8 @@ https://github.com/wwwjfy/emacs-fish
 #+end_src
 ** Programming Languages
 *** LSP
-**** Info
 https://github.com/emacs-lsp/lsp-mode
-**** Use package
+
 #+begin_src elisp
   (use-package lsp-mode
     :ensure
@@ -1490,9 +1490,7 @@ https://github.com/emacs-lsp/lsp-mode
                 ([M-down-mouse-1] . mouse-set-point)
                 ([M-mouse-1] . lsp-find-definition)
                 ([M-mouse-3] . xref-go-back)))
-#+end_src
-**** Configure Corfu
-#+begin_src elisp
+
   (defun my-lsp/configure-corfu ()
     (setq-local completion-styles '(orderless)
                 completion-category-defaults nil))
