@@ -1572,10 +1572,10 @@ https://github.com/karthink/gptel
        (markdown-mode . "user> ")
        (text-mode . "user> ")))
     (gptel-response-prefix-alist
-     '((my-gptel/mode . "assistant>\n\n")
-       (org-mode . "assistant>\n\n")
-       (markdown-mode . "assistant>\n\n")
-       (text-mode . "assistant>\n\n")))
+     '((my-gptel/mode . "assistant> ")
+       (org-mode . "assistant> ")
+       (markdown-mode . "assistant> ")
+       (text-mode . "assistant> ")))
     (gptel-response-separator "\n\n")
     :init
     (add-to-list 'auto-mode-alist '("\\.gpt\\'" . my-gptel/mode))
