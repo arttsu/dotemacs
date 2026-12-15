@@ -6,9 +6,9 @@
 
 ;;;; UI Variables
 
-(setq my-ui-default-font "Courier New")
-(setq my-ui-default-font-height 100)
-(setq my-ui-default-emoji-font nil) ; On Windows use "Segoe UI Emoji".
+(setq my-emacs/font "Courier New") ; On macOS "SF Mono" is a good option.
+(setq my-emacs/font-height 100)
+(setq my-emacs/emoji-font nil) ; On Windows use "Segoe UI Emoji".
 
 ;;;; Functionality Variables
 

@@ -121,12 +121,6 @@
     (when (my-emacs/windows-p)
       (set-language-environment "UTF-8"))
 
-    (when (and my-ui-default-font my-ui-default-font-height)
-      (set-face-attribute 'default nil :font my-ui-default-font :height my-ui-default-font-height)
-      (set-frame-font my-ui-default-font nil t))
-
-    (when my-ui-default-emoji-font
-      (set-fontset-font t 'unicode my-ui-default-emoji-font nil 'append))
     :hook
     (prog-mode . display-line-numbers-mode)
     (emacs-lisp-mode . flymake-mode)
@@ -139,6 +133,15 @@
                 ("M-g w" . forward-to-word)
                 ("M-g W" . backward-to-word)
                 ("C-M-<return>" . tab-bar-switch-to-tab)))
+#+end_src
+*** Set fonts
+#+begin_src elisp
+  (when (and (bound-and-true-p my-emacs/font) (bound-and-true-p my-emacs/font-height))
+    (set-face-attribute 'default nil :font my-emacs/font :height my-emacs/font-height)
+    (set-frame-font my-emacs/font nil t))
+
+  (when (bound-and-true-p my-emacs/emoji-font)
+    (set-fontset-font t 'unicode my-emacs/emoji-font nil 'append))
 #+end_src
 *** Commands
 **** Find next file
