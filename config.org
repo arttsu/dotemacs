@@ -5,8 +5,6 @@
 ** File header
 #+begin_src elisp
   ;; -*- lexical-binding: t; -*-
-
-  (require 'cl-lib)
 #+end_src
 ** Helpers
 *** System type predicates
@@ -20,44 +18,38 @@
   (defun my-emacs/windows-p ()
     (eq system-type 'windows-nt))
 #+end_src
-*** Slug
+*** Slugify
 #+begin_src elisp
-  (defun my-emacs/slug (text &optional maxlen separator)
+  (defun my-emacs/slugify (text &optional maxlen separator)
     (let ((separator (or separator "_")))
       (unless (member separator '("_" "-"))
         (error "SEPARATOR must be \"_\" or \"-\""))
       (unless (or (null maxlen) (and (integerp maxlen) (> maxlen 0)))
         (error "MAXLEN must be a positive integer"))
-      (let* ((parts (split-string (downcase (string-trim text))
-                                  "[^[:alnum:]]+" t))
-             (s (if parts (mapconcat #'identity parts separator) "untitled")))
+      (let* ((parts (thread-first text (downcase) (split-string "[^[:alnum:]]+" t)))
+             (s (if parts (string-join parts separator) "untitled")))
         (if (and maxlen (> (length s) maxlen))
-            (string-trim-right (substring s 0 maxlen)
-                               (concat (regexp-quote separator) "+"))
+            (thread-first s (substring 0 maxlen) (string-trim-right (concat (regexp-quote separator) "+")))
           s))))
 #+end_src
 
-Test:
-
 #+begin_src elisp :tangle no
-  (require 'ert)
+  (ert-deftest my-emacs/slugify-test ()
+    (should (equal (my-emacs/slugify "Hello, World!") "hello_world"))
+    (should (equal (my-emacs/slugify "превед медвед") "превед_медвед"))
+    (should (equal (my-emacs/slugify "this is a test: 1, 2, 3...") "this_is_a_test_1_2_3"))
+    (should (equal (my-emacs/slugify "with max len" 9) "with_max"))
+    (should (equal (my-emacs/slugify "using '-' as separator" nil "-") "using-as-separator"))
+    (should (equal (my-emacs/slugify "") "untitled"))
+    (should (equal (my-emacs/slugify "  !!!  ") "untitled"))
+    (should (equal (my-emacs/slugify "a---b") "a_b"))
+    (should (equal (my-emacs/slugify "abcdef" 3) "abc"))
+    (should-error (my-emacs/slugify "test" 0))
+    (should-error (my-emacs/slugify "test" -1))
+    (should-error (my-emacs/slugify "test" 2.5))
+    (should-error (my-emacs/slugify "test" nil "/")))
 
-  (ert-deftest my-emacs/slug-test ()
-    (should (equal (my-emacs/slug "Hello, World!") "hello_world"))
-    (should (equal (my-emacs/slug "превед медвед") "превед_медвед"))
-    (should (equal (my-emacs/slug "this is a test: 1, 2, 3...") "this_is_a_test_1_2_3"))
-    (should (equal (my-emacs/slug "with max len" 9) "with_max"))
-    (should (equal (my-emacs/slug "using '-' as separator" nil "-") "using-as-separator"))
-    (should (equal (my-emacs/slug "") "untitled"))
-    (should (equal (my-emacs/slug "  !!!  ") "untitled"))
-    (should (equal (my-emacs/slug "a---b") "a_b"))
-    (should (equal (my-emacs/slug "abcdef" 3) "abc"))
-    (should-error (my-emacs/slug "test" 0))
-    (should-error (my-emacs/slug "test" -1))
-    (should-error (my-emacs/slug "test" 2.5))
-    (should-error (my-emacs/slug "test" nil "/")))
-
-  (ert-run-tests-interactively 'my-emacs/slug-test)
+  (ert-run-tests-interactively 'my-emacs/slugify-test)
 #+end_src
 ** Emacs
 #+begin_src elisp
@@ -1338,7 +1330,7 @@ https://github.com/louietan/anki-editor
           (language (org-entry-get nil "TTS_LANG" t)))
       (unless language (user-error "TTS_LANG property is missing"))
       (let* ((dir (org-attach-dir-get-create))
-             (slug (my-emacs/slug (format "%s-%s" (format-time-string "%Y%m%d%H%M%S") title) 64 "-"))
+             (slug (my-emacs/slugify (format "%s-%s" (format-time-string "%Y%m%d%H%M%S") title) 64 "-"))
              (filename (format "%s.mp3" slug))
              (path (expand-file-name filename dir))
              (voice (my-anki/voice language)))

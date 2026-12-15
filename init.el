@@ -1,7 +1,5 @@
 ;; -*- lexical-binding: t; -*-
 
-(require 'cl-lib)
-
 (defun my-emacs/macos-p ()
   (eq system-type 'darwin))
 
@@ -11,18 +9,16 @@
 (defun my-emacs/windows-p ()
   (eq system-type 'windows-nt))
 
-(defun my-emacs/slug (text &optional maxlen separator)
+(defun my-emacs/slugify (text &optional maxlen separator)
   (let ((separator (or separator "_")))
     (unless (member separator '("_" "-"))
       (error "SEPARATOR must be \"_\" or \"-\""))
     (unless (or (null maxlen) (and (integerp maxlen) (> maxlen 0)))
       (error "MAXLEN must be a positive integer"))
-    (let* ((parts (split-string (downcase (string-trim text))
-                                "[^[:alnum:]]+" t))
-           (s (if parts (mapconcat #'identity parts separator) "untitled")))
+    (let* ((parts (thread-first text (downcase) (split-string "[^[:alnum:]]+" t)))
+           (s (if parts (string-join parts separator) "untitled")))
       (if (and maxlen (> (length s) maxlen))
-          (string-trim-right (substring s 0 maxlen)
-                             (concat (regexp-quote separator) "+"))
+          (thread-first s (substring 0 maxlen) (string-trim-right (concat (regexp-quote separator) "+")))
         s))))
 
 (use-package emacs
@@ -1075,7 +1071,7 @@
         (language (org-entry-get nil "TTS_LANG" t)))
     (unless language (user-error "TTS_LANG property is missing"))
     (let* ((dir (org-attach-dir-get-create))
-           (slug (my-emacs/slug (format "%s-%s" (format-time-string "%Y%m%d%H%M%S") title) 64 "-"))
+           (slug (my-emacs/slugify (format "%s-%s" (format-time-string "%Y%m%d%H%M%S") title) 64 "-"))
            (filename (format "%s.mp3" slug))
            (path (expand-file-name filename dir))
            (voice (my-anki/voice language)))
