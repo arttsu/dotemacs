@@ -36,7 +36,7 @@
 #+begin_src elisp :tangle no
   (ert-deftest my-emacs/slugify-test ()
     (should (equal (my-emacs/slugify "Hello, World!") "hello_world"))
-    (should (equal (my-emacs/slugify "превед медвед") "превед_медвед"))
+    (should (equal (my-emacs/slugify "Превед @Медвед") "превед_медвед"))
     (should (equal (my-emacs/slugify "this is a test: 1, 2, 3...") "this_is_a_test_1_2_3"))
     (should (equal (my-emacs/slugify "with max len" 9) "with_max"))
     (should (equal (my-emacs/slugify "using '-' as separator" nil "-") "using-as-separator"))
