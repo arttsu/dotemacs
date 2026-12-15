@@ -1559,21 +1559,24 @@ https://emacs-lsp.github.io/lsp-pyright/
 https://github.com/karthink/gptel
   
 #+begin_src elisp
+  (defconst my-gptel/prompt-prefix "user> ")
+  (defconst my-gptel/response-prefix "assistant> ")
+
   (use-package gptel
     :ensure
     :custom
     (gptel-model 'gpt-6.1-terra)
     (gptel-default-mode 'my-gptel/mode)
     (gptel-prompt-prefix-alist
-     '((my-gptel/mode . "user> ")
-       (org-mode . "user> ")
-       (markdown-mode . "user> ")
-       (text-mode . "user> ")))
+     `((my-gptel/mode . ,my-gptel/prompt-prefix)
+       (org-mode . ,my-gptel/prompt-prefix)
+       (markdown-mode . ,my-gptel/prompt-prefix)
+       (text-mode . ,my-gptel/prompt-prefix)))
     (gptel-response-prefix-alist
-     '((my-gptel/mode . "assistant> ")
-       (org-mode . "assistant> ")
-       (markdown-mode . "assistant> ")
-       (text-mode . "assistant> ")))
+     `((my-gptel/mode . ,my-gptel/response-prefix)
+       (org-mode . ,my-gptel/response-prefix)
+       (markdown-mode . ,my-gptel/response-prefix)
+       (text-mode . ,my-gptel/response-prefix)))
     (gptel-response-separator "\n\n")
     :init
     (add-to-list 'auto-mode-alist '("\\.gpt\\'" . my-gptel/mode))
@@ -1607,6 +1610,16 @@ https://github.com/karthink/gptel
     (deactivate-mark)
     (goto-char (point-max))
     (gptel-send))
+#+end_src
+**** Erase buffer
+#+begin_src elisp
+  (defun my-gptel/erase-buffer ()
+    (interactive)
+    (erase-buffer)
+    (insert my-gptel/prompt-prefix))
+
+  (with-eval-after-load 'gptel
+    (define-key gptel-mode-map (kbd "C-c d h") #'my-gptel/erase-buffer))
 #+end_src
 *** Agent Shell
 https://github.com/xenodium/agent-shell
