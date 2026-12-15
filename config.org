@@ -2,16 +2,14 @@
 #+PROPERTY: header-args:elisp :results silent :tangle init.el
 #+auto_tangle: t
 * Literate init.el
-** Lexical binding cookie
+** File header
 #+begin_src elisp
   ;; -*- lexical-binding: t; -*-
-#+end_src
-** Dependencies
-#+begin_src elisp
+
   (require 'cl-lib)
 #+end_src
 ** Helpers
-*** System type
+*** System type predicates
 #+begin_src elisp
   (defun my-emacs/macos-p ()
     (eq system-type 'darwin))
