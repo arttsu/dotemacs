@@ -188,6 +188,7 @@ https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-go
 
   (define-key global-map (kbd "<f5>") #'my-emacs/set-0-prefix-arg)
 #+end_src
+
 **** Jumping
 #+begin_src elisp
   (defmacro my-emacs/define-jump (name key target)
@@ -215,6 +216,9 @@ https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-go
   (my-emacs/define-jump my-emacs/jump-to-inbox "i" "~/org/agenda/inbox.org")
   (my-emacs/define-jump my-emacs/jump-to-calendar "c" "~/org/agenda/calendar.org")
   (my-emacs/define-jump my-emacs/jump-to-scratch "x" #'scratch-buffer)
+  (my-emacs/define-jump my-emacs/jump-to-emacs-directory "e"
+                        (lambda ()
+                          (find-file user-emacs-directory)))
   (my-emacs/define-jump my-emacs/jump-to-config "C"
                         (lambda ()
                           (find-file (expand-file-name "config.org" user-emacs-directory))))

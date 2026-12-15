@@ -170,6 +170,9 @@
 (my-emacs/define-jump my-emacs/jump-to-inbox "i" "~/org/agenda/inbox.org")
 (my-emacs/define-jump my-emacs/jump-to-calendar "c" "~/org/agenda/calendar.org")
 (my-emacs/define-jump my-emacs/jump-to-scratch "x" #'scratch-buffer)
+(my-emacs/define-jump my-emacs/jump-to-emacs-directory "e"
+                      (lambda ()
+                        (find-file user-emacs-directory)))
 (my-emacs/define-jump my-emacs/jump-to-config "C"
                       (lambda ()
                         (find-file (expand-file-name "config.org" user-emacs-directory))))
