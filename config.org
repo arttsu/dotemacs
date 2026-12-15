@@ -134,15 +134,6 @@
                 ("M-g W" . backward-to-word)
                 ("C-M-<return>" . tab-bar-switch-to-tab)))
 #+end_src
-*** Set fonts
-#+begin_src elisp
-  (when (and (bound-and-true-p my-emacs/font) (bound-and-true-p my-emacs/font-height))
-    (set-face-attribute 'default nil :font my-emacs/font :height my-emacs/font-height)
-    (set-frame-font my-emacs/font nil t))
-
-  (when (bound-and-true-p my-emacs/emoji-font)
-    (set-fontset-font t 'unicode my-emacs/emoji-font nil 'append))
-#+end_src
 *** Commands
 **** Find next file
 https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-goes-to-the-next-file-of-the-current-directory
@@ -238,7 +229,17 @@ https://github.com/purcell/exec-path-from-shell
       ;; TODO: Don't hardcode variables to copy. Define a list in local.el and copy them in a loop.
       (exec-path-from-shell-copy-env "JAVA_HOME")))
 #+end_src
-** Modus Themes
+** UI
+*** Set fonts
+#+begin_src elisp
+  (when (and (bound-and-true-p my-emacs/font) (bound-and-true-p my-emacs/font-height))
+    (set-face-attribute 'default nil :font my-emacs/font :height my-emacs/font-height)
+    (set-frame-font my-emacs/font nil t))
+
+  (when (bound-and-true-p my-emacs/emoji-font)
+    (set-fontset-font t 'unicode my-emacs/emoji-font nil 'append))
+#+end_src
+*** Modus Themes
 https://protesilaos.com/emacs/modus-themes
 
 #+begin_src elisp
@@ -255,7 +256,7 @@ https://protesilaos.com/emacs/modus-themes
                              (t . (extrabold))))
     (modus-themes-variable-pitch-ui t))
 #+end_src
-*** Load the default theme on startup
+**** Load the default theme on startup
 #+begin_src elisp
   (defun my-modus-themes/load-default ()
     (when (bound-and-true-p my-modus-themes/default)
@@ -263,7 +264,7 @@ https://protesilaos.com/emacs/modus-themes
 
   (add-hook 'elpaca-after-init-hook #'my-modus-themes/load-default)
 #+end_src
-*** Toggle theme
+**** [command] Toggle theme
 #+begin_src elisp
   (defun my-modus-themes/toggle ()
     (interactive)

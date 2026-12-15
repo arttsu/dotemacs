@@ -102,13 +102,6 @@
               ("M-g W" . backward-to-word)
               ("C-M-<return>" . tab-bar-switch-to-tab)))
 
-(when (and (bound-and-true-p my-emacs/font) (bound-and-true-p my-emacs/font-height))
-  (set-face-attribute 'default nil :font my-emacs/font :height my-emacs/font-height)
-  (set-frame-font my-emacs/font nil t))
-
-(when (bound-and-true-p my-emacs/emoji-font)
-  (set-fontset-font t 'unicode my-emacs/emoji-font nil 'append))
-
 (defun my-emacs/find-next-file-cycle (&optional backward)
   (unless buffer-file-name
     (user-error "Current buffer is not visiting a file"))
@@ -187,6 +180,13 @@
     (exec-path-from-shell-initialize)
     ;; TODO: Don't hardcode variables to copy. Define a list in local.el and copy them in a loop.
     (exec-path-from-shell-copy-env "JAVA_HOME")))
+
+(when (and (bound-and-true-p my-emacs/font) (bound-and-true-p my-emacs/font-height))
+  (set-face-attribute 'default nil :font my-emacs/font :height my-emacs/font-height)
+  (set-frame-font my-emacs/font nil t))
+
+(when (bound-and-true-p my-emacs/emoji-font)
+  (set-fontset-font t 'unicode my-emacs/emoji-font nil 'append))
 
 (use-package modus-themes
   :ensure
