@@ -215,7 +215,8 @@ https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-go
                         (lambda ()
                           (find-file (expand-file-name "config.org" user-emacs-directory))))
   (my-emacs/define-jump my-emacs/jump-to-messages "m"
-                        (lambda () (switch-to-buffer "*Messages*")))
+                        (lambda ()
+                          (switch-to-buffer "*Messages*")))
 #+end_src
 ** Exec Path From Shell :macOS:
 https://github.com/purcell/exec-path-from-shell

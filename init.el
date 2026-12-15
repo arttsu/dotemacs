@@ -174,7 +174,8 @@
                       (lambda ()
                         (find-file (expand-file-name "config.org" user-emacs-directory))))
 (my-emacs/define-jump my-emacs/jump-to-messages "m"
-                      (lambda () (switch-to-buffer "*Messages*")))
+                      (lambda ()
+                        (switch-to-buffer "*Messages*")))
 
 (when (my-emacs/macos-p)
   (use-package exec-path-from-shell
