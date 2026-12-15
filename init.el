@@ -149,6 +149,37 @@
   (interactive)
   (set-mark-command '(4)))
 
+(defmacro my-emacs/define-jump (name key target)
+  `(progn
+     (defun ,name ()
+       (interactive)
+       (let ((target ,target))
+         (cond
+          ((stringp target) (find-file target))
+          ((functionp target) (funcall target))
+          (t (error "Invalid jump target: %S" target)))))
+     (define-key global-map (kbd ,(format "C-c j %s" key)) #',name)))
+
+(my-emacs/define-jump my-emacs/jump-home "h" "~/")
+(my-emacs/define-jump my-emacs/jump-to-documents "d" "~/Documents")
+(my-emacs/define-jump my-emacs/jump-to-downloads "D" "~/Downloads")
+(my-emacs/define-jump my-emacs/jump-to-lib "l" "~/lib")
+(my-emacs/define-jump my-emacs/jump-to-media "v" "~/media")
+(my-emacs/define-jump my-emacs/jump-to-my-media "V" "~/my-media")
+(my-emacs/define-jump my-emacs/jump-to-stash "s" "~/stash")
+(my-emacs/define-jump my-emacs/jump-to-org "o" "~/org")
+(my-emacs/define-jump my-emacs/jump-to-notes "n" "~/org/notes")
+(my-emacs/define-jump my-emacs/jump-to-projects "p" "~/org/agenda/projects")
+(my-emacs/define-jump my-emacs/jump-to-areas "a" "~/org/agenda/areas")
+(my-emacs/define-jump my-emacs/jump-to-inbox "i" "~/org/agenda/inbox.org")
+(my-emacs/define-jump my-emacs/jump-to-calendar "c" "~/org/agenda/calendar.org")
+(my-emacs/define-jump my-emacs/jump-to-scratch "x" #'scratch-buffer)
+(my-emacs/define-jump my-emacs/jump-to-config "C"
+                      (lambda ()
+                        (find-file (expand-file-name "config.org" user-emacs-directory))))
+(my-emacs/define-jump my-emacs/jump-to-messages "m"
+                      (lambda () (switch-to-buffer "*Messages*")))
+
 (when (my-emacs/macos-p)
   (use-package exec-path-from-shell
     :ensure
@@ -229,28 +260,6 @@
 
 (use-package hydra
   :ensure)
-
-(with-eval-after-load 'hydra
-  (defhydra my-emacs/jump-to (:exit t)
-    "Jump to"
-    ("h" (find-file "~/") "home" :column "File System")
-    ("d" (find-file "~/Documents") "Documents")
-    ("D" (find-file "~/Downloads") "Downloads")
-    ("l" (find-file "~/lib") "Lib")
-    ("v" (find-file "~/media") "Media")
-    ("V" (find-file "~/my-media") "My media")
-    ("s" (find-file "~/stash") "Stash")
-    ("o" (find-file "~/org") "Org" :column "Org")
-    ("n" (find-file "~/org/notes") "Notes")
-    ("p" (find-file "~/org/agenda/projects") "Projects")
-    ("a" (find-file "~/org/agenda/areas") "Areas")
-    ("i" (find-file "~/org/agenda/inbox.org") "Inbox")
-    ("c" (find-file "~/org/agenda/calendar.org") "Calendar")
-    ("x" scratch-buffer "Scratch" :column "Emacs")
-    ("C" (find-file "~/.emacs.d/config.org") "Config")
-    ("m" (switch-to-buffer "*Messages*") "Messages"))
-
-  (define-key global-map (kbd "C-c j") #'my-emacs/jump-to/body))
 
 (use-package easysession
   :ensure (:host github :repo "jamescherti/easysession.el")
