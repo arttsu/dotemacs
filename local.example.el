@@ -10,6 +10,9 @@
 (setq my-emacs/font-height 100)
 (setq my-emacs/emoji-font nil) ; On Windows use "Segoe UI Emoji".
 
+(setq my-modus-themes/default 'modus-operandi)
+(setq my-modus-themes/other 'modus-vivendi)
+
 ;;;; Functionality Variables
 
 (setq my-jinx/languages nil) ; To enable Jinx set it to space-separated string of langues, e.g. "en_US ru".

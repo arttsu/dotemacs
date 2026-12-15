@@ -15,11 +15,6 @@
 
 (defvar my-org/dir nil)
 
-;;;; UI Variables
-
-(defvar my-ui-default-modus-theme 'modus-operandi)
-(defvar my-ui-other-modus-theme 'modus-vivendi)
-
 ;;;; Functionality Variables
 
 ;; TODO: Should these use 'my-emacs' prefix?

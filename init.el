@@ -201,17 +201,19 @@
                            (t . (extrabold))))
   (modus-themes-variable-pitch-ui t))
 
-(defun my-modus-themes/set-default-theme ()
-  (and my-ui-default-modus-theme (modus-themes-load-theme my-ui-default-modus-theme)))
+(defun my-modus-themes/load-default ()
+  (when (bound-and-true-p my-modus-themes/default)
+    (modus-themes-load-theme my-modus-themes/default)))
 
-(add-hook 'elpaca-after-init-hook #'my-modus-themes/set-default-theme)
+(add-hook 'elpaca-after-init-hook #'my-modus-themes/load-default)
 
 (defun my-modus-themes/toggle ()
   (interactive)
-  (let ((theme (if (eq (modus-themes-get-current-theme) my-ui-default-modus-theme)
-                   my-ui-other-modus-theme ;; TODO: Can be nil?
-                 my-ui-default-modus-theme)))
-    (modus-themes-load-theme theme)))
+  (when (and (bound-and-true-p my-modus-themes/default) (bound-and-true-p my-modus-themes/other))
+    (let ((theme (if (eq (modus-themes-get-current-theme) my-modus-themes/default)
+                     my-modus-themes/other
+                   my-modus-themes/default)))
+      (modus-themes-load-theme theme))))
 
 (define-key global-map (kbd "<f9> t") #'my-modus-themes/toggle)
 
