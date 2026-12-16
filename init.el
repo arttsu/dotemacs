@@ -1,5 +1,14 @@
 ;; -*- lexical-binding: t; -*-
 
+(defun my-emacs/macos-p ()
+  (eq system-type 'darwin))
+
+(defun my-emacs/linux-p ()
+  (eq system-type 'gnu/linux))
+
+(defun my-emacs/windows-p ()
+  (eq system-type 'windows-nt))
+
 (defun my-emacs/slugify (s)
   (require 'slug)
   (require 'unidecode)
@@ -20,45 +29,7 @@
   :ensure
   :defer)
 
-(defun my-emacs/macos-p ()
-  (eq system-type 'darwin))
-
-(defun my-emacs/linux-p ()
-  (eq system-type 'gnu/linux))
-
-(defun my-emacs/windows-p ()
-  (eq system-type 'windows-nt))
-
 (use-package emacs
-  :custom
-  (create-lockfiles nil)
-  (make-backup-files nil)
-
-  (inhibit-startup-message t)
-  (initial-major-mode 'text-mode)
-  (initial-scratch-message "✅ All systems go! 🚀🪐✨")
-
-  (indent-tabs-mode nil)
-  (tab-width 4)
-  (require-final-newline t)
-
-  (split-width-threshold 160)
-  (split-height-threshold nil)
-
-  (read-process-output-max (* 1024 1024))
-  (process-adaptive-read-buffering nil)
-  (gc-cons-threshold (* 100 1024 1024))
-  (gc-cons-percentage 0.2)
-
-  (epg-pinentry-mode 'loopback)
-  (epa-file-encrypt-to (list my-email))
-
-  (custom-file my-custom-file)
-  (visible-bell t)
-  (global-auto-revert-non-file-buffers t)
-  (save-interprogram-paste-before-kill t)
-  (disabled-command-function nil)
-
   :init
   ;; TODO: Extract both macOS specific setting and repeat maps.
   ;; Make right option behave like AltGr, so that EurKEY layout works properly.
@@ -76,11 +47,6 @@
     "<right>" #'tab-bar-history-forward)
 
   :config
-  (scroll-bar-mode -1)
-  (tool-bar-mode -1)
-  (menu-bar-mode -1)
-  (tooltip-mode -1)
-
   (tab-bar-mode +1)
   (tab-bar-history-mode +1)
 
@@ -89,10 +55,6 @@
   (delete-selection-mode +1)
 
   (repeat-mode +1)
-
-  (global-auto-revert-mode +1)
-
-  (fset 'yes-or-no-p 'y-or-n-p)
 
   (when (my-emacs/windows-p)
     (set-language-environment "UTF-8"))
@@ -181,13 +143,54 @@
                       (lambda ()
                         (switch-to-buffer "*Messages*")))
 
+(setq create-lockfiles nil)
+(setq make-backup-files nil)
+
+(use-package super-save
+  :ensure
+  :custom
+  (super-save-all-buffers t)
+  (super-save-auto-save-when-idle t)
+  (super-save-delete-trailing-whitespace nil)
+  (super-save-silent t)
+  (super-save-exclude '(".gpg" ".sbt" "project/"))
+  (auto-save-default nil)
+  :config
+  ;; Triggers must be added be before enabling 'super-save-mode'
+  (add-to-list 'super-save-triggers 'ace-window)
+  (super-save-mode +1))
+
+(setq global-auto-revert-non-file-buffers t)
+
+(global-auto-revert-mode +1)
+
+(setq save-interprogram-paste-before-kill t)
+
+(setq custom-file my-custom-file)
+
 (when (my-emacs/macos-p)
   (use-package exec-path-from-shell
     :ensure
     :config
-    (exec-path-from-shell-initialize)
-    ;; TODO: Don't hardcode variables to copy. Define a list in local.el and copy them in a loop.
-    (exec-path-from-shell-copy-env "JAVA_HOME")))
+    (when (bound-and-true-p my-exec-path-from-shell-local-variables)
+      (setq exec-path-from-shell-variables (append exec-path-from-shell-variables my-exec-path-from-shell-local-variables)))
+    (exec-path-from-shell-initialize)))
+
+(setq inhibit-startup-message t)
+(setq initial-major-mode 'text-mode)
+(setq initial-scratch-message "✅ All systems go! 🚀🪐✨")
+
+(setq split-width-threshold 160)
+(setq split-height-threshold nil)
+
+(scroll-bar-mode -1)
+(tool-bar-mode -1)
+(menu-bar-mode -1)
+(tooltip-mode -1)
+
+(setq visible-bell t)
+
+(fset 'yes-or-no-p 'y-or-n-p)
 
 (when (and (bound-and-true-p my-emacs/font) (bound-and-true-p my-emacs/font-height))
   (set-face-attribute 'default nil :font my-emacs/font :height my-emacs/font-height)
@@ -225,18 +228,10 @@
 
 (define-key global-map (kbd "<f9> t") #'my-modus-themes/toggle)
 
-(use-package super-save
-  :ensure
-  :custom
-  (super-save-all-buffers t)
-  (super-save-auto-save-when-idle t)
-  (super-save-delete-trailing-whitespace nil)
-  (super-save-silent t)
-  (super-save-exclude '(".gpg" ".sbt" "project/"))
-  (auto-save-default nil)
-  :config
-  (add-to-list 'super-save-triggers 'ace-window) ; Must be before enabling 'super-save-mode'!
-  (super-save-mode +1))
+(setq indent-tabs-mode nil)
+(setq tab-width 4)
+
+(setq require-final-newline t)
 
 (use-package transient
   :ensure)
@@ -1212,6 +1207,11 @@
 (with-eval-after-load 'lsp-mode
   (add-hook 'lsp-mode-hook #'my-lsp/configure-corfu))
 
+(setq read-process-output-max (* 1024 1024))
+(setq process-adaptive-read-buffering nil)
+(setq gc-cons-threshold (* 100 1024 1024))
+(setq gc-cons-percentage 0.2)
+
 (use-package clojure-mode
   :ensure)
 
@@ -1304,3 +1304,6 @@
   :ensure
   :config
   (setq agent-shell-openai-authentication (agent-shell-openai-make-authentication :login t)))
+
+(setq epg-pinentry-mode 'loopback)
+(setq epa-file-encrypt-to (list my-email))

@@ -7,6 +7,17 @@
   ;; -*- lexical-binding: t; -*-
 #+end_src
 ** Emacs Lisp Utils
+*** System type predicates
+#+begin_src elisp
+  (defun my-emacs/macos-p ()
+    (eq system-type 'darwin))
+
+  (defun my-emacs/linux-p ()
+    (eq system-type 'gnu/linux))
+
+  (defun my-emacs/windows-p ()
+    (eq system-type 'windows-nt))
+#+end_src
 *** Slugs
 #+begin_src elisp
   (defun my-emacs/slugify (s)
@@ -56,49 +67,9 @@ Slug depends on it for transliterating Unicode characters into ASCII.
 
   (ert-run-tests-interactively "^test-slugs-")
 #+end_src
-*** System type predicates
-#+begin_src elisp
-  (defun my-emacs/macos-p ()
-    (eq system-type 'darwin))
-
-  (defun my-emacs/linux-p ()
-    (eq system-type 'gnu/linux))
-
-  (defun my-emacs/windows-p ()
-    (eq system-type 'windows-nt))
-#+end_src
 ** Emacs
 #+begin_src elisp
   (use-package emacs
-    :custom
-    (create-lockfiles nil)
-    (make-backup-files nil)
-
-    (inhibit-startup-message t)
-    (initial-major-mode 'text-mode)
-    (initial-scratch-message "✅ All systems go! 🚀🪐✨")
-
-    (indent-tabs-mode nil)
-    (tab-width 4)
-    (require-final-newline t)
-
-    (split-width-threshold 160)
-    (split-height-threshold nil)
-
-    (read-process-output-max (* 1024 1024))
-    (process-adaptive-read-buffering nil)
-    (gc-cons-threshold (* 100 1024 1024))
-    (gc-cons-percentage 0.2)
-
-    (epg-pinentry-mode 'loopback)
-    (epa-file-encrypt-to (list my-email))
-
-    (custom-file my-custom-file)
-    (visible-bell t)
-    (global-auto-revert-non-file-buffers t)
-    (save-interprogram-paste-before-kill t)
-    (disabled-command-function nil)
-
     :init
     ;; TODO: Extract both macOS specific setting and repeat maps.
     ;; Make right option behave like AltGr, so that EurKEY layout works properly.
@@ -116,11 +87,6 @@ Slug depends on it for transliterating Unicode characters into ASCII.
       "<right>" #'tab-bar-history-forward)
 
     :config
-    (scroll-bar-mode -1)
-    (tool-bar-mode -1)
-    (menu-bar-mode -1)
-    (tooltip-mode -1)
-
     (tab-bar-mode +1)
     (tab-bar-history-mode +1)
 
@@ -129,10 +95,6 @@ Slug depends on it for transliterating Unicode characters into ASCII.
     (delete-selection-mode +1)
 
     (repeat-mode +1)
-
-    (global-auto-revert-mode +1)
-
-    (fset 'yes-or-no-p 'y-or-n-p)
 
     (when (my-emacs/windows-p)
       (set-language-environment "UTF-8"))
@@ -233,7 +195,45 @@ https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-go
                         (lambda ()
                           (switch-to-buffer "*Messages*")))
 #+end_src
-** Exec Path From Shell :macOS:
+** System
+*** Don't create lockfiles and backups
+#+begin_src elisp
+  (setq create-lockfiles nil)
+  (setq make-backup-files nil)
+#+end_src
+*** Supersave
+https://github.com/bbatsov/super-save
+
+#+begin_src elisp
+  (use-package super-save
+    :ensure
+    :custom
+    (super-save-all-buffers t)
+    (super-save-auto-save-when-idle t)
+    (super-save-delete-trailing-whitespace nil)
+    (super-save-silent t)
+    (super-save-exclude '(".gpg" ".sbt" "project/"))
+    (auto-save-default nil)
+    :config
+    ;; Triggers must be added be before enabling 'super-save-mode'
+    (add-to-list 'super-save-triggers 'ace-window)
+    (super-save-mode +1))
+#+end_src
+*** Auto-revert
+#+begin_src elisp
+  (setq global-auto-revert-non-file-buffers t)
+
+  (global-auto-revert-mode +1)
+#+end_src
+*** Save interprogram paste before kill
+#+begin_src elisp
+  (setq save-interprogram-paste-before-kill t)
+#+end_src
+*** Custom file
+#+begin_src elisp
+  (setq custom-file my-custom-file)
+#+end_src
+*** macOS: Exec Path From Shell
 https://github.com/purcell/exec-path-from-shell
 
 #+begin_src elisp
@@ -241,11 +241,37 @@ https://github.com/purcell/exec-path-from-shell
     (use-package exec-path-from-shell
       :ensure
       :config
-      (exec-path-from-shell-initialize)
-      ;; TODO: Don't hardcode variables to copy. Define a list in local.el and copy them in a loop.
-      (exec-path-from-shell-copy-env "JAVA_HOME")))
+      (when (bound-and-true-p my-exec-path-from-shell-local-variables)
+        (setq exec-path-from-shell-variables (append exec-path-from-shell-variables my-exec-path-from-shell-local-variables)))
+      (exec-path-from-shell-initialize)))
 #+end_src
 ** UI
+*** Startup
+#+begin_src elisp
+  (setq inhibit-startup-message t)
+  (setq initial-major-mode 'text-mode)
+  (setq initial-scratch-message "✅ All systems go! 🚀🪐✨")
+#+end_src
+*** Window splitting
+#+begin_src elisp
+  (setq split-width-threshold 160)
+  (setq split-height-threshold nil)
+#+end_src
+*** Disable unused UI elements
+#+begin_src elisp
+  (scroll-bar-mode -1)
+  (tool-bar-mode -1)
+  (menu-bar-mode -1)
+  (tooltip-mode -1)
+#+end_src
+*** Enable visible bell
+#+begin_src elisp
+  (setq visible-bell t)
+#+end_src
+*** Confirm with 'y or n' instead of 'yes or no'
+#+begin_src elisp
+  (fset 'yes-or-no-p 'y-or-n-p)
+#+end_src
 *** Set fonts
 #+begin_src elisp
   (when (and (bound-and-true-p my-emacs/font) (bound-and-true-p my-emacs/font-height))
@@ -280,7 +306,7 @@ https://protesilaos.com/emacs/modus-themes
 
   (add-hook 'elpaca-after-init-hook #'my-modus-themes/load-default)
 #+end_src
-**** [command] Toggle theme
+**** Toggle theme
 #+begin_src elisp
   (defun my-modus-themes/toggle ()
     (interactive)
@@ -292,22 +318,15 @@ https://protesilaos.com/emacs/modus-themes
 
   (define-key global-map (kbd "<f9> t") #'my-modus-themes/toggle)
 #+end_src
-** Supersave
-https://github.com/bbatsov/super-save
-
+** Editing
+*** Tabs
 #+begin_src elisp
-  (use-package super-save
-    :ensure
-    :custom
-    (super-save-all-buffers t)
-    (super-save-auto-save-when-idle t)
-    (super-save-delete-trailing-whitespace nil)
-    (super-save-silent t)
-    (super-save-exclude '(".gpg" ".sbt" "project/"))
-    (auto-save-default nil)
-    :config
-    (add-to-list 'super-save-triggers 'ace-window) ; Must be before enabling 'super-save-mode'!
-    (super-save-mode +1))
+  (setq indent-tabs-mode nil)
+  (setq tab-width 4)
+#+end_src
+*** Require final newline
+#+begin_src elisp
+  (setq require-final-newline t)
 #+end_src
 ** Transient
 https://github.com/magit/transient
@@ -1536,6 +1555,13 @@ https://github.com/emacs-lsp/lsp-mode
   (with-eval-after-load 'lsp-mode
     (add-hook 'lsp-mode-hook #'my-lsp/configure-corfu))
 #+end_src
+*** Performance
+#+begin_src elisp
+  (setq read-process-output-max (* 1024 1024))
+  (setq process-adaptive-read-buffering nil)
+  (setq gc-cons-threshold (* 100 1024 1024))
+  (setq gc-cons-percentage 0.2)
+#+end_src
 *** Clojure
 **** Clojure Mode
 https://github.com/clojure-emacs/clojure-mode
@@ -1670,3 +1696,9 @@ https://github.com/xenodium/agent-shell
     :config
     (setq agent-shell-openai-authentication (agent-shell-openai-make-authentication :login t)))
 #+END_SRC
+** Integrations
+*** EPA
+#+begin_src elisp
+  (setq epg-pinentry-mode 'loopback)
+  (setq epa-file-encrypt-to (list my-email))
+#+end_src

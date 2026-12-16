@@ -22,3 +22,7 @@
 ;;;; Secrets
 
 (setq my-email "artem@example.com")
+
+;;;; macOS: Additional shell variables to copy
+
+;; (setq my-exec-path-from-shell-local-variables '("JAVA_HOME"))
