@@ -230,49 +230,27 @@
   :bind (:map dired-mode-map
               ("<tab>" . dired-find-file-other-window)))
 
-(setq indent-tabs-mode nil)
-(setq tab-width 4)
-
-(setq require-final-newline t)
-
-(global-subword-mode +1)
-
-(delete-selection-mode +1)
-
-(define-key global-map (kbd "M-z") #'zap-up-to-char)
-(define-key global-map (kbd "M-Z") #'zap-to-char)
-
-(define-key global-map (kbd "C-M-; d") #'duplicate-dwim)
-
-(define-key global-map (kbd "C-c d h") #'erase-buffer)
-
-(define-key global-map (kbd "M-g w") #'forward-to-word)
-(define-key global-map (kbd "M-g W") #'backward-to-word)
-
-(use-package hydra
-  :ensure)
-
 (use-package easysession
   :ensure (:host github :repo "jamescherti/easysession.el")
   :custom
   (easysession-mode-line-misc-info t)
   (easysession-save-interval 60)
-  (easysession-buffer-list-function #'my-easysession/visible-buffer-list)
+  (easysession-buffer-list-function #'my-easysession-visible-buffer-list)
   (easysession-switch-to-exclude-current t)
   :init
   (add-hook 'emacs-startup-hook #'easysession-load-including-geometry 102)
   (add-hook 'emacs-startup-hook #'easysession-save-mode 103)
   :hook
-  (easysession-new-session . my-easysession/do-reset)
+  (easysession-new-session . my-easysession-do-reset)
   :bind (:map global-map
               ("<f12> <f12>" . easysession-switch-to)
               ("<f12> s" . easysession-save)
               ("<f12> k" . easysession-delete)
               ("<f12> r" . easysession-rename)
-              ("<f12> x" . my-easysession/reset)
-              ("<f12> m" . my-easysession/switch-to-main)))
+              ("<f12> x" . my-easysession-reset)
+              ("<f12> m" . my-easysession-switch-to-main)))
 
-(defun my-easysession/visible-buffer-list ()
+(defun my-easysession-visible-buffer-list ()
   (let ((visible-buffers '()))
     (dolist (buffer (buffer-list))
       (when (and (buffer-live-p buffer)
@@ -287,22 +265,22 @@
         (push buffer visible-buffers)))
     visible-buffers))
 
-(defun my-easysession/exists-p (name)
+(defun my-easysession-exists-p (name)
   (file-exists-p (easysession-get-session-file-path name)))
 
-(defun my-easysession/do-reset ()
+(defun my-easysession-do-reset ()
   (when (and (boundp 'tab-bar-mode) tab-bar-mode)
     (tab-bar-close-other-tabs)
     (tab-bar-rename-tab ""))
   (delete-other-windows)
   (scratch-buffer))
 
-(defun my-easysession/reset ()
+(defun my-easysession-reset ()
   (interactive)
   (when (yes-or-no-p "Reset the current session?")
-    (my-easysession/do-reset)))
+    (my-easysession-do-reset)))
 
-(defun my-easysession/switch-to-main ()
+(defun my-easysession-switch-to-main ()
   (interactive)
   (easysession-switch-to "main"))
 
@@ -427,6 +405,33 @@
               ("C-c f" . link-hint-open-link)
               ("C-c y" . link-hint-copy-link)))
 
+(use-package rg
+  :ensure
+  :bind (:map global-map
+              ("M-s R" . rg-menu)
+
+              ("C-x p g" . rg-dwim-project-dir)
+              ("C-x p G" . rg-project)))
+
+(setq indent-tabs-mode nil)
+(setq tab-width 4)
+
+(setq require-final-newline t)
+
+(global-subword-mode +1)
+
+(delete-selection-mode +1)
+
+(define-key global-map (kbd "M-z") #'zap-up-to-char)
+(define-key global-map (kbd "M-Z") #'zap-to-char)
+
+(define-key global-map (kbd "C-M-; d") #'duplicate-dwim)
+
+(define-key global-map (kbd "C-c d h") #'erase-buffer)
+
+(define-key global-map (kbd "M-g w") #'forward-to-word)
+(define-key global-map (kbd "M-g W") #'backward-to-word)
+
 (use-package smartparens
   :ensure
   :custom
@@ -509,14 +514,6 @@
               ("M-g ;" . iy-go-to-or-up-to-continue)
               ("M-g ," . iy-go-to-or-up-to-continue-backward)))
 
-(use-package rg
-  :ensure
-  :bind (:map global-map
-              ("M-s R" . rg-menu)
-
-              ("C-x p g" . rg-dwim-project-dir)
-              ("C-x p G" . rg-project)))
-
 (when my-jinx/languages
   (use-package jinx
     :ensure
@@ -528,33 +525,7 @@
                 ("M-$" . jinx-correct)
                 ("C-M-$" . jinx-languages))))
 
-(if (executable-find "mpv")
-    (use-package emms
-      :ensure
-      :custom
-      (emms-player-list '(emms-player-mpv))
-      (emms-player-mpv-update-metadata t)
-      (emms-streams-file (expand-file-name "streams.emms" user-emacs-directory))
-      :config
-      (emms-all)
-      :bind
-      (("C-c r r" . emms-streams)
-       ("C-c r p" . emms-pause)
-       ("C-c r k" . emms-stop)))
-  (warn "EMMS disabled: mpv executable not found"))
-
-(when (executable-find "ledger")
-  (use-package ledger-mode
-    :ensure
-    :custom
-    (ledger-default-date-format "%Y-%m-%d")
-    (ledger-post-amount-alignment-column 80)
-    :config
-    (ledger-reports-add "assets" "%(binary) -f %(ledger-file) bal ^Assets --real")
-    (ledger-reports-add "budget" "%(binary) -f %(ledger-file) bal ^Envelopes:Budget ^Envelopes:Funds")
-    (ledger-reports-add "commitments" "%(binary) -f %(ledger-file) bal ^Envelopes:Committed --pivot category --sort display_total --invert")
-    (ledger-reports-add "consumables" "%(binary) -f %(ledger-file) bal ^Expenses:Consumables --pivot category --sort display_total --invert")
-    (ledger-reports-add "last-month-expenses" "%(binary) -f %(ledger-file) --invert --period 'last month' --sort display_total bal ^Expenses")))
+(defconst my-org/default-timestamp "[1900-01-01 Mon 00:00]")
 
 (use-package org
   :ensure
@@ -587,7 +558,6 @@
   (require 'org-id)
   (require 'org-attach)
   (require 'org-mouse)
-  (add-hook 'org-after-todo-state-change-hook #'my-org/remove-prio-when-done -10)
   (add-hook 'org-after-todo-state-change-hook #'my-org/revert-wont-do -10)
   (add-hook 'org-after-refile-insert-hook #'my-org/format-buffer)
   (add-hook 'org-mode-hook #'visual-line-mode)
@@ -622,45 +592,20 @@
   :bind (:map org-capture-mode-map
               ("C-c C-S-w" . my-org/refile-capture-note)))
 
-(defconst my-org/default-timestamp "[1900-01-01 Mon 00:00]")
-
-(defun my-org/require-at-heading ()
+(defun my-org-require-at-heading ()
   (unless (org-at-heading-p) (user-error "The cursor must be at a heading")))
 
-(defun my-org/has-tag-p (&rest tags)
+(defun my-org-has-tag-p (&rest tags)
   (let ((entry-tags (org-get-tags)))
     (seq-some (lambda (tag) (member tag entry-tags)) tags)))
 
-(defun my-org/direct-parent-has-tag-p (&rest tags)
+(defun my-org-direct-parent-has-tag-p (&rest tags)
   (save-excursion
     (let ((parent-pos (org-up-heading-safe)))
       (when parent-pos
-        (apply 'my-org/has-tag-p tags)))))
+        (apply 'my-org-has-tag-p tags)))))
 
-(defun my-org/goto-first-heading ()
-  (goto-char (point-min))
-  (unless (org-at-heading-p) (org-forward-heading-same-level 1)))
-
-(defun my-org/get-first-heading ()
-  (save-excursion
-    (save-restriction
-      (widen)
-      (my-org/goto-first-heading)
-      (when (org-at-heading-p)
-        (org-get-heading t t t t)))))
-
-(defun my-org/remove-prio-when-done ()
-  (ignore-errors
-    (when (string= org-state "DONE")
-      (org-entry-put (point) "PRIORITY" nil))))
-
-(defun my-org/extract-created-timestamp ()
-  (or (org-entry-get nil "CREATED_AT") my-org/default-timestamp))
-
-(defun my-org/extract-closed-timestamp ()
-  (or (org-entry-get nil "CLOSED") my-org/default-timestamp))
-
-(defun my-org/now-timestamp ()
+(defun my-org-now-timestamp ()
   (format-time-string "[%Y-%m-%d %a %H:%M]"))
 
 (defun my-org/strip-timestamp-from-filename (filename)
@@ -727,13 +672,19 @@
   (interactive)
   (my-org/do-refile-note 'org-refile-copy))
 
+(defun my-org-extract-created-timestamp ()
+  (or (org-entry-get nil "CREATED_AT") my-org/default-timestamp))
+
+(defun my-org-extract-closed-timestamp ()
+  (or (org-entry-get nil "CLOSED") my-org/default-timestamp))
+
 (defun my-org/sort-entries ()
   (interactive)
-  (my-org/require-at-heading)
-  (let ((log (my-org/has-tag-p "log")))
+  (my-org-require-at-heading)
+  (let ((log (my-org-has-tag-p "log")))
     (let ((compare-func (if log 'org-string> 'org-string<)))
-      (org-sort-entries nil ?f 'my-org/extract-created-timestamp compare-func)
-      (org-sort-entries nil ?f 'my-org/extract-closed-timestamp compare-func))
+      (org-sort-entries nil ?f 'my-org-extract-created-timestamp compare-func)
+      (org-sort-entries nil ?f 'my-org-extract-closed-timestamp compare-func))
     ;; By priority.
     (unless log (org-sort-entries nil ?p))
     ;; By to-do state.
@@ -762,7 +713,7 @@
              (template (with-temp-buffer
                          (insert-file-contents (my-org/template "project"))
                          (buffer-string)))
-             (timestamp (my-org/now-timestamp))
+             (timestamp (my-org-now-timestamp))
              (content (format template prio-cookie title id timestamp)))
         (with-temp-buffer
           (insert content)
@@ -782,8 +733,8 @@
 (defun my-org/archive-project ()
   (interactive)
   (when (yes-or-no-p "Archive this project?")
-    (my-org/goto-first-heading)
-    (unless (and (org-at-heading-p) (my-org/has-tag-p "project"))
+    (my-org-goto-first-heading)
+    (unless (and (org-at-heading-p) (my-org-has-tag-p "project"))
       (user-error "Not in a project buffer"))
     (let* ((file-path (buffer-file-name))
            (projects-dir (file-name-directory file-path))
@@ -791,7 +742,7 @@
            (file-name (file-name-nondirectory file-path))
            (archive-path (expand-file-name file-name archive-dir)))
       (unless (file-directory-p archive-dir) (make-directory archive-dir))
-      (org-entry-put (point) "ARCHIVED" (my-org/now-timestamp))
+      (org-entry-put (point) "ARCHIVED" (my-org-now-timestamp))
       (org-entry-put (point) "ROAM_EXCLUDE" "t")
       (save-buffer)
       (rename-file file-path archive-path)
@@ -802,7 +753,7 @@
         (cond ((string= (easysession-get-session-name) session-name) (when (yes-or-no-p "Delete the session and switch to 'main'?")
                                                                        (easysession-switch-to-and-restore-geometry "main")
                                                                        (easysession-delete session-name)))
-              ((my-easysession/exists-p session-name) (when (yes-or-no-p (format "Delete session '%s'?" session-name))
+              ((my-easysession-exists-p session-name) (when (yes-or-no-p (format "Delete session '%s'?" session-name))
                                                         (easysession-delete session-name))))))))
 
 (defun my-org/create-area ()
@@ -817,7 +768,7 @@
              (template (with-temp-buffer
                          (insert-file-contents (my-org/template "area"))
                          (buffer-string)))
-             (timestamp (my-org/now-timestamp))
+             (timestamp (my-org-now-timestamp))
              (content (format template title id timestamp)))
         (when (file-exists-p path)
           (user-error "File already exists: %s" path))
@@ -842,7 +793,7 @@
            (filename (concat (my-emacs/slugify title) ".org"))
            (path (expand-file-name filename dir))
            (id (org-id-new))
-           (timestamp (my-org/now-timestamp))
+           (timestamp (my-org-now-timestamp))
            (template (with-temp-buffer
                        (insert-file-contents (my-org/template "notes"))
                        (buffer-string)))
@@ -863,7 +814,7 @@
 
 (defun my-org/complete-as-wont-do ()
   (interactive)
-  (my-org/require-at-heading)
+  (my-org-require-at-heading)
   (when (not (string= (org-get-todo-state) "DONE"))
     (let ((heading (org-get-heading t t t t)))
       (org-todo 'done)
@@ -899,11 +850,23 @@
             (expand-file-name "agenda/projects" my-org/dir)
             (expand-file-name "agenda/areas" my-org/dir)))
 
-(defun my-org/agenda-category ()
+(defun my-org-goto-first-heading ()
+  (goto-char (point-min))
+  (unless (org-at-heading-p) (org-forward-heading-same-level 1)))
+
+(defun my-org-get-first-heading ()
+  (save-excursion
+    (save-restriction
+      (widen)
+      (my-org-goto-first-heading)
+      (when (org-at-heading-p)
+        (org-get-heading t t t t)))))
+
+(defun my-org-agenda-category ()
   (if (derived-mode-p 'org-mode)
-      (if (my-org/has-tag-p "project")
+      (if (my-org-has-tag-p "project")
           ""
-        (if-let ((top-level-heading (my-org/get-first-heading)))
+        (if-let ((top-level-heading (my-org-get-first-heading)))
             (if (> (length top-level-heading) 19)
                 (concat (substring top-level-heading 0 18) "…")
               top-level-heading)
@@ -911,21 +874,21 @@
     ""))
 
 
-(setq org-agenda-prefix-format '((agenda . " %i %-20(my-org/agenda-category) %?-12t% s")
-                                 (todo . " %i %-20(my-org/agenda-category) ")
-                                 (tags . " %i %-20(my-org/agenda-category) ")
-                                 (search . " %i %-20(my-org/agenda-category) ")))
+(setq org-agenda-prefix-format '((agenda . " %i %-20(my-org-agenda-category) %?-12t% s")
+                                 (todo . " %i %-20(my-org-agenda-category) ")
+                                 (tags . " %i %-20(my-org-agenda-category) ")
+                                 (search . " %i %-20(my-org-agenda-category) ")))
 
 (defun my-org/day-agenda-task-prio-too-low-p ()
   (let ((priority (org-get-priority (thing-at-point 'line t))))
     (or (= priority 0)
-        (and (<= priority 2000) (not (my-org/direct-parent-has-tag-p "agenda"))))))
+        (and (<= priority 2000) (not (my-org-direct-parent-has-tag-p "agenda"))))))
 
 (defun my-org/day-agenda-skip-task ()
   (let ((subtree-end (save-excursion (org-end-of-subtree t))))
     (when (or (or (org-get-scheduled-time (point)) (org-get-deadline-time (point)))
               (my-org/day-agenda-task-prio-too-low-p)
-              (my-org/direct-parent-has-tag-p "commit"))
+              (my-org-direct-parent-has-tag-p "commit"))
       subtree-end)))
 
 (defun my-org/day-agenda-skip-project ()
@@ -936,7 +899,7 @@
 
 (defun my-org/day-agenda-skip-commitment ()
   (let ((subtree-end (save-excursion (org-end-of-subtree t))))
-    (when (or (not (my-org/direct-parent-has-tag-p "commit"))
+    (when (or (not (my-org-direct-parent-has-tag-p "commit"))
               (my-org/day-agenda-task-prio-too-low-p))
       subtree-end)))
 
@@ -952,6 +915,13 @@
                                      (org-agenda-skip-function 'my-org/day-agenda-skip-project)))
                     (todo "TODO" ((org-agenda-overriding-header "Commitments")
                                   (org-agenda-skip-function 'my-org/day-agenda-skip-commitment)))))))
+
+(defun my-org-remove-prio-when-done ()
+  (ignore-errors
+    (when (string= org-state "DONE")
+      (org-entry-put (point) "PRIORITY" nil))))
+
+(add-hook 'org-after-todo-state-change-hook #'my-org/remove-prio-when-done -10)
 
 (use-package org-modern
   :ensure
@@ -1091,74 +1061,6 @@
   :custom
   (TeX-view-program-selection '((output-pdf "PDF Tools"))))
 
-(use-package markdown-mode
-  :ensure)
-
-(use-package csv-mode
-  :ensure
-  :config
-  (add-hook 'csv-mode-hook 'csv-align-mode)
-  (add-hook 'tsv-mode-hook 'csv-align-mode))
-
-(when my-vterm/flag
-  (use-package vterm
-    :ensure
-    :custom
-    (vterm-max-scrollback 50000)
-    (vterm-clear-scrollback-when-clearing t)
-    :config
-    (add-hook 'vterm-mode-hook #'my-vterm/unbind-conflicting-keys)
-    :bind (:map global-map
-                ("C-x v" . vterm)
-                ("C-x 4 v" . vterm-other-window)
-                ("C-x p v" . my-vterm/project))))
-
-(defun my-vterm/unbind-conflicting-keys ()
-  (local-unset-key (kbd "<f1>"))
-  (local-unset-key (kbd "<f2>"))
-  (local-unset-key (kbd "<f3>"))
-  (local-unset-key (kbd "<f4>"))
-  (local-unset-key (kbd "<f5>"))
-  (local-unset-key (kbd "<f6>"))
-  (local-unset-key (kbd "<f7>"))
-  (local-unset-key (kbd "<f8>"))
-  (local-unset-key (kbd "<f9>"))
-  (local-unset-key (kbd "<f10>"))
-  (local-unset-key (kbd "<f11>"))
-  (local-unset-key (kbd "<f12>"))
-  (local-unset-key (kbd "M-s")))
-
-(defun my-vterm/switch-to-new-buffer (name dir)
-  (let ((default-directory dir))
-    (vterm name)
-    (switch-to-buffer name)))
-
-(defun my-vterm/project (&optional prefix)
-  (interactive "P")
-  (if-let ((current-project (project-current)))
-      (let ((root (project-root current-project))
-            (target-buffer-name (format "*%s: vterm*" (project-name current-project))))
-        (if (get-buffer target-buffer-name)
-            (if prefix
-                (let ((new-buffer-name (generate-new-buffer-name target-buffer-name)))
-                  (my-vterm/switch-to-new-buffer new-buffer-name root))
-              (switch-to-buffer target-buffer-name))
-          (my-vterm/switch-to-new-buffer target-buffer-name root)))
-    (message "Not in a project"))) ; TODO: Better to ask to select a project, similar to other project commands.
-
-(with-eval-after-load 'project
-  (add-to-list 'project-switch-commands '(my-vterm/project "Vterm" "V") t))
-
-(use-package envrc
-  :ensure
-  :hook (elpaca-after-init . envrc-global-mode))
-
-(use-package just-mode
-  :ensure)
-
-(use-package fish-mode
-  :ensure)
-
 (add-hook 'prog-mode-hook #'display-line-numbers-mode)
 
 (use-package lsp-mode
@@ -1218,6 +1120,113 @@
   (python-ts-mode . (lambda ()
                       (require 'lsp-pyright)
                       (lsp))))
+
+(use-package fish-mode
+  :ensure)
+
+(use-package envrc
+  :ensure
+  :hook (elpaca-after-init . envrc-global-mode))
+
+(use-package just-mode
+  :ensure)
+
+(when my-vterm/flag
+  (use-package vterm
+    :ensure
+    :custom
+    (vterm-max-scrollback 50000)
+    (vterm-clear-scrollback-when-clearing t)
+    :config
+    (add-hook 'vterm-mode-hook #'my-vterm/unbind-conflicting-keys)
+    :bind (:map global-map
+                ("C-x v" . vterm)
+                ("C-x 4 v" . vterm-other-window)
+                ("C-x p v" . my-vterm/project))))
+
+(defun my-vterm/unbind-conflicting-keys ()
+  (local-unset-key (kbd "<f1>"))
+  (local-unset-key (kbd "<f2>"))
+  (local-unset-key (kbd "<f3>"))
+  (local-unset-key (kbd "<f4>"))
+  (local-unset-key (kbd "<f5>"))
+  (local-unset-key (kbd "<f6>"))
+  (local-unset-key (kbd "<f7>"))
+  (local-unset-key (kbd "<f8>"))
+  (local-unset-key (kbd "<f9>"))
+  (local-unset-key (kbd "<f10>"))
+  (local-unset-key (kbd "<f11>"))
+  (local-unset-key (kbd "<f12>"))
+  (local-unset-key (kbd "M-s")))
+
+(defun my-vterm/switch-to-new-buffer (name dir)
+  (let ((default-directory dir))
+    (vterm name)
+    (switch-to-buffer name)))
+
+(defun my-vterm/project (&optional prefix)
+  (interactive "P")
+  (if-let ((current-project (project-current)))
+      (let ((root (project-root current-project))
+            (target-buffer-name (format "*%s: vterm*" (project-name current-project))))
+        (if (get-buffer target-buffer-name)
+            (if prefix
+                (let ((new-buffer-name (generate-new-buffer-name target-buffer-name)))
+                  (my-vterm/switch-to-new-buffer new-buffer-name root))
+              (switch-to-buffer target-buffer-name))
+          (my-vterm/switch-to-new-buffer target-buffer-name root)))
+    (message "Not in a project"))) ; TODO: Better to ask to select a project, similar to other project commands.
+
+(with-eval-after-load 'project
+  (add-to-list 'project-switch-commands '(my-vterm/project "Vterm" "V") t))
+
+(use-package csv-mode
+  :ensure
+  :config
+  (add-hook 'csv-mode-hook 'csv-align-mode)
+  (add-hook 'tsv-mode-hook 'csv-align-mode))
+
+(use-package markdown-mode
+  :ensure)
+
+(setq epg-pinentry-mode 'loopback)
+(setq epa-file-encrypt-to (list my-email))
+
+(use-package transient
+  :ensure)
+
+(use-package magit
+  :ensure
+  :bind (:map global-map
+              ("C-c g" . magit-file-dispatch)))
+
+(if (executable-find "mpv")
+    (use-package emms
+      :ensure
+      :custom
+      (emms-player-list '(emms-player-mpv))
+      (emms-player-mpv-update-metadata t)
+      (emms-streams-file (expand-file-name "streams.emms" user-emacs-directory))
+      :config
+      (emms-all)
+      :bind
+      (("C-c r r" . emms-streams)
+       ("C-c r p" . emms-pause)
+       ("C-c r k" . emms-stop)))
+  (warn "EMMS disabled: mpv executable not found"))
+
+(when (executable-find "ledger")
+  (use-package ledger-mode
+    :ensure
+    :custom
+    (ledger-default-date-format "%Y-%m-%d")
+    (ledger-post-amount-alignment-column 80)
+    :config
+    (ledger-reports-add "assets" "%(binary) -f %(ledger-file) bal ^Assets --real")
+    (ledger-reports-add "budget" "%(binary) -f %(ledger-file) bal ^Envelopes:Budget ^Envelopes:Funds")
+    (ledger-reports-add "commitments" "%(binary) -f %(ledger-file) bal ^Envelopes:Committed --pivot category --sort display_total --invert")
+    (ledger-reports-add "consumables" "%(binary) -f %(ledger-file) bal ^Expenses:Consumables --pivot category --sort display_total --invert")
+    (ledger-reports-add "last-month-expenses" "%(binary) -f %(ledger-file) --invert --period 'last month' --sort display_total bal ^Expenses")))
 
 (defconst my-gptel/prompt-prefix "user> ")
 (defconst my-gptel/response-prefix "assistant> ")
@@ -1279,14 +1288,3 @@
   :ensure
   :config
   (setq agent-shell-openai-authentication (agent-shell-openai-make-authentication :login t)))
-
-(setq epg-pinentry-mode 'loopback)
-(setq epa-file-encrypt-to (list my-email))
-
-(use-package transient
-  :ensure)
-
-(use-package magit
-  :ensure
-  :bind (:map global-map
-              ("C-c g" . magit-file-dispatch)))

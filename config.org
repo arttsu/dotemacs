@@ -335,6 +335,240 @@ https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-go
     :bind (:map dired-mode-map
                 ("<tab>" . dired-find-file-other-window)))
 #+end_src
+*** Easysession
+https://github.com/jamescherti/easysession.el
+#+begin_src elisp
+  (use-package easysession
+    :ensure (:host github :repo "jamescherti/easysession.el")
+    :custom
+    (easysession-mode-line-misc-info t)
+    (easysession-save-interval 60)
+    (easysession-buffer-list-function #'my-easysession-visible-buffer-list)
+    (easysession-switch-to-exclude-current t)
+    :init
+    (add-hook 'emacs-startup-hook #'easysession-load-including-geometry 102)
+    (add-hook 'emacs-startup-hook #'easysession-save-mode 103)
+    :hook
+    (easysession-new-session . my-easysession-do-reset)
+    :bind (:map global-map
+                ("<f12> <f12>" . easysession-switch-to)
+                ("<f12> s" . easysession-save)
+                ("<f12> k" . easysession-delete)
+                ("<f12> r" . easysession-rename)
+                ("<f12> x" . my-easysession-reset)
+                ("<f12> m" . my-easysession-switch-to-main)))
+
+  (defun my-easysession-visible-buffer-list ()
+    (let ((visible-buffers '()))
+      (dolist (buffer (buffer-list))
+        (when (and (buffer-live-p buffer)
+                   (or ;; Exception: The scratch buffer
+                    (string= (buffer-name buffer) "*scratch*")
+                    ;; Windows
+                    (get-buffer-window buffer 'visible)
+                    ;; Tab-bar windows
+                    (and (bound-and-true-p tab-bar-mode)
+                         (fboundp 'tab-bar-get-buffer-tab)
+                         (tab-bar-get-buffer-tab buffer t nil))))
+          (push buffer visible-buffers)))
+      visible-buffers))
+
+  (defun my-easysession-exists-p (name)
+    (file-exists-p (easysession-get-session-file-path name)))
+#+end_src
+**** command: Reset
+#+begin_src elisp
+  (defun my-easysession-do-reset ()
+    (when (and (boundp 'tab-bar-mode) tab-bar-mode)
+      (tab-bar-close-other-tabs)
+      (tab-bar-rename-tab ""))
+    (delete-other-windows)
+    (scratch-buffer))
+
+  (defun my-easysession-reset ()
+    (interactive)
+    (when (yes-or-no-p "Reset the current session?")
+      (my-easysession-do-reset)))
+#+end_src
+**** command: Switch to main
+#+begin_src elisp
+  (defun my-easysession-switch-to-main ()
+    (interactive)
+    (easysession-switch-to "main"))
+#+end_src
+*** Reverse Input Mode
+https://github.com/a13/reverse-im.el
+
+#+begin_src elisp
+  (use-package reverse-im
+    :ensure
+    :demand
+    :custom
+    (reverse-im-input-methods '("ukrainian-computer" "russian-computer"))
+    :config
+    (reverse-im-mode +1))
+#+end_src
+*** Ace Window
+https://github.com/abo-abo/ace-window
+
+#+begin_src elisp
+  (use-package ace-window
+    :ensure
+    :custom
+    (aw-keys '(?a ?s ?d ?f ?g ?h ?k ?l))
+    (aw-scope 'frame)
+    :bind
+    ("M-o" . ace-window))
+#+end_src
+*** Pulsar
+https://protesilaos.com/emacs/pulsar
+
+#+begin_src elisp
+  (use-package pulsar
+    :ensure
+    :demand
+    :custom
+    (pulsar-delay 0.055)
+    (pulsar-iterations 10)
+    (pulsar-face 'pulsar-green)
+    (pulsar-region-face 'pulsar-yellow)
+    (pulsar-highlight-face 'pulsar-magenta)
+    :config
+    (pulsar-global-mode +1)
+    :bind (:map global-map
+                ("C-x l" . pulsar-pulse-line)
+                ("C-x L" . pulsar-highlight-temporarily)))
+#+end_src
+*** Transpose Frame
+https://github.com/emacsorphanage/transpose-frame
+
+#+begin_src elisp
+    (use-package transpose-frame
+      :ensure)
+#+end_src
+*** Vertico
+https://github.com/minad/vertico
+
+#+begin_src elisp
+  (use-package vertico
+    :ensure
+    :demand
+    :custom
+    (vertico-cycle t)
+    :config
+    (vertico-mode +1)
+    (vertico-multiform-mode +1)
+    (add-to-list 'vertico-multiform-categories '(jinx grid (vertico-grid-annotate . 20)))
+    (add-to-list 'vertico-multiform-categories '(consult-ripgrep buffer indexed))
+    :bind (:map vertico-map
+                ("C-;" . vertico-quick-insert)))
+#+end_src
+*** Orderless
+https://github.com/oantolin/orderless
+
+#+begin_src elisp
+  (use-package orderless
+    :ensure
+    :custom
+    (completion-styles '(orderless basic))
+    (completion-category-overrides '((file (styles partial-completion)))))
+#+end_src
+*** Corfu
+https://github.com/minad/corfu
+
+#+begin_src elisp
+  (use-package corfu
+    :ensure
+    :demand
+    :custom
+    (corfu-cycle t)
+    (corfu-auto t)
+    (corfu-auto-prefix 2)
+    (corfu-auto-delay 0.3)
+    (corfu-quit-at-boundary 'separator)
+    (corfu-quit-no-match t)
+    :config
+    (global-corfu-mode +1)
+    (corfu-history-mode +1)
+    :bind (:map corfu-map
+                ("C-SPC" . corfu-insert-separator)
+                ("C-;" . corfu-quick-select)))
+#+end_src
+*** Consult
+https://github.com/minad/consult
+
+#+begin_src elisp
+  (use-package consult
+    :ensure
+    :config
+    ;; Don't live-preview buffers to avoid triggering package loading (especially Org).
+    (consult-customize consult-buffer :preview-key "M-.")
+    :bind (:map global-map
+                ("C-x b" . consult-buffer)
+                ("C-x 4 b" . consult-buffer-other-window)
+                ("C-x t b" . consult-buffer-other-tab)
+                ("C-x 5 b" . consult-buffer-other-frame)
+                ("C-x p b" . consult-project-buffer)
+                ("M-g M-g" . consult-goto-line)
+                ("M-g i" . consult-imenu)
+                ("M-g I" . consult-imenu-multi)
+                ("M-g o" . consult-org-heading)
+                ("M-g !" . consult-flymake)
+                ("M-s l" . consult-line)
+                ("M-s k" . consult-keep-lines)
+                ("M-s f" . consult-focus-lines)
+                ("M-s r" . consult-ripgrep))
+    :bind (:map isearch-mode-map
+                ("M-l" . consult-line)))
+#+end_src
+*** Avy
+https://github.com/abo-abo/avy
+
+#+begin_src elisp
+  (use-package avy
+    :ensure
+    :custom
+    (avy-single-candidate-jump t)
+    :bind (:map global-map
+                ("C-;" . avy-goto-char-timer)
+                ("M-;" . avy-pop-mark)
+                ("M-g g" . avy-goto-line)
+                ("M-g G" . avy-goto-end-of-line)
+                ("M-g h" . avy-org-goto-heading-timer)
+                ("M-g s" . avy-goto-word-1)
+                ("C-M-; c" . avy-copy-line)
+                ("C-M-; C" . avy-copy-region)
+                ("C-M-; m" . avy-move-line)
+                ("C-M-; M" . avy-move-region)
+                ("C-M-; k" . avy-kill-whole-line)
+                ("C-M-; K" . avy-kill-region)
+                ("C-M-; s" . avy-kill-ring-save-whole-line)
+                ("C-M-; S" . avy-kill-ring-save-region))
+    :bind (:map isearch-mode-map
+                ("C-;" . avy-isearch)))
+#+end_src
+*** Link Hint
+https://github.com/noctuid/link-hint.el
+
+#+begin_src elisp
+  (use-package link-hint
+    :ensure
+    :bind (:map global-map
+                ("C-c f" . link-hint-open-link)
+                ("C-c y" . link-hint-copy-link)))
+#+end_src
+*** ripgrep
+https://github.com/dajva/rg.el
+
+#+begin_src elisp
+  (use-package rg
+    :ensure
+    :bind (:map global-map
+                ("M-s R" . rg-menu)
+
+                ("C-x p g" . rg-dwim-project-dir)
+                ("C-x p G" . rg-project)))
+#+end_src
 ** Editing
 *** Tabs
 #+begin_src elisp
@@ -371,241 +605,7 @@ https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-go
   (define-key global-map (kbd "M-g w") #'forward-to-word)
   (define-key global-map (kbd "M-g W") #'backward-to-word)
 #+end_src
-** Hydra
-https://github.com/abo-abo/hydra.git
-#+begin_src elisp
-  (use-package hydra
-    :ensure)
-#+end_src
-** Easysession
-https://github.com/jamescherti/easysession.el
-#+begin_src elisp
-  (use-package easysession
-    :ensure (:host github :repo "jamescherti/easysession.el")
-    :custom
-    (easysession-mode-line-misc-info t)
-    (easysession-save-interval 60)
-    (easysession-buffer-list-function #'my-easysession/visible-buffer-list)
-    (easysession-switch-to-exclude-current t)
-    :init
-    (add-hook 'emacs-startup-hook #'easysession-load-including-geometry 102)
-    (add-hook 'emacs-startup-hook #'easysession-save-mode 103)
-    :hook
-    (easysession-new-session . my-easysession/do-reset)
-    :bind (:map global-map
-                ("<f12> <f12>" . easysession-switch-to)
-                ("<f12> s" . easysession-save)
-                ("<f12> k" . easysession-delete)
-                ("<f12> r" . easysession-rename)
-                ("<f12> x" . my-easysession/reset)
-                ("<f12> m" . my-easysession/switch-to-main)))
-#+end_src
-*** Helpers
-**** Visible buffer list
-#+begin_src elisp
-  (defun my-easysession/visible-buffer-list ()
-    (let ((visible-buffers '()))
-      (dolist (buffer (buffer-list))
-        (when (and (buffer-live-p buffer)
-                   (or ;; Exception: The scratch buffer
-                    (string= (buffer-name buffer) "*scratch*")
-                    ;; Windows
-                    (get-buffer-window buffer 'visible)
-                    ;; Tab-bar windows
-                    (and (bound-and-true-p tab-bar-mode)
-                         (fboundp 'tab-bar-get-buffer-tab)
-                         (tab-bar-get-buffer-tab buffer t nil))))
-          (push buffer visible-buffers)))
-      visible-buffers))
-#+end_src
-**** Session exists predicate
-#+begin_src elisp
-  (defun my-easysession/exists-p (name)
-    (file-exists-p (easysession-get-session-file-path name)))
-#+end_src
-*** Commands
-**** Reset
-#+begin_src elisp
-  (defun my-easysession/do-reset ()
-    (when (and (boundp 'tab-bar-mode) tab-bar-mode)
-      (tab-bar-close-other-tabs)
-      (tab-bar-rename-tab ""))
-    (delete-other-windows)
-    (scratch-buffer))
-
-  (defun my-easysession/reset ()
-    (interactive)
-    (when (yes-or-no-p "Reset the current session?")
-      (my-easysession/do-reset)))
-#+end_src
-**** Switch to main
-#+begin_src elisp
-  (defun my-easysession/switch-to-main ()
-    (interactive)
-    (easysession-switch-to "main"))
-#+end_src
-** Reverse Input Mode
-https://github.com/a13/reverse-im.el
-
-#+begin_src elisp
-  (use-package reverse-im
-    :ensure
-    :demand
-    :custom
-    (reverse-im-input-methods '("ukrainian-computer" "russian-computer"))
-    :config
-    (reverse-im-mode +1))
-#+end_src
-** Ace Window
-https://github.com/abo-abo/ace-window
-
-#+begin_src elisp
-  (use-package ace-window
-    :ensure
-    :custom
-    (aw-keys '(?a ?s ?d ?f ?g ?h ?k ?l))
-    (aw-scope 'frame)
-    :bind
-    ("M-o" . ace-window))
-#+end_src
-** Pulsar
-https://protesilaos.com/emacs/pulsar
-
-#+begin_src elisp
-  (use-package pulsar
-    :ensure
-    :demand
-    :custom
-    (pulsar-delay 0.055)
-    (pulsar-iterations 10)
-    (pulsar-face 'pulsar-green)
-    (pulsar-region-face 'pulsar-yellow)
-    (pulsar-highlight-face 'pulsar-magenta)
-    :config
-    (pulsar-global-mode +1)
-    :bind (:map global-map
-                ("C-x l" . pulsar-pulse-line)
-                ("C-x L" . pulsar-highlight-temporarily)))
-#+end_src
-** Transpose Frame
-https://github.com/emacsorphanage/transpose-frame
-
-#+begin_src elisp
-    (use-package transpose-frame
-      :ensure)
-#+end_src
-** Vertico
-https://github.com/minad/vertico
-
-#+begin_src elisp
-  (use-package vertico
-    :ensure
-    :demand
-    :custom
-    (vertico-cycle t)
-    :config
-    (vertico-mode +1)
-    (vertico-multiform-mode +1)
-    (add-to-list 'vertico-multiform-categories '(jinx grid (vertico-grid-annotate . 20)))
-    (add-to-list 'vertico-multiform-categories '(consult-ripgrep buffer indexed))
-    :bind (:map vertico-map
-                ("C-;" . vertico-quick-insert)))
-#+end_src
-** Orderless
-https://github.com/oantolin/orderless
-
-#+begin_src elisp
-  (use-package orderless
-    :ensure
-    :custom
-    (completion-styles '(orderless basic))
-    (completion-category-overrides '((file (styles partial-completion)))))
-#+end_src
-** Corfu
-https://github.com/minad/corfu
-
-#+begin_src elisp
-  (use-package corfu
-    :ensure
-    :demand
-    :custom
-    (corfu-cycle t)
-    (corfu-auto t)
-    (corfu-auto-prefix 2)
-    (corfu-auto-delay 0.3)
-    (corfu-quit-at-boundary 'separator)
-    (corfu-quit-no-match t)
-    :config
-    (global-corfu-mode +1)
-    (corfu-history-mode +1)
-    :bind (:map corfu-map
-                ("C-SPC" . corfu-insert-separator)
-                ("C-;" . corfu-quick-select)))
-#+end_src
-** Consult
-https://github.com/minad/consult
-
-#+begin_src elisp
-  (use-package consult
-    :ensure
-    :config
-    ;; Don't live-preview buffers to avoid triggering package loading (especially Org).
-    (consult-customize consult-buffer :preview-key "M-.")
-    :bind (:map global-map
-                ("C-x b" . consult-buffer)
-                ("C-x 4 b" . consult-buffer-other-window)
-                ("C-x t b" . consult-buffer-other-tab)
-                ("C-x 5 b" . consult-buffer-other-frame)
-                ("C-x p b" . consult-project-buffer)
-                ("M-g M-g" . consult-goto-line)
-                ("M-g i" . consult-imenu)
-                ("M-g I" . consult-imenu-multi)
-                ("M-g o" . consult-org-heading)
-                ("M-g !" . consult-flymake)
-                ("M-s l" . consult-line)
-                ("M-s k" . consult-keep-lines)
-                ("M-s f" . consult-focus-lines)
-                ("M-s r" . consult-ripgrep))
-    :bind (:map isearch-mode-map
-                ("M-l" . consult-line)))
-#+end_src
-** Avy
-https://github.com/abo-abo/avy
-
-#+begin_src elisp
-  (use-package avy
-    :ensure
-    :custom
-    (avy-single-candidate-jump t)
-    :bind (:map global-map
-                ("C-;" . avy-goto-char-timer)
-                ("M-;" . avy-pop-mark)
-                ("M-g g" . avy-goto-line)
-                ("M-g G" . avy-goto-end-of-line)
-                ("M-g h" . avy-org-goto-heading-timer)
-                ("M-g s" . avy-goto-word-1)
-                ("C-M-; c" . avy-copy-line)
-                ("C-M-; C" . avy-copy-region)
-                ("C-M-; m" . avy-move-line)
-                ("C-M-; M" . avy-move-region)
-                ("C-M-; k" . avy-kill-whole-line)
-                ("C-M-; K" . avy-kill-region)
-                ("C-M-; s" . avy-kill-ring-save-whole-line)
-                ("C-M-; S" . avy-kill-ring-save-region))
-    :bind (:map isearch-mode-map
-                ("C-;" . avy-isearch)))
-#+end_src
-** Link Hint
-https://github.com/noctuid/link-hint.el
-
-#+begin_src elisp
-  (use-package link-hint
-    :ensure
-    :bind (:map global-map
-                ("C-c f" . link-hint-open-link)
-                ("C-c y" . link-hint-copy-link)))
-#+end_src
-** Smartparens
+*** Smartparens
 https://github.com/Fuco1/smartparens
 
 #+begin_src elisp
@@ -634,7 +634,7 @@ https://github.com/Fuco1/smartparens
                 ("C-c p {" . sp-wrap-curly)
                 ("C-c p r" . sp-rewrap-sexp)))
 #+end_src
-** Rainbow Delimiters
+*** Rainbow Delimiters
 https://github.com/Fanael/rainbow-delimiters
 
 #+begin_src elisp
@@ -643,7 +643,7 @@ https://github.com/Fanael/rainbow-delimiters
     :hook
     (prog-mode . rainbow-delimiters-mode))
 #+end_src
-** Yasnippet
+*** Yasnippet
 https://github.com/joaotavora/yasnippet
 
 #+begin_src elisp
@@ -652,7 +652,7 @@ https://github.com/joaotavora/yasnippet
     :config
     (yas-global-mode +1))
 #+end_src
-** Crux
+*** Crux
 https://github.com/bbatsov/crux
 
 #+begin_src elisp
@@ -671,7 +671,7 @@ https://github.com/bbatsov/crux
 
                 ("C-x 4 !" . crux-delete-file-and-buffer)))
 #+end_src
-** Whole Line or Region
+*** Whole Line or Region
 https://github.com/purcell/whole-line-or-region
 
 #+begin_src elisp
@@ -683,7 +683,7 @@ https://github.com/purcell/whole-line-or-region
     :bind (:map global-map
                 ("M-/" . whole-line-or-region-comment-dwim)))
 #+end_src
-** Multiple Cursors
+*** Multiple Cursors
 https://github.com/magnars/multiple-cursors.el
 
 #+begin_src elisp
@@ -696,7 +696,7 @@ https://github.com/magnars/multiple-cursors.el
                 ("C-S-<mouse-1>" . mc/add-cursor-on-click)
                 ("C-<return>" . set-rectangular-region-anchor)))
 #+end_src
-** Expand Region
+*** Expand Region
 https://github.com/magnars/expand-region.el
 
 #+begin_src elisp
@@ -705,7 +705,7 @@ https://github.com/magnars/expand-region.el
     :bind (:map global-map
                 ("C-=" . er/expand-region)))
 #+end_src
-** Go to Char
+*** Go to Char
 https://github.com/arttsu/iy-go-to-char (forked from https://github.com/doitian/iy-go-to-char)
 
 #+begin_src elisp
@@ -719,19 +719,7 @@ https://github.com/arttsu/iy-go-to-char (forked from https://github.com/doitian/
                 ("M-g ;" . iy-go-to-or-up-to-continue)
                 ("M-g ," . iy-go-to-or-up-to-continue-backward)))
 #+end_src
-** ripgrep
-https://github.com/dajva/rg.el
-
-#+begin_src elisp
-  (use-package rg
-    :ensure
-    :bind (:map global-map
-                ("M-s R" . rg-menu)
-
-                ("C-x p g" . rg-dwim-project-dir)
-                ("C-x p G" . rg-project)))
-#+end_src
-** Jinx
+*** Jinx
 https://github.com/minad/jinx
 
 #+begin_src elisp
@@ -746,44 +734,10 @@ https://github.com/minad/jinx
                   ("M-$" . jinx-correct)
                   ("C-M-$" . jinx-languages))))
 #+end_src
-** EMMS
-https://www.gnu.org/software/emms/manual/
-
-#+begin_src elisp
-  (if (executable-find "mpv")
-      (use-package emms
-        :ensure
-        :custom
-        (emms-player-list '(emms-player-mpv))
-        (emms-player-mpv-update-metadata t)
-        (emms-streams-file (expand-file-name "streams.emms" user-emacs-directory))
-        :config
-        (emms-all)
-        :bind
-        (("C-c r r" . emms-streams)
-         ("C-c r p" . emms-pause)
-         ("C-c r k" . emms-stop)))
-    (warn "EMMS disabled: mpv executable not found"))
-#+end_src
-** Ledger
-https://github.com/ledger/ledger-mode
-
-#+begin_src elisp
-  (when (executable-find "ledger")
-    (use-package ledger-mode
-      :ensure
-      :custom
-      (ledger-default-date-format "%Y-%m-%d")
-      (ledger-post-amount-alignment-column 80)
-      :config
-      (ledger-reports-add "assets" "%(binary) -f %(ledger-file) bal ^Assets --real")
-      (ledger-reports-add "budget" "%(binary) -f %(ledger-file) bal ^Envelopes:Budget ^Envelopes:Funds")
-      (ledger-reports-add "commitments" "%(binary) -f %(ledger-file) bal ^Envelopes:Committed --pivot category --sort display_total --invert")
-      (ledger-reports-add "consumables" "%(binary) -f %(ledger-file) bal ^Expenses:Consumables --pivot category --sort display_total --invert")
-      (ledger-reports-add "last-month-expenses" "%(binary) -f %(ledger-file) --invert --period 'last month' --sort display_total bal ^Expenses")))
-#+end_src
 ** Org
 #+begin_src elisp
+  (defconst my-org/default-timestamp "[1900-01-01 Mon 00:00]")
+  
   (use-package org
     :ensure
     :custom
@@ -815,7 +769,6 @@ https://github.com/ledger/ledger-mode
     (require 'org-id)
     (require 'org-attach)
     (require 'org-mouse)
-    (add-hook 'org-after-todo-state-change-hook #'my-org/remove-prio-when-done -10)
     (add-hook 'org-after-todo-state-change-hook #'my-org/revert-wont-do -10)
     (add-hook 'org-after-refile-insert-hook #'my-org/format-buffer)
     (add-hook 'org-mode-hook #'visual-line-mode)
@@ -850,60 +803,27 @@ https://github.com/ledger/ledger-mode
     :bind (:map org-capture-mode-map
                 ("C-c C-S-w" . my-org/refile-capture-note)))
 #+end_src
-*** Constants
-#+begin_src elisp
-  (defconst my-org/default-timestamp "[1900-01-01 Mon 00:00]")
-#+end_src
-*** Helpers
+*** Utils
 **** Require at heading
 #+begin_src elisp
-  (defun my-org/require-at-heading ()
+  (defun my-org-require-at-heading ()
     (unless (org-at-heading-p) (user-error "The cursor must be at a heading")))
 #+end_src
 **** Has tag predicate
 #+begin_src elisp
-  (defun my-org/has-tag-p (&rest tags)
+  (defun my-org-has-tag-p (&rest tags)
     (let ((entry-tags (org-get-tags)))
       (seq-some (lambda (tag) (member tag entry-tags)) tags)))
 
-  (defun my-org/direct-parent-has-tag-p (&rest tags)
+  (defun my-org-direct-parent-has-tag-p (&rest tags)
     (save-excursion
       (let ((parent-pos (org-up-heading-safe)))
         (when parent-pos
-          (apply 'my-org/has-tag-p tags)))))
-#+end_src
-**** First heading
-#+begin_src elisp
-  (defun my-org/goto-first-heading ()
-    (goto-char (point-min))
-    (unless (org-at-heading-p) (org-forward-heading-same-level 1)))
-
-  (defun my-org/get-first-heading ()
-    (save-excursion
-      (save-restriction
-        (widen)
-        (my-org/goto-first-heading)
-        (when (org-at-heading-p)
-          (org-get-heading t t t t)))))
-#+end_src
-**** Remove prio when done
-#+begin_src elisp
-  (defun my-org/remove-prio-when-done ()
-    (ignore-errors
-      (when (string= org-state "DONE")
-        (org-entry-put (point) "PRIORITY" nil))))
-#+end_src
-**** Timestamp extraction
-#+begin_src elisp
-  (defun my-org/extract-created-timestamp ()
-    (or (org-entry-get nil "CREATED_AT") my-org/default-timestamp))
-
-  (defun my-org/extract-closed-timestamp ()
-    (or (org-entry-get nil "CLOSED") my-org/default-timestamp))
+          (apply 'my-org-has-tag-p tags)))))
 #+end_src
 **** Now timestamp
 #+begin_src elisp
-  (defun my-org/now-timestamp ()
+  (defun my-org-now-timestamp ()
     (format-time-string "[%Y-%m-%d %a %H:%M]"))
 #+end_src
 **** Strip timestamp from filename
@@ -985,13 +905,19 @@ https://github.com/ledger/ledger-mode
 #+end_src
 **** Sort entries
 #+begin_src elisp
+  (defun my-org-extract-created-timestamp ()
+    (or (org-entry-get nil "CREATED_AT") my-org/default-timestamp))
+
+  (defun my-org-extract-closed-timestamp ()
+    (or (org-entry-get nil "CLOSED") my-org/default-timestamp))
+
   (defun my-org/sort-entries ()
     (interactive)
-    (my-org/require-at-heading)
-    (let ((log (my-org/has-tag-p "log")))
+    (my-org-require-at-heading)
+    (let ((log (my-org-has-tag-p "log")))
       (let ((compare-func (if log 'org-string> 'org-string<)))
-        (org-sort-entries nil ?f 'my-org/extract-created-timestamp compare-func)
-        (org-sort-entries nil ?f 'my-org/extract-closed-timestamp compare-func))
+        (org-sort-entries nil ?f 'my-org-extract-created-timestamp compare-func)
+        (org-sort-entries nil ?f 'my-org-extract-closed-timestamp compare-func))
       ;; By priority.
       (unless log (org-sort-entries nil ?p))
       ;; By to-do state.
@@ -1024,7 +950,7 @@ https://github.com/ledger/ledger-mode
                (template (with-temp-buffer
                            (insert-file-contents (my-org/template "project"))
                            (buffer-string)))
-               (timestamp (my-org/now-timestamp))
+               (timestamp (my-org-now-timestamp))
                (content (format template prio-cookie title id timestamp)))
           (with-temp-buffer
             (insert content)
@@ -1046,8 +972,8 @@ https://github.com/ledger/ledger-mode
   (defun my-org/archive-project ()
     (interactive)
     (when (yes-or-no-p "Archive this project?")
-      (my-org/goto-first-heading)
-      (unless (and (org-at-heading-p) (my-org/has-tag-p "project"))
+      (my-org-goto-first-heading)
+      (unless (and (org-at-heading-p) (my-org-has-tag-p "project"))
         (user-error "Not in a project buffer"))
       (let* ((file-path (buffer-file-name))
              (projects-dir (file-name-directory file-path))
@@ -1055,7 +981,7 @@ https://github.com/ledger/ledger-mode
              (file-name (file-name-nondirectory file-path))
              (archive-path (expand-file-name file-name archive-dir)))
         (unless (file-directory-p archive-dir) (make-directory archive-dir))
-        (org-entry-put (point) "ARCHIVED" (my-org/now-timestamp))
+        (org-entry-put (point) "ARCHIVED" (my-org-now-timestamp))
         (org-entry-put (point) "ROAM_EXCLUDE" "t")
         (save-buffer)
         (rename-file file-path archive-path)
@@ -1066,7 +992,7 @@ https://github.com/ledger/ledger-mode
           (cond ((string= (easysession-get-session-name) session-name) (when (yes-or-no-p "Delete the session and switch to 'main'?")
                                                                          (easysession-switch-to-and-restore-geometry "main")
                                                                          (easysession-delete session-name)))
-                ((my-easysession/exists-p session-name) (when (yes-or-no-p (format "Delete session '%s'?" session-name))
+                ((my-easysession-exists-p session-name) (when (yes-or-no-p (format "Delete session '%s'?" session-name))
                                                           (easysession-delete session-name))))))))
 #+end_src
 **** Create area
@@ -1083,7 +1009,7 @@ https://github.com/ledger/ledger-mode
                (template (with-temp-buffer
                            (insert-file-contents (my-org/template "area"))
                            (buffer-string)))
-               (timestamp (my-org/now-timestamp))
+               (timestamp (my-org-now-timestamp))
                (content (format template title id timestamp)))
           (when (file-exists-p path)
             (user-error "File already exists: %s" path))
@@ -1110,7 +1036,7 @@ https://github.com/ledger/ledger-mode
              (filename (concat (my-emacs/slugify title) ".org"))
              (path (expand-file-name filename dir))
              (id (org-id-new))
-             (timestamp (my-org/now-timestamp))
+             (timestamp (my-org-now-timestamp))
              (template (with-temp-buffer
                          (insert-file-contents (my-org/template "notes"))
                          (buffer-string)))
@@ -1133,7 +1059,7 @@ https://github.com/ledger/ledger-mode
 #+begin_src elisp
   (defun my-org/complete-as-wont-do ()
     (interactive)
-    (my-org/require-at-heading)
+    (my-org-require-at-heading)
     (when (not (string= (org-get-todo-state) "DONE"))
       (let ((heading (org-get-heading t t t t)))
         (org-todo 'done)
@@ -1181,11 +1107,23 @@ https://github.com/ledger/ledger-mode
 #+end_src
 **** Prefix format
 #+begin_src elisp
-  (defun my-org/agenda-category ()
+  (defun my-org-goto-first-heading ()
+    (goto-char (point-min))
+    (unless (org-at-heading-p) (org-forward-heading-same-level 1)))
+
+  (defun my-org-get-first-heading ()
+    (save-excursion
+      (save-restriction
+        (widen)
+        (my-org-goto-first-heading)
+        (when (org-at-heading-p)
+          (org-get-heading t t t t)))))
+
+  (defun my-org-agenda-category ()
     (if (derived-mode-p 'org-mode)
-        (if (my-org/has-tag-p "project")
+        (if (my-org-has-tag-p "project")
             ""
-          (if-let ((top-level-heading (my-org/get-first-heading)))
+          (if-let ((top-level-heading (my-org-get-first-heading)))
               (if (> (length top-level-heading) 19)
                   (concat (substring top-level-heading 0 18) "…")
                 top-level-heading)
@@ -1193,23 +1131,23 @@ https://github.com/ledger/ledger-mode
       ""))
 
 
-  (setq org-agenda-prefix-format '((agenda . " %i %-20(my-org/agenda-category) %?-12t% s")
-                                   (todo . " %i %-20(my-org/agenda-category) ")
-                                   (tags . " %i %-20(my-org/agenda-category) ")
-                                   (search . " %i %-20(my-org/agenda-category) ")))
+  (setq org-agenda-prefix-format '((agenda . " %i %-20(my-org-agenda-category) %?-12t% s")
+                                   (todo . " %i %-20(my-org-agenda-category) ")
+                                   (tags . " %i %-20(my-org-agenda-category) ")
+                                   (search . " %i %-20(my-org-agenda-category) ")))
 #+end_src
 **** Custom commands
 #+begin_src elisp
   (defun my-org/day-agenda-task-prio-too-low-p ()
     (let ((priority (org-get-priority (thing-at-point 'line t))))
       (or (= priority 0)
-          (and (<= priority 2000) (not (my-org/direct-parent-has-tag-p "agenda"))))))
+          (and (<= priority 2000) (not (my-org-direct-parent-has-tag-p "agenda"))))))
 
   (defun my-org/day-agenda-skip-task ()
     (let ((subtree-end (save-excursion (org-end-of-subtree t))))
       (when (or (or (org-get-scheduled-time (point)) (org-get-deadline-time (point)))
                 (my-org/day-agenda-task-prio-too-low-p)
-                (my-org/direct-parent-has-tag-p "commit"))
+                (my-org-direct-parent-has-tag-p "commit"))
         subtree-end)))
 
   (defun my-org/day-agenda-skip-project ()
@@ -1220,7 +1158,7 @@ https://github.com/ledger/ledger-mode
 
   (defun my-org/day-agenda-skip-commitment ()
     (let ((subtree-end (save-excursion (org-end-of-subtree t))))
-      (when (or (not (my-org/direct-parent-has-tag-p "commit"))
+      (when (or (not (my-org-direct-parent-has-tag-p "commit"))
                 (my-org/day-agenda-task-prio-too-low-p))
         subtree-end)))
 
@@ -1237,7 +1175,15 @@ https://github.com/ledger/ledger-mode
                       (todo "TODO" ((org-agenda-overriding-header "Commitments")
                                     (org-agenda-skip-function 'my-org/day-agenda-skip-commitment)))))))
 #+end_src
-** 
+*** Remove task prio when done
+#+begin_src elisp
+  (defun my-org-remove-prio-when-done ()
+    (ignore-errors
+      (when (string= org-state "DONE")
+        (org-entry-put (point) "PRIORITY" nil))))
+
+  (add-hook 'org-after-todo-state-change-hook #'my-org/remove-prio-when-done -10)
+#+end_src
 ** Org Modern
 https://github.com/minad/org-modern
 
@@ -1415,104 +1361,7 @@ https://github.com/vedang/pdf-tools
     :custom
     (TeX-view-program-selection '((output-pdf "PDF Tools"))))
 #+end_src
-** Markdown Mode
-https://github.com/jrblevin/markdown-mode
-
-#+begin_src elisp
-  (use-package markdown-mode
-    :ensure)
-#+end_src
-** CSV mode
-https://github.com/emacsmirror/csv-mode/blob/master/csv-mode.el
-
-#+begin_src elisp
-  (use-package csv-mode
-    :ensure
-    :config
-    (add-hook 'csv-mode-hook 'csv-align-mode)
-    (add-hook 'tsv-mode-hook 'csv-align-mode))
-#+end_src
-** Vterm
-https://github.com/akermu/emacs-libvterm
-
-#+begin_src elisp
-  (when my-vterm/flag
-    (use-package vterm
-      :ensure
-      :custom
-      (vterm-max-scrollback 50000)
-      (vterm-clear-scrollback-when-clearing t)
-      :config
-      (add-hook 'vterm-mode-hook #'my-vterm/unbind-conflicting-keys)
-      :bind (:map global-map
-                  ("C-x v" . vterm)
-                  ("C-x 4 v" . vterm-other-window)
-                  ("C-x p v" . my-vterm/project))))
-#+end_src
-*** Unbind conflicting keys
-#+begin_src elisp
-  (defun my-vterm/unbind-conflicting-keys ()
-    (local-unset-key (kbd "<f1>"))
-    (local-unset-key (kbd "<f2>"))
-    (local-unset-key (kbd "<f3>"))
-    (local-unset-key (kbd "<f4>"))
-    (local-unset-key (kbd "<f5>"))
-    (local-unset-key (kbd "<f6>"))
-    (local-unset-key (kbd "<f7>"))
-    (local-unset-key (kbd "<f8>"))
-    (local-unset-key (kbd "<f9>"))
-    (local-unset-key (kbd "<f10>"))
-    (local-unset-key (kbd "<f11>"))
-    (local-unset-key (kbd "<f12>"))
-    (local-unset-key (kbd "M-s")))
-#+end_src
-*** Open in a project
-#+begin_src elisp
-  (defun my-vterm/switch-to-new-buffer (name dir)
-    (let ((default-directory dir))
-      (vterm name)
-      (switch-to-buffer name)))
-
-  (defun my-vterm/project (&optional prefix)
-    (interactive "P")
-    (if-let ((current-project (project-current)))
-        (let ((root (project-root current-project))
-              (target-buffer-name (format "*%s: vterm*" (project-name current-project))))
-          (if (get-buffer target-buffer-name)
-              (if prefix
-                  (let ((new-buffer-name (generate-new-buffer-name target-buffer-name)))
-                    (my-vterm/switch-to-new-buffer new-buffer-name root))
-                (switch-to-buffer target-buffer-name))
-            (my-vterm/switch-to-new-buffer target-buffer-name root)))
-      (message "Not in a project"))) ; TODO: Better to ask to select a project, similar to other project commands.
-
-  (with-eval-after-load 'project
-    (add-to-list 'project-switch-commands '(my-vterm/project "Vterm" "V") t))
-#+end_src
-** envrc
-https://github.com/purcell/envrc
-
-#+begin_src elisp
-  (use-package envrc
-    :ensure
-    :hook (elpaca-after-init . envrc-global-mode))
-#+end_src
-** Just
-https://github.com/leon-barrett/just-mode.el
-
-#+begin_src elisp
-  (use-package just-mode
-    :ensure)
-#+END_SRC
-** Fish
-https://github.com/wwwjfy/emacs-fish
-
-
-#+begin_src elisp
-  (use-package fish-mode
-    :ensure)
-#+end_src
-** Programming Languages
+** Programming
 *** Line numbers
 #+begin_src elisp
   (add-hook 'prog-mode-hook #'display-line-numbers-mode)
@@ -1609,7 +1458,160 @@ https://emacs-lsp.github.io/lsp-pyright/
                         (require 'lsp-pyright)
                         (lsp))))
 #+end_src
-** LLMs
+*** Fish
+https://github.com/wwwjfy/emacs-fish
+
+
+#+begin_src elisp
+  (use-package fish-mode
+    :ensure)
+#+end_src
+*** envrc
+https://github.com/purcell/envrc
+
+#+begin_src elisp
+  (use-package envrc
+    :ensure
+    :hook (elpaca-after-init . envrc-global-mode))
+#+end_src
+*** Just
+https://github.com/leon-barrett/just-mode.el
+
+#+begin_src elisp
+  (use-package just-mode
+    :ensure)
+#+END_SRC
+*** Vterm
+https://github.com/akermu/emacs-libvterm
+
+#+begin_src elisp
+  (when my-vterm/flag
+    (use-package vterm
+      :ensure
+      :custom
+      (vterm-max-scrollback 50000)
+      (vterm-clear-scrollback-when-clearing t)
+      :config
+      (add-hook 'vterm-mode-hook #'my-vterm/unbind-conflicting-keys)
+      :bind (:map global-map
+                  ("C-x v" . vterm)
+                  ("C-x 4 v" . vterm-other-window)
+                  ("C-x p v" . my-vterm/project))))
+#+end_src
+**** Unbind conflicting keys
+#+begin_src elisp
+  (defun my-vterm/unbind-conflicting-keys ()
+    (local-unset-key (kbd "<f1>"))
+    (local-unset-key (kbd "<f2>"))
+    (local-unset-key (kbd "<f3>"))
+    (local-unset-key (kbd "<f4>"))
+    (local-unset-key (kbd "<f5>"))
+    (local-unset-key (kbd "<f6>"))
+    (local-unset-key (kbd "<f7>"))
+    (local-unset-key (kbd "<f8>"))
+    (local-unset-key (kbd "<f9>"))
+    (local-unset-key (kbd "<f10>"))
+    (local-unset-key (kbd "<f11>"))
+    (local-unset-key (kbd "<f12>"))
+    (local-unset-key (kbd "M-s")))
+#+end_src
+**** Open in a project
+#+begin_src elisp
+  (defun my-vterm/switch-to-new-buffer (name dir)
+    (let ((default-directory dir))
+      (vterm name)
+      (switch-to-buffer name)))
+
+  (defun my-vterm/project (&optional prefix)
+    (interactive "P")
+    (if-let ((current-project (project-current)))
+        (let ((root (project-root current-project))
+              (target-buffer-name (format "*%s: vterm*" (project-name current-project))))
+          (if (get-buffer target-buffer-name)
+              (if prefix
+                  (let ((new-buffer-name (generate-new-buffer-name target-buffer-name)))
+                    (my-vterm/switch-to-new-buffer new-buffer-name root))
+                (switch-to-buffer target-buffer-name))
+            (my-vterm/switch-to-new-buffer target-buffer-name root)))
+      (message "Not in a project"))) ; TODO: Better to ask to select a project, similar to other project commands.
+
+  (with-eval-after-load 'project
+    (add-to-list 'project-switch-commands '(my-vterm/project "Vterm" "V") t))
+#+end_src
+*** CSV mode
+https://github.com/emacsmirror/csv-mode/blob/master/csv-mode.el
+
+#+begin_src elisp
+  (use-package csv-mode
+    :ensure
+    :config
+    (add-hook 'csv-mode-hook 'csv-align-mode)
+    (add-hook 'tsv-mode-hook 'csv-align-mode))
+#+end_src
+*** Markdown Mode
+https://github.com/jrblevin/markdown-mode
+
+#+begin_src elisp
+  (use-package markdown-mode
+    :ensure)
+#+end_src
+** Integrations
+*** EPA
+#+begin_src elisp
+  (setq epg-pinentry-mode 'loopback)
+  (setq epa-file-encrypt-to (list my-email))
+#+end_src
+*** Magit
+https://magit.vc
+https://github.com/magit/transient
+
+Transient is a dependency of Magit. I install it explicitly as I ran into version incompatibility when I was installing just Magit.
+
+#+begin_src elisp
+  (use-package transient
+    :ensure)
+  
+  (use-package magit
+    :ensure
+    :bind (:map global-map
+                ("C-c g" . magit-file-dispatch)))
+#+end_src
+*** EMMS
+https://www.gnu.org/software/emms/manual/
+
+#+begin_src elisp
+  (if (executable-find "mpv")
+      (use-package emms
+        :ensure
+        :custom
+        (emms-player-list '(emms-player-mpv))
+        (emms-player-mpv-update-metadata t)
+        (emms-streams-file (expand-file-name "streams.emms" user-emacs-directory))
+        :config
+        (emms-all)
+        :bind
+        (("C-c r r" . emms-streams)
+         ("C-c r p" . emms-pause)
+         ("C-c r k" . emms-stop)))
+    (warn "EMMS disabled: mpv executable not found"))
+#+end_src
+*** Ledger
+https://github.com/ledger/ledger-mode
+
+#+begin_src elisp
+  (when (executable-find "ledger")
+    (use-package ledger-mode
+      :ensure
+      :custom
+      (ledger-default-date-format "%Y-%m-%d")
+      (ledger-post-amount-alignment-column 80)
+      :config
+      (ledger-reports-add "assets" "%(binary) -f %(ledger-file) bal ^Assets --real")
+      (ledger-reports-add "budget" "%(binary) -f %(ledger-file) bal ^Envelopes:Budget ^Envelopes:Funds")
+      (ledger-reports-add "commitments" "%(binary) -f %(ledger-file) bal ^Envelopes:Committed --pivot category --sort display_total --invert")
+      (ledger-reports-add "consumables" "%(binary) -f %(ledger-file) bal ^Expenses:Consumables --pivot category --sort display_total --invert")
+      (ledger-reports-add "last-month-expenses" "%(binary) -f %(ledger-file) --invert --period 'last month' --sort display_total bal ^Expenses")))
+#+end_src
 *** GPTel
 https://github.com/karthink/gptel
 
@@ -1685,24 +1687,3 @@ https://github.com/xenodium/agent-shell
     :config
     (setq agent-shell-openai-authentication (agent-shell-openai-make-authentication :login t)))
 #+END_SRC
-** Integrations
-*** EPA
-#+begin_src elisp
-  (setq epg-pinentry-mode 'loopback)
-  (setq epa-file-encrypt-to (list my-email))
-#+end_src
-*** Magit
-https://magit.vc
-https://github.com/magit/transient
-
-Transient is a dependency of Magit. I install it explicitly as I ran into version incompatibility when I was installing just Magit.
-
-#+begin_src elisp
-  (use-package transient
-    :ensure)
-  
-  (use-package magit
-    :ensure
-    :bind (:map global-map
-                ("C-c g" . magit-file-dispatch)))
-#+end_src
