@@ -539,6 +539,21 @@
                 ("M-$" . jinx-correct)
                 ("C-M-$" . jinx-languages))))
 
+(if (executable-find "mpv")
+    (use-package emms
+      :ensure
+      :custom
+      (emms-player-list '(emms-player-mpv))
+      (emms-player-mpv-update-metadata t)
+      (emms-streams-file (expand-file-name "streams.emms" user-emacs-directory))
+      :config
+      (emms-all)
+      :bind
+      (("C-c r r" . emms-streams)
+       ("C-c r p" . emms-pause)
+       ("C-c r k" . emms-stop)))
+  (warn "EMMS disabled: mpv executable not found"))
+
 (when (executable-find "ledger")
   (use-package ledger-mode
     :ensure

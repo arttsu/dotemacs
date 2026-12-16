@@ -714,6 +714,25 @@ https://github.com/minad/jinx
                   ("M-$" . jinx-correct)
                   ("C-M-$" . jinx-languages))))
 #+end_src
+** EMMS
+https://www.gnu.org/software/emms/manual/
+
+#+begin_src elisp
+  (if (executable-find "mpv")
+      (use-package emms
+        :ensure
+        :custom
+        (emms-player-list '(emms-player-mpv))
+        (emms-player-mpv-update-metadata t)
+        (emms-streams-file (expand-file-name "streams.emms" user-emacs-directory))
+        :config
+        (emms-all)
+        :bind
+        (("C-c r r" . emms-streams)
+         ("C-c r p" . emms-pause)
+         ("C-c r k" . emms-stop)))
+    (warn "EMMS disabled: mpv executable not found"))
+#+end_src
 ** Ledger
 https://github.com/ledger/ledger-mode
 
