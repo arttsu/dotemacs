@@ -14,9 +14,9 @@
     (require 'unidecode)
     (slug-to-ud-09az s))
 
-  (defun my-emacs/slug-prepend-ts (s &optional fmt)
+  (defun my-emacs/slug-prepend-ts (s &optional fmt time)
     (let ((fmt (or fmt "%Y%m%d-%H%M%S")))
-      (concat (format-time-string fmt) "-" s)))
+      (concat (format-time-string fmt time) "-" s)))
 
   (defun my-emacs/slug-truncate (s maxlen)
     (thread-first s (truncate-string-to-width maxlen) (slug-r-trim-dash)))
@@ -39,6 +39,22 @@ Slug depends on it for transliterating Unicode characters into ASCII.
   (use-package unidecode
     :ensure
     :defer)
+#+end_src
+**** Test
+#+begin_src elisp :tangle no
+  (ert-deftest test-slugs-slugify ()
+    (should (equal (my-emacs/slugify "Превед, медвед!") "preved-medved")))
+
+  (ert-deftest test-slugs-slug-prepend-ts ()
+    (let ((time (encode-time 0 12 13 16 12 2026)))
+      (should (equal (my-emacs/slug-prepend-ts "hello" nil time) "20261216-131200-hello"))
+      (should (equal (my-emacs/slug-prepend-ts "hello" "%e-%b-%Y" time) "16-Dec-2026-hello"))))
+
+  (ert-deftest test-slugs-slug-truncate ()
+    (should (equal (my-emacs/slug-truncate "hello-world" 7) "hello-w"))
+    (should (equal (my-emacs/slug-truncate "hello-world" 6) "hello")))
+
+  (ert-run-tests-interactively "test-slugs-.*")
 #+end_src
 *** System type predicates
 #+begin_src elisp

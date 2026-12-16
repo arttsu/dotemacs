@@ -5,9 +5,9 @@
   (require 'unidecode)
   (slug-to-ud-09az s))
 
-(defun my-emacs/slug-prepend-ts (s &optional fmt)
+(defun my-emacs/slug-prepend-ts (s &optional fmt time)
   (let ((fmt (or fmt "%Y%m%d-%H%M%S")))
-    (concat (format-time-string fmt) "-" s)))
+    (concat (format-time-string fmt time) "-" s)))
 
 (defun my-emacs/slug-truncate (s maxlen)
   (thread-first s (truncate-string-to-width maxlen) (slug-r-trim-dash)))
