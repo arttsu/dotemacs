@@ -6,8 +6,29 @@
 #+begin_src elisp
   ;; -*- lexical-binding: t; -*-
 #+end_src
-** Helpers
-*** System type predicates
+** Emacs Lisp Utils
+*** Unidecode
+https://github.com/sindikat/unidecode
+
+Slug depends on it for transliterating Unicode characters into ASCII.
+
+#+begin_src elisp
+  (use-package unidecode
+    :ensure)
+#+end_src
+*** Slug
+https://flandrew.srht.site/listful/sw-emacs-slug.html
+
+#+begin_src elisp
+  (use-package slug
+    :ensure (:host nil :repo "https://git.sr.ht/~flandrew/slug"))
+#+end_src
+**** [util] Prepend timestamp
+#+begin_src elisp
+  (defun my-slug/prepend-ts (s)
+    (concat (format-time-string "%Y%m%d-%H%M%S") "-" s))
+#+end_src
+*** [util] System type predicates
 #+begin_src elisp
   (defun my-emacs/macos-p ()
     (eq system-type 'darwin))
@@ -17,39 +38,6 @@
 
   (defun my-emacs/windows-p ()
     (eq system-type 'windows-nt))
-#+end_src
-*** Slugify
-#+begin_src elisp
-  (defun my-emacs/slugify (text &optional maxlen separator)
-    (let ((separator (or separator "_")))
-      (unless (member separator '("_" "-"))
-        (error "SEPARATOR must be \"_\" or \"-\""))
-      (unless (or (null maxlen) (and (integerp maxlen) (> maxlen 0)))
-        (error "MAXLEN must be a positive integer"))
-      (let* ((parts (thread-first text (downcase) (split-string "[^[:alnum:]]+" t)))
-             (s (if parts (string-join parts separator) "untitled")))
-        (if (and maxlen (> (length s) maxlen))
-            (thread-first s (substring 0 maxlen) (string-trim-right (concat (regexp-quote separator) "+")))
-          s))))
-#+end_src
-
-#+begin_src elisp :tangle no
-  (ert-deftest my-emacs/slugify-test ()
-    (should (equal (my-emacs/slugify "Hello, World!") "hello_world"))
-    (should (equal (my-emacs/slugify "Превед @Медвед") "превед_медвед"))
-    (should (equal (my-emacs/slugify "this is a test: 1, 2, 3...") "this_is_a_test_1_2_3"))
-    (should (equal (my-emacs/slugify "with max len" 9) "with_max"))
-    (should (equal (my-emacs/slugify "using '-' as separator" nil "-") "using-as-separator"))
-    (should (equal (my-emacs/slugify "") "untitled"))
-    (should (equal (my-emacs/slugify "  !!!  ") "untitled"))
-    (should (equal (my-emacs/slugify "a---b") "a_b"))
-    (should (equal (my-emacs/slugify "abcdef" 3) "abc"))
-    (should-error (my-emacs/slugify "test" 0))
-    (should-error (my-emacs/slugify "test" -1))
-    (should-error (my-emacs/slugify "test" 2.5))
-    (should-error (my-emacs/slugify "test" nil "/")))
-
-  (ert-run-tests-interactively 'my-emacs/slugify-test)
 #+end_src
 ** Emacs
 #+begin_src elisp
@@ -980,14 +968,14 @@ https://github.com/ledger/ledger-mode
       (when (string-empty-p title)
         (user-error "Title cannot be empty"))
       (let ((dir (expand-file-name "agenda/projects" my-org/dir)))
-        (require 'org-node)
         (let* ((prio-char (read-char "Priority [A-E] (or RET for default '#D'): "))
                (clean-prio-char (cond ((memq prio-char '(?\r ?\n)) ?D)
                                       ((and (>= prio-char ?a) (<= prio-char ?e)) (upcase prio-char))
                                       ((and (>= prio-char ?A) (<= prio-char ?E)) prio-char)
                                       (t ?D)))
                (prio-cookie (format "[#%c]" clean-prio-char))
-               (filename (org-node-title-to-basename title))
+               (slug (thread-first title (slug-to-ud-09az) (my-slug/prepend-ts)))
+               (filename (concat slug ".org"))
                (path (expand-file-name filename dir))
                (id (org-id-new))
                (template (with-temp-buffer
@@ -1046,9 +1034,8 @@ https://github.com/ledger/ledger-mode
       (when (string-empty-p title)
         (user-error "Title cannot be empty"))
       (let ((dir (expand-file-name "agenda/areas" my-org/dir)))
-        (require 'org-node)
-        (let* ((org-node-file-timestamp-format "")
-               (filename (org-node-title-to-basename title))
+        (let* ((slug (slug-to-ud-09az title))
+               (filename (concat slug ".org"))
                (path (expand-file-name filename dir))
                (id (org-id-new))
                (template (with-temp-buffer
@@ -1077,10 +1064,9 @@ https://github.com/ledger/ledger-mode
     (let ((title (read-string "Title: ")))
       (when (string-empty-p title)
         (user-error "Title cannot be empty"))
-      (require 'org-node)
       (let* ((dir (expand-file-name "notes" my-org/dir))
-             (org-node-file-timestamp-format "")
-             (filename (org-node-title-to-basename title))
+             (slug (slug-to-ud-09az title))
+             (filename (concat slug ".org"))
              (path (expand-file-name filename dir))
              (id (org-id-new))
              (timestamp (my-org/now-timestamp))
@@ -1360,8 +1346,8 @@ https://github.com/louietan/anki-editor
           (language (org-entry-get nil "TTS_LANG" t)))
       (unless language (user-error "TTS_LANG property is missing"))
       (let* ((dir (org-attach-dir-get-create))
-             (slug (my-emacs/slugify (format "%s-%s" (format-time-string "%Y%m%d%H%M%S") title) 64 "-"))
-             (filename (format "%s.mp3" slug))
+             (slug (thread-first title (slug-to-ud-09az) (my-slug/prepend-ts) (truncate-string-to-width 64) (slug-r-trim-dash)))
+             (filename (concat slug ".mp3"))
              (path (expand-file-name filename dir))
              (voice (my-anki/voice language)))
         (message "Generating audio for note '%s' using voice '%s'" title voice)

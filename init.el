@@ -1,5 +1,14 @@
 ;; -*- lexical-binding: t; -*-
 
+(use-package unidecode
+  :ensure)
+
+(use-package slug
+  :ensure (:host nil :repo "https://git.sr.ht/~flandrew/slug"))
+
+(defun my-slug/prepend-ts (s)
+  (concat (format-time-string "%Y%m%d-%H%M%S") "-" s))
+
 (defun my-emacs/macos-p ()
   (eq system-type 'darwin))
 
@@ -8,18 +17,6 @@
 
 (defun my-emacs/windows-p ()
   (eq system-type 'windows-nt))
-
-(defun my-emacs/slugify (text &optional maxlen separator)
-  (let ((separator (or separator "_")))
-    (unless (member separator '("_" "-"))
-      (error "SEPARATOR must be \"_\" or \"-\""))
-    (unless (or (null maxlen) (and (integerp maxlen) (> maxlen 0)))
-      (error "MAXLEN must be a positive integer"))
-    (let* ((parts (thread-first text (downcase) (split-string "[^[:alnum:]]+" t)))
-           (s (if parts (string-join parts separator) "untitled")))
-      (if (and maxlen (> (length s) maxlen))
-          (thread-first s (substring 0 maxlen) (string-trim-right (concat (regexp-quote separator) "+")))
-        s))))
 
 (use-package emacs
   :custom
@@ -761,14 +758,14 @@
     (when (string-empty-p title)
       (user-error "Title cannot be empty"))
     (let ((dir (expand-file-name "agenda/projects" my-org/dir)))
-      (require 'org-node)
       (let* ((prio-char (read-char "Priority [A-E] (or RET for default '#D'): "))
              (clean-prio-char (cond ((memq prio-char '(?\r ?\n)) ?D)
                                     ((and (>= prio-char ?a) (<= prio-char ?e)) (upcase prio-char))
                                     ((and (>= prio-char ?A) (<= prio-char ?E)) prio-char)
                                     (t ?D)))
              (prio-cookie (format "[#%c]" clean-prio-char))
-             (filename (org-node-title-to-basename title))
+             (slug (thread-first title (slug-to-ud-09az) (my-slug/prepend-ts)))
+             (filename (concat slug ".org"))
              (path (expand-file-name filename dir))
              (id (org-id-new))
              (template (with-temp-buffer
@@ -823,9 +820,8 @@
     (when (string-empty-p title)
       (user-error "Title cannot be empty"))
     (let ((dir (expand-file-name "agenda/areas" my-org/dir)))
-      (require 'org-node)
-      (let* ((org-node-file-timestamp-format "")
-             (filename (org-node-title-to-basename title))
+      (let* ((slug (slug-to-ud-09az title))
+             (filename (concat slug ".org"))
              (path (expand-file-name filename dir))
              (id (org-id-new))
              (template (with-temp-buffer
@@ -852,10 +848,9 @@
   (let ((title (read-string "Title: ")))
     (when (string-empty-p title)
       (user-error "Title cannot be empty"))
-    (require 'org-node)
     (let* ((dir (expand-file-name "notes" my-org/dir))
-           (org-node-file-timestamp-format "")
-           (filename (org-node-title-to-basename title))
+           (slug (slug-to-ud-09az title))
+           (filename (concat slug ".org"))
            (path (expand-file-name filename dir))
            (id (org-id-new))
            (timestamp (my-org/now-timestamp))
@@ -1092,8 +1087,8 @@
         (language (org-entry-get nil "TTS_LANG" t)))
     (unless language (user-error "TTS_LANG property is missing"))
     (let* ((dir (org-attach-dir-get-create))
-           (slug (my-emacs/slugify (format "%s-%s" (format-time-string "%Y%m%d%H%M%S") title) 64 "-"))
-           (filename (format "%s.mp3" slug))
+           (slug (thread-first title (slug-to-ud-09az) (my-slug/prepend-ts) (truncate-string-to-width 64) (slug-r-trim-dash)))
+           (filename (concat slug ".mp3"))
            (path (expand-file-name filename dir))
            (voice (my-anki/voice language)))
       (message "Generating audio for note '%s' using voice '%s'" title voice)
