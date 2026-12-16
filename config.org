@@ -7,28 +7,40 @@
   ;; -*- lexical-binding: t; -*-
 #+end_src
 ** Emacs Lisp Utils
-*** Slug :package:
+*** Slugify
+#+begin_src elisp
+  (defun my-emacs/slugify (s &optional)
+    (require 'slug)
+    (require 'unidecode)
+    (slug-to-ud-09az s))
+
+  (defun my-emacs/slug-prepend-ts (s &optional fmt)
+    (let ((fmt (or fmt "%Y%m%d-%H%M%S")))
+      (concat (format-time-string fmt) "-" s)))
+
+  (defun my-emacs/slug-truncate (s maxlen)
+    (thread-first s (truncate-string-to-width maxlen) (slug-r-trim-dash)))
+#+end_src
+**** Dependencies
+***** Slug
 https://flandrew.srht.site/listful/sw-emacs-slug.html
 
 #+begin_src elisp
   (use-package slug
-    :ensure (:host nil :repo "https://git.sr.ht/~flandrew/slug"))
+    :ensure (:host nil :repo "https://git.sr.ht/~flandrew/slug")
+    :defer)
 #+end_src
-**** Unidecode :package:
+***** Unidecode
 https://github.com/sindikat/unidecode
 
 Slug depends on it for transliterating Unicode characters into ASCII.
 
 #+begin_src elisp
   (use-package unidecode
-    :ensure)
+    :ensure
+    :defer)
 #+end_src
-**** Prepend timestamp :util:
-#+begin_src elisp
-  (defun my-slug/prepend-ts (s)
-    (concat (format-time-string "%Y%m%d-%H%M%S") "-" s))
-#+end_src
-*** System type predicates :util:
+*** System type predicates
 #+begin_src elisp
   (defun my-emacs/macos-p ()
     (eq system-type 'darwin))
@@ -974,8 +986,7 @@ https://github.com/ledger/ledger-mode
                                       ((and (>= prio-char ?A) (<= prio-char ?E)) prio-char)
                                       (t ?D)))
                (prio-cookie (format "[#%c]" clean-prio-char))
-               (slug (thread-first title (slug-to-ud-09az) (my-slug/prepend-ts)))
-               (filename (concat slug ".org"))
+               (filename (concat (thread-first title my-emacs/slugify my-emacs/slug-prepend-ts) ".org"))
                (path (expand-file-name filename dir))
                (id (org-id-new))
                (template (with-temp-buffer
@@ -1034,8 +1045,7 @@ https://github.com/ledger/ledger-mode
       (when (string-empty-p title)
         (user-error "Title cannot be empty"))
       (let ((dir (expand-file-name "agenda/areas" my-org/dir)))
-        (let* ((slug (slug-to-ud-09az title))
-               (filename (concat slug ".org"))
+        (let* ((filename (concat (my-emacs/slugify title) ".org"))
                (path (expand-file-name filename dir))
                (id (org-id-new))
                (template (with-temp-buffer
@@ -1065,8 +1075,7 @@ https://github.com/ledger/ledger-mode
       (when (string-empty-p title)
         (user-error "Title cannot be empty"))
       (let* ((dir (expand-file-name "notes" my-org/dir))
-             (slug (slug-to-ud-09az title))
-             (filename (concat slug ".org"))
+             (filename (concat (my-emacs/slugify title) ".org"))
              (path (expand-file-name filename dir))
              (id (org-id-new))
              (timestamp (my-org/now-timestamp))
@@ -1346,8 +1355,7 @@ https://github.com/louietan/anki-editor
           (language (org-entry-get nil "TTS_LANG" t)))
       (unless language (user-error "TTS_LANG property is missing"))
       (let* ((dir (org-attach-dir-get-create))
-             (slug (thread-first title (slug-to-ud-09az) (my-slug/prepend-ts) (truncate-string-to-width 64) (slug-r-trim-dash)))
-             (filename (concat slug ".mp3"))
+             (filename (concat (thread-first title my-emacs/slugify my-emacs/slug-prepend-ts (my-emacs/slug-truncate 64)) ".mp3"))
              (path (expand-file-name filename dir))
              (voice (my-anki/voice language)))
         (message "Generating audio for note '%s' using voice '%s'" title voice)

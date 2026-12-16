@@ -1,13 +1,24 @@
 ;; -*- lexical-binding: t; -*-
 
+(defun my-emacs/slugify (s &optional)
+  (require 'slug)
+  (require 'unidecode)
+  (slug-to-ud-09az s))
+
+(defun my-emacs/slug-prepend-ts (s &optional fmt)
+  (let ((fmt (or fmt "%Y%m%d-%H%M%S")))
+    (concat (format-time-string fmt) "-" s)))
+
+(defun my-emacs/slug-truncate (s maxlen)
+  (thread-first s (truncate-string-to-width maxlen) (slug-r-trim-dash)))
+
 (use-package slug
-  :ensure (:host nil :repo "https://git.sr.ht/~flandrew/slug"))
+  :ensure (:host nil :repo "https://git.sr.ht/~flandrew/slug")
+  :defer)
 
 (use-package unidecode
-  :ensure)
-
-(defun my-slug/prepend-ts (s)
-  (concat (format-time-string "%Y%m%d-%H%M%S") "-" s))
+  :ensure
+  :defer)
 
 (defun my-emacs/macos-p ()
   (eq system-type 'darwin))
@@ -764,8 +775,7 @@
                                     ((and (>= prio-char ?A) (<= prio-char ?E)) prio-char)
                                     (t ?D)))
              (prio-cookie (format "[#%c]" clean-prio-char))
-             (slug (thread-first title (slug-to-ud-09az) (my-slug/prepend-ts)))
-             (filename (concat slug ".org"))
+             (filename (concat (thread-first title my-emacs/slugify my-emacs/slug-prepend-ts) ".org"))
              (path (expand-file-name filename dir))
              (id (org-id-new))
              (template (with-temp-buffer
@@ -820,8 +830,7 @@
     (when (string-empty-p title)
       (user-error "Title cannot be empty"))
     (let ((dir (expand-file-name "agenda/areas" my-org/dir)))
-      (let* ((slug (slug-to-ud-09az title))
-             (filename (concat slug ".org"))
+      (let* ((filename (concat (my-emacs/slugify title) ".org"))
              (path (expand-file-name filename dir))
              (id (org-id-new))
              (template (with-temp-buffer
@@ -849,8 +858,7 @@
     (when (string-empty-p title)
       (user-error "Title cannot be empty"))
     (let* ((dir (expand-file-name "notes" my-org/dir))
-           (slug (slug-to-ud-09az title))
-           (filename (concat slug ".org"))
+           (filename (concat (my-emacs/slugify title) ".org"))
            (path (expand-file-name filename dir))
            (id (org-id-new))
            (timestamp (my-org/now-timestamp))
@@ -1087,8 +1095,7 @@
         (language (org-entry-get nil "TTS_LANG" t)))
     (unless language (user-error "TTS_LANG property is missing"))
     (let* ((dir (org-attach-dir-get-create))
-           (slug (thread-first title (slug-to-ud-09az) (my-slug/prepend-ts) (truncate-string-to-width 64) (slug-r-trim-dash)))
-           (filename (concat slug ".mp3"))
+           (filename (concat (thread-first title my-emacs/slugify my-emacs/slug-prepend-ts (my-emacs/slug-truncate 64)) ".mp3"))
            (path (expand-file-name filename dir))
            (voice (my-anki/voice language)))
       (message "Generating audio for note '%s' using voice '%s'" title voice)
