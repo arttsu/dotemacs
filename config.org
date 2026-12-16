@@ -7,7 +7,14 @@
   ;; -*- lexical-binding: t; -*-
 #+end_src
 ** Emacs Lisp Utils
-*** Unidecode
+*** Slug :package:
+https://flandrew.srht.site/listful/sw-emacs-slug.html
+
+#+begin_src elisp
+  (use-package slug
+    :ensure (:host nil :repo "https://git.sr.ht/~flandrew/slug"))
+#+end_src
+**** Unidecode :package:
 https://github.com/sindikat/unidecode
 
 Slug depends on it for transliterating Unicode characters into ASCII.
@@ -16,19 +23,12 @@ Slug depends on it for transliterating Unicode characters into ASCII.
   (use-package unidecode
     :ensure)
 #+end_src
-*** Slug
-https://flandrew.srht.site/listful/sw-emacs-slug.html
-
-#+begin_src elisp
-  (use-package slug
-    :ensure (:host nil :repo "https://git.sr.ht/~flandrew/slug"))
-#+end_src
-**** [util] Prepend timestamp
+**** Prepend timestamp :util:
 #+begin_src elisp
   (defun my-slug/prepend-ts (s)
     (concat (format-time-string "%Y%m%d-%H%M%S") "-" s))
 #+end_src
-*** [util] System type predicates
+*** System type predicates :util:
 #+begin_src elisp
   (defun my-emacs/macos-p ()
     (eq system-type 'darwin))

@@ -1,10 +1,10 @@
 ;; -*- lexical-binding: t; -*-
 
-(use-package unidecode
-  :ensure)
-
 (use-package slug
   :ensure (:host nil :repo "https://git.sr.ht/~flandrew/slug"))
+
+(use-package unidecode
+  :ensure)
 
 (defun my-slug/prepend-ts (s)
   (concat (format-time-string "%Y%m%d-%H%M%S") "-" s))
