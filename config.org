@@ -60,7 +60,7 @@ Slug depends on it for transliterating Unicode characters into ASCII.
   (require 'unidecode)
 
   (ert-deftest test-slugs-slugify ()
-    (should (equal (my-slugify "Превед, медвед! 🙌") "preved-medved")))
+    (should (equal (my-slugify "Привет мир! 🙌") "privet-mir")))
 
   (ert-deftest test-slugs-slug-prepend-ts ()
     (let ((time (encode-time 0 12 13 16 12 2026)))
