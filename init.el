@@ -30,25 +30,13 @@
   :defer)
 
 (use-package emacs
-  :init
-
-  (defvar-keymap my-emacs/find-next-file-repeat-map
-    :repeat t
-    "]" #'my-emacs/find-next-file
-    "[" #'my-emacs/find-previous-file)
-
-  (defvar-keymap tab-bar-history-repeat-map
-    :repeat t
-    "<left>" #'tab-bar-history-back
-    "<right>" #'tab-bar-history-forward)
-
   :config
 
   (global-subword-mode +1)
 
   (delete-selection-mode +1)
 
-  (repeat-mode +1)
+  
 
 
   :hook
@@ -62,30 +50,6 @@
               ("M-g w" . forward-to-word)
               ("M-g W" . backward-to-word)
               ("C-M-<return>" . tab-bar-switch-to-tab)))
-
-(defun my-emacs/find-next-file-cycle (&optional backward)
-  (unless buffer-file-name
-    (user-error "Current buffer is not visiting a file"))
-  (let* ((file (expand-file-name buffer-file-name))
-         (directory-listing-full (directory-files (file-name-directory file) t))
-         (directory-listing-clean (cl-remove-if #'file-directory-p directory-listing-full))
-         (pos (cl-position file directory-listing-clean :test #'equal)))
-    (unless pos
-      (user-error "Current file is not in the directory listing"))
-    (let* ((next-file-pos (mod (+ pos (if backward -1 1)) (length directory-listing-clean)))
-           (next-file (nth next-file-pos directory-listing-clean)))
-      (find-file next-file))))
-
-(defun my-emacs/find-next-file ()
-  (interactive)
-  (my-emacs/find-next-file-cycle))
-
-(defun my-emacs/find-previous-file ()
-  (interactive)
-  (my-emacs/find-next-file-cycle t))
-
-(define-key global-map (kbd "M-g ]") #'my-emacs/find-next-file)
-(define-key global-map (kbd "M-g [") #'my-emacs/find-previous-file)
 
 (defun my-emacs/pop-mark ()
   (interactive)
@@ -222,13 +186,49 @@
 
 (setq visible-bell t)
 
+(repeat-mode +1)
+
 (tab-bar-mode +1)
 (tab-bar-history-mode +1)
+
+(defvar-keymap tab-bar-history-repeat-map
+  :repeat t
+  "<left>" #'tab-bar-history-back
+  "<right>" #'tab-bar-history-forward)
 
 (fset 'yes-or-no-p 'y-or-n-p)
 
 (setq split-width-threshold 160)
 (setq split-height-threshold nil)
+
+(defun my-find-next-file-cycle (&optional backward)
+  (unless buffer-file-name
+    (user-error "Current buffer is not visiting a file"))
+  (let* ((file (expand-file-name buffer-file-name))
+         (directory-listing-full (directory-files (file-name-directory file) t))
+         (directory-listing-clean (cl-remove-if #'file-directory-p directory-listing-full))
+         (pos (cl-position file directory-listing-clean :test #'equal)))
+    (unless pos
+      (user-error "Current file is not in the directory listing"))
+    (let* ((next-file-pos (mod (+ pos (if backward -1 1)) (length directory-listing-clean)))
+           (next-file (nth next-file-pos directory-listing-clean)))
+      (find-file next-file))))
+
+(defun my-find-next-file ()
+  (interactive)
+  (my-find-next-file-cycle))
+
+(defun my-find-previous-file ()
+  (interactive)
+  (my-find-next-file-cycle t))
+
+(define-key global-map (kbd "M-g ]") #'my-find-next-file)
+(define-key global-map (kbd "M-g [") #'my-find-previous-file)
+
+(defvar-keymap my-find-next-file-repeat-map
+  :repeat t
+  "]" #'my-find-next-file
+  "[" #'my-find-previous-file)
 
 (setq indent-tabs-mode nil)
 (setq tab-width 4)
