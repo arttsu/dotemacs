@@ -1,6 +1,6 @@
 ;; -*- lexical-binding: t; -*-
 
-(defun my-emacs/slugify (s &optional)
+(defun my-emacs/slugify (s)
   (require 'slug)
   (require 'unidecode)
   (slug-to-ud-09az s))
