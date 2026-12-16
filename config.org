@@ -43,7 +43,7 @@ Slug depends on it for transliterating Unicode characters into ASCII.
 **** Tests
 #+begin_src elisp :tangle no
   (ert-deftest test-slugs-slugify ()
-    (should (equal (my-emacs/slugify "Превед, медвед!") "preved-medved")))
+    (should (equal (my-emacs/slugify "Превед, медвед! 🙌") "preved-medved")))
 
   (ert-deftest test-slugs-slug-prepend-ts ()
     (let ((time (encode-time 0 12 13 16 12 2026)))
