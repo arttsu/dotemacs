@@ -7,7 +7,7 @@
   ;; -*- lexical-binding: t; -*-
 #+end_src
 ** Emacs Lisp Utils
-*** Slugify
+*** Slugs
 #+begin_src elisp
   (defun my-emacs/slugify (s &optional)
     (require 'slug)
