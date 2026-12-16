@@ -36,7 +36,7 @@
 
   (delete-selection-mode +1)
 
-  
+
 
 
   :hook

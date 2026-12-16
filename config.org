@@ -76,7 +76,7 @@ Slug depends on it for transliterating Unicode characters into ASCII.
 
     (delete-selection-mode +1)
 
-    
+
 
 
     :hook
@@ -1638,7 +1638,7 @@ https://emacs-lsp.github.io/lsp-pyright/
 ** LLMs
 *** GPTel
 https://github.com/karthink/gptel
-  
+
 #+begin_src elisp
   (defconst my-gptel/prompt-prefix "user> ")
   (defconst my-gptel/response-prefix "assistant> ")
