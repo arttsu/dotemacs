@@ -117,6 +117,10 @@
 
 (repeat-mode +1)
 
+(use-package savehist
+  :config
+  (savehist-mode))
+
 (tab-bar-mode +1)
 (tab-bar-history-mode +1)
 
@@ -208,6 +212,24 @@
                       (lambda ()
                         (switch-to-buffer "*Messages*")))
 
+(use-package project
+  :config
+  (add-to-list 'project-switch-commands '(project-dired "Dired" "<return>") t))
+
+(use-package dired
+  :custom
+  (dired-dwim-target t)
+  (insert-directory-program (cond ((my-emacs/windows-p) insert-directory-program)
+                                  ((my-emacs/macos-p) (or (executable-find "gls") "ls"))
+                                  (t "ls")))
+  (dired-listing-switches (cond ((my-emacs/windows-p) dired-listing-switches)
+                                ((my-emacs/macos-p) (if (executable-find "gls") "-alh --group-directories-first" "-alh"))
+                                (t "-alh --group-directories-first")))
+  :bind (:map global-map
+              ("<f7>" . dired-jump))
+  :bind (:map dired-mode-map
+              ("<tab>" . dired-find-file-other-window)))
+
 (setq indent-tabs-mode nil)
 (setq tab-width 4)
 
@@ -226,28 +248,6 @@
 
 (define-key global-map (kbd "M-g w") #'forward-to-word)
 (define-key global-map (kbd "M-g W") #'backward-to-word)
-
-(use-package savehist
-  :config
-  (savehist-mode))
-
-(use-package project
-  :config
-  (add-to-list 'project-switch-commands '(project-dired "Dired" "<return>") t))
-
-(use-package dired
-  :custom
-  (dired-dwim-target t)
-  (insert-directory-program (cond ((my-emacs/windows-p) insert-directory-program)
-                                  ((my-emacs/macos-p) (or (executable-find "gls") "ls"))
-                                  (t "ls")))
-  (dired-listing-switches (cond ((my-emacs/windows-p) dired-listing-switches)
-                                ((my-emacs/macos-p) (if (executable-find "gls") "-alh --group-directories-first" "-alh"))
-                                (t "-alh --group-directories-first")))
-  :bind (:map global-map
-              ("<f7>" . dired-jump))
-  :bind (:map dired-mode-map
-              ("<tab>" . dired-find-file-other-window)))
 
 (use-package hydra
   :ensure)
@@ -604,7 +604,7 @@
                  (window-width . 100)
                  (dedicated . t)))
   :bind (:map global-map
-              ("C-c c" . org-capture)
+              ("<f6>" . org-capture)
               ("C-c a" . org-agenda)
               ("C-c l" . org-store-link)
               ("C-c o c p" . my-org/create-project)
@@ -889,25 +889,10 @@
     `(file+headline ,file "Items")))
 
 (setq org-capture-templates
-      `(("i" "Inbox")
-        ("it" "to-do" entry ,(my-org/inbox-target) (file ,(my-org/template "todo")))
-        ("iT" "to-do w/ link" entry ,(my-org/inbox-target) (file ,(my-org/template "todo-link")))
-        ("in" "note" entry ,(my-org/inbox-target) (file ,(my-org/template "note")))
-        ("iN" "note w/ link" entry ,(my-org/inbox-target) (file ,(my-org/template "note-link")))
-        ("il" "log" entry ,(my-org/inbox-target) (file ,(my-org/template "log")))
-        ("iL" "log (including year)" entry ,(my-org/inbox-target) (file ,(my-org/template "log-2")))))
-
-(with-eval-after-load 'hydra
-  (defhydra my-org/capture-to-inbox (:exit t)
-    "Capture to inbox"
-    ("t" (lambda (&optional p) (interactive "P") (org-capture p "it")) "to-do")
-    ("T" (lambda (&optional p) (interactive "P") (org-capture p "iT")) "to-do w/ link")
-    ("n" (lambda (&optional p) (interactive "P") (org-capture p "in")) "note")
-    ("N" (lambda (&optional p) (interactive "P") (org-capture p "iN")) "note w/ link")
-    ("l" (lambda (&optional p) (interactive "P") (org-capture p "il")) "log")
-    ("L" (lambda (&optional p) (interactive "P") (org-capture p "iL")) "log (including year)"))
-
-  (define-key global-map (kbd "<f6>") #'my-org/capture-to-inbox/body))
+      `(("t" "to-do" entry ,(my-org/inbox-target) (file ,(my-org/template "todo")))
+        ("n" "note" entry ,(my-org/inbox-target) (file ,(my-org/template "note")))
+        ("l" "log" entry ,(my-org/inbox-target) (file ,(my-org/template "log")))
+        ("L" "log (including year)" entry ,(my-org/inbox-target) (file ,(my-org/template "log-with-year")))))
 
 (setq org-agenda-files
       (list (expand-file-name "agenda" my-org/dir)

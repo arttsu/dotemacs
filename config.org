@@ -198,6 +198,14 @@ https://protesilaos.com/emacs/modus-themes
 #+begin_src elisp
   (repeat-mode +1)
 #+end_src
+*** Enable history saving
+Used for completion.
+
+#+begin_src elisp
+  (use-package savehist
+    :config
+    (savehist-mode))
+#+end_src
 *** Tab bar
 #+begin_src elisp
   (tab-bar-mode +1)
@@ -305,6 +313,28 @@ https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-go
                         (lambda ()
                           (switch-to-buffer "*Messages*")))
 #+end_src
+*** Project
+#+begin_src elisp
+  (use-package project
+    :config
+    (add-to-list 'project-switch-commands '(project-dired "Dired" "<return>") t))
+#+end_src
+*** Dired
+#+begin_src elisp
+  (use-package dired
+    :custom
+    (dired-dwim-target t)
+    (insert-directory-program (cond ((my-emacs/windows-p) insert-directory-program)
+                                    ((my-emacs/macos-p) (or (executable-find "gls") "ls"))
+                                    (t "ls")))
+    (dired-listing-switches (cond ((my-emacs/windows-p) dired-listing-switches)
+                                  ((my-emacs/macos-p) (if (executable-find "gls") "-alh --group-directories-first" "-alh"))
+                                  (t "-alh --group-directories-first")))
+    :bind (:map global-map
+                ("<f7>" . dired-jump))
+    :bind (:map dired-mode-map
+                ("<tab>" . dired-find-file-other-window)))
+#+end_src
 ** Editing
 *** Tabs
 #+begin_src elisp
@@ -340,34 +370,6 @@ https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-go
 #+begin_src elisp
   (define-key global-map (kbd "M-g w") #'forward-to-word)
   (define-key global-map (kbd "M-g W") #'backward-to-word)
-#+end_src
-** Savehist
-#+begin_src elisp
-  (use-package savehist
-    :config
-    (savehist-mode))
-#+end_src
-** Project
-#+begin_src elisp
-  (use-package project
-    :config
-    (add-to-list 'project-switch-commands '(project-dired "Dired" "<return>") t))
-#+end_src
-** Dired
-#+begin_src elisp
-  (use-package dired
-    :custom
-    (dired-dwim-target t)
-    (insert-directory-program (cond ((my-emacs/windows-p) insert-directory-program)
-                                    ((my-emacs/macos-p) (or (executable-find "gls") "ls"))
-                                    (t "ls")))
-    (dired-listing-switches (cond ((my-emacs/windows-p) dired-listing-switches)
-                                  ((my-emacs/macos-p) (if (executable-find "gls") "-alh --group-directories-first" "-alh"))
-                                  (t "-alh --group-directories-first")))
-    :bind (:map global-map
-                ("<f7>" . dired-jump))
-    :bind (:map dired-mode-map
-                ("<tab>" . dired-find-file-other-window)))
 #+end_src
 ** Hydra
 https://github.com/abo-abo/hydra.git
@@ -830,7 +832,7 @@ https://github.com/ledger/ledger-mode
                    (window-width . 100)
                    (dedicated . t)))
     :bind (:map global-map
-                ("C-c c" . org-capture)
+                ("<f6>" . org-capture)
                 ("C-c a" . org-agenda)
                 ("C-c l" . org-store-link)
                 ("C-c o c p" . my-org/create-project)
@@ -1164,27 +1166,10 @@ https://github.com/ledger/ledger-mode
 **** Definitions
 #+begin_src elisp
   (setq org-capture-templates
-        `(("i" "Inbox")
-          ("it" "to-do" entry ,(my-org/inbox-target) (file ,(my-org/template "todo")))
-          ("iT" "to-do w/ link" entry ,(my-org/inbox-target) (file ,(my-org/template "todo-link")))
-          ("in" "note" entry ,(my-org/inbox-target) (file ,(my-org/template "note")))
-          ("iN" "note w/ link" entry ,(my-org/inbox-target) (file ,(my-org/template "note-link")))
-          ("il" "log" entry ,(my-org/inbox-target) (file ,(my-org/template "log")))
-          ("iL" "log (including year)" entry ,(my-org/inbox-target) (file ,(my-org/template "log-2")))))
-#+end_src
-**** Capture to inbox
-#+begin_src elisp
-  (with-eval-after-load 'hydra
-    (defhydra my-org/capture-to-inbox (:exit t)
-      "Capture to inbox"
-      ("t" (lambda (&optional p) (interactive "P") (org-capture p "it")) "to-do")
-      ("T" (lambda (&optional p) (interactive "P") (org-capture p "iT")) "to-do w/ link")
-      ("n" (lambda (&optional p) (interactive "P") (org-capture p "in")) "note")
-      ("N" (lambda (&optional p) (interactive "P") (org-capture p "iN")) "note w/ link")
-      ("l" (lambda (&optional p) (interactive "P") (org-capture p "il")) "log")
-      ("L" (lambda (&optional p) (interactive "P") (org-capture p "iL")) "log (including year)"))
-
-    (define-key global-map (kbd "<f6>") #'my-org/capture-to-inbox/body))
+        `(("t" "to-do" entry ,(my-org/inbox-target) (file ,(my-org/template "todo")))
+          ("n" "note" entry ,(my-org/inbox-target) (file ,(my-org/template "note")))
+          ("l" "log" entry ,(my-org/inbox-target) (file ,(my-org/template "log")))
+          ("L" "log (including year)" entry ,(my-org/inbox-target) (file ,(my-org/template "log-with-year")))))
 #+end_src
 *** Agenda
 **** Files
@@ -1252,6 +1237,7 @@ https://github.com/ledger/ledger-mode
                       (todo "TODO" ((org-agenda-overriding-header "Commitments")
                                     (org-agenda-skip-function 'my-org/day-agenda-skip-commitment)))))))
 #+end_src
+** 
 ** Org Modern
 https://github.com/minad/org-modern
 
