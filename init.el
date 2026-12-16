@@ -9,16 +9,19 @@
 (defun my-emacs/windows-p ()
   (eq system-type 'windows-nt))
 
-(defun my-emacs/slugify (s)
+(defun my-slugify (s)
   (require 'slug)
   (require 'unidecode)
   (slug-to-ud-09az s))
 
-(defun my-emacs/slug-prepend-ts (s &optional fmt time)
+(defun my-slug-prepend-ts (s &optional fmt time)
   (let ((fmt (or fmt "%Y%m%d-%H%M%S")))
     (concat (format-time-string fmt time) "-" s)))
 
-(defun my-emacs/slug-truncate (s maxlen)
+(defun my-slug-strip-ts (s)
+  (s-replace-regexp (rx string-start (= 8 digit) (? (or "-" "T")) (= 6 digit) "-") "" s))
+
+(defun my-slug-truncate (s maxlen)
   (thread-first s (truncate-string-to-width maxlen) (slug-r-trim-dash)))
 
 (use-package slug
@@ -608,9 +611,6 @@
 (defun my-org-now-timestamp ()
   (format-time-string "[%Y-%m-%d %a %H:%M]"))
 
-(defun my-org/strip-timestamp-from-filename (filename)
-  (s-replace-regexp (rx string-start (= 8 digit) "T" (= 6 digit) "-") "" filename))
-
 ;; TODO: Bind
 (defun my-org/rg-org-dir (arg)
   (interactive "P")
@@ -707,7 +707,7 @@
                                     ((and (>= prio-char ?A) (<= prio-char ?E)) prio-char)
                                     (t ?D)))
              (prio-cookie (format "[#%c]" clean-prio-char))
-             (filename (concat (thread-first title my-emacs/slugify my-emacs/slug-prepend-ts) ".org"))
+             (filename (concat (thread-first title my-slugify my-slug-prepend-ts) ".org"))
              (path (expand-file-name filename dir))
              (id (org-id-new))
              (template (with-temp-buffer
@@ -724,7 +724,7 @@
           (cond ((eq choice ?c) (find-file path))
                 ((eq choice ?o) (find-file-other-window path))
                 ((eq choice ?t) (find-file-other-tab path))
-                ((eq choice ?s) (let ((name (my-org/strip-timestamp-from-filename (file-name-sans-extension (file-name-nondirectory path)))))
+                ((eq choice ?s) (let ((name (my-slug-strip-ts (file-name-sans-extension (file-name-nondirectory path)))))
                                   (easysession-switch-to-and-restore-geometry name)
                                   (find-file path)))
                 ((eq choice ?d) nil)))
@@ -762,7 +762,7 @@
     (when (string-empty-p title)
       (user-error "Title cannot be empty"))
     (let ((dir (expand-file-name "agenda/areas" my-org/dir)))
-      (let* ((filename (concat (my-emacs/slugify title) ".org"))
+      (let* ((filename (concat (my-slugify title) ".org"))
              (path (expand-file-name filename dir))
              (id (org-id-new))
              (template (with-temp-buffer
@@ -790,7 +790,7 @@
     (when (string-empty-p title)
       (user-error "Title cannot be empty"))
     (let* ((dir (expand-file-name "notes" my-org/dir))
-           (filename (concat (my-emacs/slugify title) ".org"))
+           (filename (concat (my-slugify title) ".org"))
            (path (expand-file-name filename dir))
            (id (org-id-new))
            (timestamp (my-org-now-timestamp))
@@ -1031,7 +1031,7 @@
         (language (org-entry-get nil "TTS_LANG" t)))
     (unless language (user-error "TTS_LANG property is missing"))
     (let* ((dir (org-attach-dir-get-create))
-           (filename (concat (thread-first title my-emacs/slugify my-emacs/slug-prepend-ts (my-emacs/slug-truncate 64)) ".mp3"))
+           (filename (concat (thread-first title my-slugify my-slug-prepend-ts (my-slug-truncate 64)) ".mp3"))
            (path (expand-file-name filename dir))
            (voice (my-anki/voice language)))
       (message "Generating audio for note '%s' using voice '%s'" title voice)
