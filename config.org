@@ -1273,7 +1273,7 @@ https://github.com/louietan/anki-editor
                 ("C-c p n" . anki-editor-push-new-notes)
                 ("C-c p r" . anki-editor-retry-failure-notes)
                 ("C-c M-z" . anki-editor-cloze-dwim)
-                ("C-c v g" . my-anki/tts)
+                ("C-c v g" . my-tts-gen)
                 ("C-c v p" . my-org/play-attached-mp3)))
 #+end_src
 *** Mode
@@ -1290,35 +1290,35 @@ https://github.com/louietan/anki-editor
 *** TTS
 **** Voices
 #+begin_src elisp
-  (defconst my-anki/voices '(("German" . ("de-DE-KatjaNeural"
-                                          "de-DE-AmalaNeural"
-                                          "de-DE-ConradNeural"
-                                          "de-DE-KillianNeural"))
-                             ("Spanish" . ("es-ES-ElviraNeural"
-                                           "es-ES-XimenaNeural"
-                                           "es-ES-AlvaroNeural"
-                                           "es-MX-DaliaNeural"
-                                           "es-MX-JorgeNeural"
-                                           "es-US-PalomaNeural"
-                                           "es-PE-CamilaNeural"
-                                           "es-CU-BelkysNeural"
-                                           "es-CU-ManuelNeural"))
-                             ("Romanian" . ("ro-RO-AlinaNeural"
-                                            "ro-RO-EmilNeural"))))
+  (defconst my-tts-voices '(("German" . ("de-DE-KatjaNeural"
+                                         "de-DE-AmalaNeural"
+                                         "de-DE-ConradNeural"
+                                         "de-DE-KillianNeural"))
+                            ("Spanish" . ("es-ES-ElviraNeural"
+                                          "es-ES-XimenaNeural"
+                                          "es-ES-AlvaroNeural"
+                                          "es-MX-DaliaNeural"
+                                          "es-MX-JorgeNeural"
+                                          "es-US-PalomaNeural"
+                                          "es-PE-CamilaNeural"
+                                          "es-CU-BelkysNeural"
+                                          "es-CU-ManuelNeural"))
+                            ("Romanian" . ("ro-RO-AlinaNeural"
+                                           "ro-RO-EmilNeural"))))
 
-  (defun my-anki/random-voice (language)
-    (if-let ((voices (cdr (assoc language my-anki/voices))))
+  (defun my-tts-random-voice (language)
+    (if-let ((voices (cdr (assoc language my-tts-voices))))
         (nth (random (length voices)) voices)
       (user-error "Unknown language: %s" language)))
 
-  (defun my-anki/voice (language)
+  (defun my-tts-voice (language)
     (if-let ((voice (org-entry-get-with-inheritance "TTS_VOICE")))
         voice
-      (my-anki/random-voice language)))
+      (my-tts-random-voice language)))
 #+end_src
 **** Generate
 #+begin_src elisp
-  (defun my-anki/tts (start end &optional prefix)
+  (defun my-tts-gen (start end &optional prefix)
     (interactive "r\nP")
     (let ((title (last (org-get-outline-path)))
           (text (buffer-substring-no-properties start end))
@@ -1327,7 +1327,7 @@ https://github.com/louietan/anki-editor
       (let* ((dir (org-attach-dir-get-create))
              (filename (concat (thread-first title my-slugify my-slug-prepend-ts (my-slug-truncate 64)) ".mp3"))
              (path (expand-file-name filename dir))
-             (voice (my-anki/voice language)))
+             (voice (my-tts-voice language)))
         (message "Generating audio for note '%s' using voice '%s'" title voice)
         (let ((status (call-process "edge-tts" nil nil nil"--write-media" path "--voice" voice "--text" text)))
           (if (equal status 0)
