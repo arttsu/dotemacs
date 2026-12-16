@@ -40,7 +40,7 @@ Slug depends on it for transliterating Unicode characters into ASCII.
     :ensure
     :defer)
 #+end_src
-**** Test
+**** Tests
 #+begin_src elisp :tangle no
   (ert-deftest test-slugs-slugify ()
     (should (equal (my-emacs/slugify "Превед, медвед!") "preved-medved")))
