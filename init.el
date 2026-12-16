@@ -31,10 +31,6 @@
 
 (use-package emacs
   :init
-  ;; TODO: Extract both macOS specific setting and repeat maps.
-  ;; Make right option behave like AltGr, so that EurKEY layout works properly.
-  (when (my-emacs/macos-p)
-    (setq mac-right-option-modifier 'none))
 
   (defvar-keymap my-emacs/find-next-file-repeat-map
     :repeat t
@@ -47,8 +43,6 @@
     "<right>" #'tab-bar-history-forward)
 
   :config
-  (tab-bar-mode +1)
-  (tab-bar-history-mode +1)
 
   (global-subword-mode +1)
 
@@ -56,11 +50,8 @@
 
   (repeat-mode +1)
 
-  (when (my-emacs/windows-p)
-    (set-language-environment "UTF-8"))
 
   :hook
-  (prog-mode . display-line-numbers-mode)
   (emacs-lisp-mode . flymake-mode)
 
   :bind (:map global-map
@@ -176,21 +167,11 @@
       (setq exec-path-from-shell-variables (append exec-path-from-shell-variables my-exec-path-from-shell-local-variables)))
     (exec-path-from-shell-initialize)))
 
-(setq inhibit-startup-message t)
-(setq initial-major-mode 'text-mode)
-(setq initial-scratch-message "✅ All systems go! 🚀🪐✨")
+(when (my-emacs/macos-p)
+  (setq mac-right-option-modifier 'none))
 
-(setq split-width-threshold 160)
-(setq split-height-threshold nil)
-
-(scroll-bar-mode -1)
-(tool-bar-mode -1)
-(menu-bar-mode -1)
-(tooltip-mode -1)
-
-(setq visible-bell t)
-
-(fset 'yes-or-no-p 'y-or-n-p)
+(when (my-emacs/windows-p)
+  (set-language-environment "UTF-8"))
 
 (when (and (bound-and-true-p my-emacs/font) (bound-and-true-p my-emacs/font-height))
   (set-face-attribute 'default nil :font my-emacs/font :height my-emacs/font-height)
@@ -227,6 +208,27 @@
       (modus-themes-load-theme theme))))
 
 (define-key global-map (kbd "<f9> t") #'my-modus-themes/toggle)
+
+(add-hook 'prog-mode-hook #'display-line-numbers-mode)
+
+(setq inhibit-startup-message t)
+(setq initial-major-mode 'text-mode)
+(setq initial-scratch-message "✅ All systems go! 🚀🪐✨")
+
+(scroll-bar-mode -1)
+(tool-bar-mode -1)
+(menu-bar-mode -1)
+(tooltip-mode -1)
+
+(setq visible-bell t)
+
+(tab-bar-mode +1)
+(tab-bar-history-mode +1)
+
+(fset 'yes-or-no-p 'y-or-n-p)
+
+(setq split-width-threshold 160)
+(setq split-height-threshold nil)
 
 (setq indent-tabs-mode nil)
 (setq tab-width 4)

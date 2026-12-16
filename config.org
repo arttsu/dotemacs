@@ -71,10 +71,6 @@ Slug depends on it for transliterating Unicode characters into ASCII.
 #+begin_src elisp
   (use-package emacs
     :init
-    ;; TODO: Extract both macOS specific setting and repeat maps.
-    ;; Make right option behave like AltGr, so that EurKEY layout works properly.
-    (when (my-emacs/macos-p)
-      (setq mac-right-option-modifier 'none))
 
     (defvar-keymap my-emacs/find-next-file-repeat-map
       :repeat t
@@ -87,8 +83,6 @@ Slug depends on it for transliterating Unicode characters into ASCII.
       "<right>" #'tab-bar-history-forward)
 
     :config
-    (tab-bar-mode +1)
-    (tab-bar-history-mode +1)
 
     (global-subword-mode +1)
 
@@ -96,11 +90,8 @@ Slug depends on it for transliterating Unicode characters into ASCII.
 
     (repeat-mode +1)
 
-    (when (my-emacs/windows-p)
-      (set-language-environment "UTF-8"))
 
     :hook
-    (prog-mode . display-line-numbers-mode)
     (emacs-lisp-mode . flymake-mode)
 
     :bind (:map global-map
@@ -245,33 +236,19 @@ https://github.com/purcell/exec-path-from-shell
         (setq exec-path-from-shell-variables (append exec-path-from-shell-variables my-exec-path-from-shell-local-variables)))
       (exec-path-from-shell-initialize)))
 #+end_src
-** UI
-*** Startup
+*** macOS: Make right option modifier behave like AltGr
+So that I can use EurKEY keyboard layout.
+
 #+begin_src elisp
-  (setq inhibit-startup-message t)
-  (setq initial-major-mode 'text-mode)
-  (setq initial-scratch-message "✅ All systems go! 🚀🪐✨")
+  (when (my-emacs/macos-p)
+    (setq mac-right-option-modifier 'none))
 #+end_src
-*** Window splitting
+*** Windows: Set language environment
 #+begin_src elisp
-  (setq split-width-threshold 160)
-  (setq split-height-threshold nil)
+  (when (my-emacs/windows-p)
+    (set-language-environment "UTF-8"))
 #+end_src
-*** Disable unused UI elements
-#+begin_src elisp
-  (scroll-bar-mode -1)
-  (tool-bar-mode -1)
-  (menu-bar-mode -1)
-  (tooltip-mode -1)
-#+end_src
-*** Enable visible bell
-#+begin_src elisp
-  (setq visible-bell t)
-#+end_src
-*** Confirm with 'y or n' instead of 'yes or no'
-#+begin_src elisp
-  (fset 'yes-or-no-p 'y-or-n-p)
-#+end_src
+** Appearance
 *** Set fonts
 #+begin_src elisp
   (when (and (bound-and-true-p my-emacs/font) (bound-and-true-p my-emacs/font-height))
@@ -318,7 +295,43 @@ https://protesilaos.com/emacs/modus-themes
 
   (define-key global-map (kbd "<f9> t") #'my-modus-themes/toggle)
 #+end_src
-** Editing
+*** Line numbers
+#+begin_src elisp
+  (add-hook 'prog-mode-hook #'display-line-numbers-mode)
+#+end_src
+** UI
+*** Startup
+#+begin_src elisp
+  (setq inhibit-startup-message t)
+  (setq initial-major-mode 'text-mode)
+  (setq initial-scratch-message "✅ All systems go! 🚀🪐✨")
+#+end_src
+*** Disable unused UI elements
+#+begin_src elisp
+  (scroll-bar-mode -1)
+  (tool-bar-mode -1)
+  (menu-bar-mode -1)
+  (tooltip-mode -1)
+#+end_src
+*** Enable visible bell
+#+begin_src elisp
+  (setq visible-bell t)
+#+end_src
+*** Tab bar
+#+begin_src elisp
+  (tab-bar-mode +1)
+  (tab-bar-history-mode +1)
+#+end_src
+*** Confirm with 'y or n' instead of 'yes or no'
+#+begin_src elisp
+  (fset 'yes-or-no-p 'y-or-n-p)
+#+end_src
+*** Window splitting
+#+begin_src elisp
+  (setq split-width-threshold 160)
+  (setq split-height-threshold nil)
+#+end_src
+* Editing
 *** Tabs
 #+begin_src elisp
   (setq indent-tabs-mode nil)
