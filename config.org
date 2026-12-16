@@ -54,7 +54,7 @@ Slug depends on it for transliterating Unicode characters into ASCII.
     (should (equal (my-emacs/slug-truncate "hello-world" 7) "hello-w"))
     (should (equal (my-emacs/slug-truncate "hello-world" 6) "hello")))
 
-  (ert-run-tests-interactively "test-slugs-.*")
+  (ert-run-tests-interactively "^test-slugs-")
 #+end_src
 *** System type predicates
 #+begin_src elisp
