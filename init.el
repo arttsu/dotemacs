@@ -29,75 +29,6 @@
   :ensure
   :defer)
 
-(use-package emacs
-  :config
-
-  (global-subword-mode +1)
-
-  (delete-selection-mode +1)
-
-
-
-
-  :hook
-  (emacs-lisp-mode . flymake-mode)
-
-  :bind (:map global-map
-              ("M-z" . zap-up-to-char)
-              ("M-Z" . zap-to-char)
-              ("C-M-; d" . duplicate-dwim)
-              ("C-c d h" . erase-buffer)
-              ("M-g w" . forward-to-word)
-              ("M-g W" . backward-to-word)
-              ("C-M-<return>" . tab-bar-switch-to-tab)))
-
-(defun my-emacs/pop-mark ()
-  (interactive)
-  (set-mark-command '(4)))
-
-(define-key global-map (kbd "<f8>") #'my-emacs/pop-mark)
-
-(defun my-emacs/set-0-prefix-arg ()
-  (interactive)
-  (setq prefix-arg 0))
-
-(define-key global-map (kbd "<f5>") #'my-emacs/set-0-prefix-arg)
-
-(defmacro my-emacs/define-jump (name key target)
-  `(progn
-     (defun ,name ()
-       (interactive)
-       (let ((target ,target))
-         (cond
-          ((stringp target) (find-file target))
-          ((functionp target) (funcall target))
-          (t (error "Invalid jump target: %S" target)))))
-     (define-key global-map (kbd ,(format "C-c j %s" key)) #',name)))
-
-(my-emacs/define-jump my-emacs/jump-home "h" "~/")
-(my-emacs/define-jump my-emacs/jump-to-documents "d" "~/Documents")
-(my-emacs/define-jump my-emacs/jump-to-downloads "D" "~/Downloads")
-(my-emacs/define-jump my-emacs/jump-to-lib "l" "~/lib")
-(my-emacs/define-jump my-emacs/jump-to-media "v" "~/media")
-(my-emacs/define-jump my-emacs/jump-to-my-media "V" "~/my-media")
-(my-emacs/define-jump my-emacs/jump-to-stash "s" "~/stash")
-(my-emacs/define-jump my-emacs/jump-to-org "o" "~/org")
-(my-emacs/define-jump my-emacs/jump-to-notes "n" "~/org/notes")
-(my-emacs/define-jump my-emacs/jump-to-projects "p" "~/org/agenda/projects")
-(my-emacs/define-jump my-emacs/jump-to-areas "a" "~/org/agenda/areas")
-(my-emacs/define-jump my-emacs/jump-to-inbox "i" "~/org/agenda/inbox.org")
-(my-emacs/define-jump my-emacs/jump-to-calendar "c" "~/org/agenda/calendar.org")
-(my-emacs/define-jump my-emacs/jump-to-scratch "x" #'scratch-buffer)
-(my-emacs/define-jump my-emacs/jump-to-emacs-directory "e"
-                      (lambda ()
-                        (find-file user-emacs-directory)))
-(my-emacs/define-jump my-emacs/jump-to-config "C"
-                      (lambda ()
-                        (find-file (expand-file-name "config.org" user-emacs-directory))))
-(my-emacs/define-jump my-emacs/jump-to-messages "m"
-                      (lambda ()
-                        (switch-to-buffer "*Messages*")))
-
 (setq create-lockfiles nil)
 (setq make-backup-files nil)
 
@@ -173,8 +104,6 @@
 
 (define-key global-map (kbd "<f9> t") #'my-modus-themes/toggle)
 
-(add-hook 'prog-mode-hook #'display-line-numbers-mode)
-
 (setq inhibit-startup-message t)
 (setq initial-major-mode 'text-mode)
 (setq initial-scratch-message "✅ All systems go! 🚀🪐✨")
@@ -190,6 +119,8 @@
 
 (tab-bar-mode +1)
 (tab-bar-history-mode +1)
+
+(define-key global-map (kbd "C-M-<return>") #'tab-bar-switch-to-tab)
 
 (defvar-keymap tab-bar-history-repeat-map
   :repeat t
@@ -230,18 +161,71 @@
   "]" #'my-find-next-file
   "[" #'my-find-previous-file)
 
+(defun my-emacs/pop-mark ()
+  (interactive)
+  (set-mark-command '(4)))
+
+(define-key global-map (kbd "<f8>") #'my-emacs/pop-mark)
+
+(defun my-emacs/set-0-prefix-arg ()
+  (interactive)
+  (setq prefix-arg 0))
+
+(define-key global-map (kbd "<f5>") #'my-emacs/set-0-prefix-arg)
+
+(defmacro my-emacs/define-jump (name key target)
+  `(progn
+     (defun ,name ()
+       (interactive)
+       (let ((target ,target))
+         (cond
+          ((stringp target) (find-file target))
+          ((functionp target) (funcall target))
+          (t (error "Invalid jump target: %S" target)))))
+     (define-key global-map (kbd ,(format "C-c j %s" key)) #',name)))
+
+(my-emacs/define-jump my-emacs/jump-home "h" "~/")
+(my-emacs/define-jump my-emacs/jump-to-documents "d" "~/Documents")
+(my-emacs/define-jump my-emacs/jump-to-downloads "D" "~/Downloads")
+(my-emacs/define-jump my-emacs/jump-to-lib "l" "~/lib")
+(my-emacs/define-jump my-emacs/jump-to-media "v" "~/media")
+(my-emacs/define-jump my-emacs/jump-to-my-media "V" "~/my-media")
+(my-emacs/define-jump my-emacs/jump-to-stash "s" "~/stash")
+(my-emacs/define-jump my-emacs/jump-to-org "o" "~/org")
+(my-emacs/define-jump my-emacs/jump-to-notes "n" "~/org/notes")
+(my-emacs/define-jump my-emacs/jump-to-projects "p" "~/org/agenda/projects")
+(my-emacs/define-jump my-emacs/jump-to-areas "a" "~/org/agenda/areas")
+(my-emacs/define-jump my-emacs/jump-to-inbox "i" "~/org/agenda/inbox.org")
+(my-emacs/define-jump my-emacs/jump-to-calendar "c" "~/org/agenda/calendar.org")
+(my-emacs/define-jump my-emacs/jump-to-scratch "x" #'scratch-buffer)
+(my-emacs/define-jump my-emacs/jump-to-emacs-directory "e"
+                      (lambda ()
+                        (find-file user-emacs-directory)))
+(my-emacs/define-jump my-emacs/jump-to-config "C"
+                      (lambda ()
+                        (find-file (expand-file-name "config.org" user-emacs-directory))))
+(my-emacs/define-jump my-emacs/jump-to-messages "m"
+                      (lambda ()
+                        (switch-to-buffer "*Messages*")))
+
 (setq indent-tabs-mode nil)
 (setq tab-width 4)
 
 (setq require-final-newline t)
 
-(use-package transient
-  :ensure)
+(global-subword-mode +1)
 
-(use-package magit
-  :ensure
-  :bind (:map global-map
-              ("C-c g" . magit-file-dispatch)))
+(delete-selection-mode +1)
+
+(define-key global-map (kbd "M-z") #'zap-up-to-char)
+(define-key global-map (kbd "M-Z") #'zap-to-char)
+
+(define-key global-map (kbd "C-M-; d") #'duplicate-dwim)
+
+(define-key global-map (kbd "C-c d h") #'erase-buffer)
+
+(define-key global-map (kbd "M-g w") #'forward-to-word)
+(define-key global-map (kbd "M-g W") #'backward-to-word)
 
 (use-package savehist
   :config
@@ -1190,6 +1174,8 @@
 (use-package fish-mode
   :ensure)
 
+(add-hook 'prog-mode-hook #'display-line-numbers-mode)
+
 (use-package lsp-mode
   :ensure
   :custom
@@ -1213,6 +1199,8 @@
 (setq process-adaptive-read-buffering nil)
 (setq gc-cons-threshold (* 100 1024 1024))
 (setq gc-cons-percentage 0.2)
+
+(add-hook 'emacs-lisp-mode-hook #'flymake-mode)
 
 (use-package clojure-mode
   :ensure)
@@ -1309,3 +1297,11 @@
 
 (setq epg-pinentry-mode 'loopback)
 (setq epa-file-encrypt-to (list my-email))
+
+(use-package transient
+  :ensure)
+
+(use-package magit
+  :ensure
+  :bind (:map global-map
+              ("C-c g" . magit-file-dispatch)))

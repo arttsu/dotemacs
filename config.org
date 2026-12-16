@@ -67,85 +67,6 @@ Slug depends on it for transliterating Unicode characters into ASCII.
 
   (ert-run-tests-interactively "^test-slugs-")
 #+end_src
-** Emacs
-#+begin_src elisp
-  (use-package emacs
-    :config
-
-    (global-subword-mode +1)
-
-    (delete-selection-mode +1)
-
-
-
-
-    :hook
-    (emacs-lisp-mode . flymake-mode)
-
-    :bind (:map global-map
-                ("M-z" . zap-up-to-char)
-                ("M-Z" . zap-to-char)
-                ("C-M-; d" . duplicate-dwim)
-                ("C-c d h" . erase-buffer)
-                ("M-g w" . forward-to-word)
-                ("M-g W" . backward-to-word)
-                ("C-M-<return>" . tab-bar-switch-to-tab)))
-#+end_src
-*** Commands
-**** Pop mark
-#+begin_src elisp
-  (defun my-emacs/pop-mark ()
-    (interactive)
-    (set-mark-command '(4)))
-
-  (define-key global-map (kbd "<f8>") #'my-emacs/pop-mark)
-#+end_src
-**** Set 0 prefix arg
-#+begin_src elisp
-  (defun my-emacs/set-0-prefix-arg ()
-    (interactive)
-    (setq prefix-arg 0))
-
-  (define-key global-map (kbd "<f5>") #'my-emacs/set-0-prefix-arg)
-#+end_src
-
-**** Jumping
-#+begin_src elisp
-  (defmacro my-emacs/define-jump (name key target)
-    `(progn
-       (defun ,name ()
-         (interactive)
-         (let ((target ,target))
-           (cond
-            ((stringp target) (find-file target))
-            ((functionp target) (funcall target))
-            (t (error "Invalid jump target: %S" target)))))
-       (define-key global-map (kbd ,(format "C-c j %s" key)) #',name)))
-
-  (my-emacs/define-jump my-emacs/jump-home "h" "~/")
-  (my-emacs/define-jump my-emacs/jump-to-documents "d" "~/Documents")
-  (my-emacs/define-jump my-emacs/jump-to-downloads "D" "~/Downloads")
-  (my-emacs/define-jump my-emacs/jump-to-lib "l" "~/lib")
-  (my-emacs/define-jump my-emacs/jump-to-media "v" "~/media")
-  (my-emacs/define-jump my-emacs/jump-to-my-media "V" "~/my-media")
-  (my-emacs/define-jump my-emacs/jump-to-stash "s" "~/stash")
-  (my-emacs/define-jump my-emacs/jump-to-org "o" "~/org")
-  (my-emacs/define-jump my-emacs/jump-to-notes "n" "~/org/notes")
-  (my-emacs/define-jump my-emacs/jump-to-projects "p" "~/org/agenda/projects")
-  (my-emacs/define-jump my-emacs/jump-to-areas "a" "~/org/agenda/areas")
-  (my-emacs/define-jump my-emacs/jump-to-inbox "i" "~/org/agenda/inbox.org")
-  (my-emacs/define-jump my-emacs/jump-to-calendar "c" "~/org/agenda/calendar.org")
-  (my-emacs/define-jump my-emacs/jump-to-scratch "x" #'scratch-buffer)
-  (my-emacs/define-jump my-emacs/jump-to-emacs-directory "e"
-                        (lambda ()
-                          (find-file user-emacs-directory)))
-  (my-emacs/define-jump my-emacs/jump-to-config "C"
-                        (lambda ()
-                          (find-file (expand-file-name "config.org" user-emacs-directory))))
-  (my-emacs/define-jump my-emacs/jump-to-messages "m"
-                        (lambda ()
-                          (switch-to-buffer "*Messages*")))
-#+end_src
 ** System
 *** Don't create lockfiles and backups
 #+begin_src elisp
@@ -255,10 +176,6 @@ https://protesilaos.com/emacs/modus-themes
 
   (define-key global-map (kbd "<f9> t") #'my-modus-themes/toggle)
 #+end_src
-*** Line numbers
-#+begin_src elisp
-  (add-hook 'prog-mode-hook #'display-line-numbers-mode)
-#+end_src
 ** UI
 *** Startup
 #+begin_src elisp
@@ -286,6 +203,8 @@ https://protesilaos.com/emacs/modus-themes
   (tab-bar-mode +1)
   (tab-bar-history-mode +1)
 
+  (define-key global-map (kbd "C-M-<return>") #'tab-bar-switch-to-tab)
+
   (defvar-keymap tab-bar-history-repeat-map
     :repeat t
     "<left>" #'tab-bar-history-back
@@ -300,7 +219,7 @@ https://protesilaos.com/emacs/modus-themes
   (setq split-width-threshold 160)
   (setq split-height-threshold nil)
 #+end_src
-*** Find next file
+*** command: Find next file
 https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-goes-to-the-next-file-of-the-current-directory
 
 #+begin_src elisp
@@ -333,6 +252,59 @@ https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-go
     "]" #'my-find-next-file
     "[" #'my-find-previous-file)
 #+end_src
+*** command: Pop mark
+#+begin_src elisp
+  (defun my-emacs/pop-mark ()
+    (interactive)
+    (set-mark-command '(4)))
+
+  (define-key global-map (kbd "<f8>") #'my-emacs/pop-mark)
+#+end_src
+*** command: Set 0 prefix arg
+#+begin_src elisp
+  (defun my-emacs/set-0-prefix-arg ()
+    (interactive)
+    (setq prefix-arg 0))
+
+  (define-key global-map (kbd "<f5>") #'my-emacs/set-0-prefix-arg)
+#+end_src
+*** command: Jumping
+#+begin_src elisp
+  (defmacro my-emacs/define-jump (name key target)
+    `(progn
+       (defun ,name ()
+         (interactive)
+         (let ((target ,target))
+           (cond
+            ((stringp target) (find-file target))
+            ((functionp target) (funcall target))
+            (t (error "Invalid jump target: %S" target)))))
+       (define-key global-map (kbd ,(format "C-c j %s" key)) #',name)))
+
+  (my-emacs/define-jump my-emacs/jump-home "h" "~/")
+  (my-emacs/define-jump my-emacs/jump-to-documents "d" "~/Documents")
+  (my-emacs/define-jump my-emacs/jump-to-downloads "D" "~/Downloads")
+  (my-emacs/define-jump my-emacs/jump-to-lib "l" "~/lib")
+  (my-emacs/define-jump my-emacs/jump-to-media "v" "~/media")
+  (my-emacs/define-jump my-emacs/jump-to-my-media "V" "~/my-media")
+  (my-emacs/define-jump my-emacs/jump-to-stash "s" "~/stash")
+  (my-emacs/define-jump my-emacs/jump-to-org "o" "~/org")
+  (my-emacs/define-jump my-emacs/jump-to-notes "n" "~/org/notes")
+  (my-emacs/define-jump my-emacs/jump-to-projects "p" "~/org/agenda/projects")
+  (my-emacs/define-jump my-emacs/jump-to-areas "a" "~/org/agenda/areas")
+  (my-emacs/define-jump my-emacs/jump-to-inbox "i" "~/org/agenda/inbox.org")
+  (my-emacs/define-jump my-emacs/jump-to-calendar "c" "~/org/agenda/calendar.org")
+  (my-emacs/define-jump my-emacs/jump-to-scratch "x" #'scratch-buffer)
+  (my-emacs/define-jump my-emacs/jump-to-emacs-directory "e"
+                        (lambda ()
+                          (find-file user-emacs-directory)))
+  (my-emacs/define-jump my-emacs/jump-to-config "C"
+                        (lambda ()
+                          (find-file (expand-file-name "config.org" user-emacs-directory))))
+  (my-emacs/define-jump my-emacs/jump-to-messages "m"
+                        (lambda ()
+                          (switch-to-buffer "*Messages*")))
+#+end_src
 ** Editing
 *** Tabs
 #+begin_src elisp
@@ -343,23 +315,31 @@ https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-go
 #+begin_src elisp
   (setq require-final-newline t)
 #+end_src
-** Transient
-https://github.com/magit/transient
-
-Transient is a dependency of Magit. I install it explicitly as I ran into version incompatibility when I was installing just Magit.
-
+*** Subword mode
 #+begin_src elisp
-  (use-package transient
-    :ensure)
+  (global-subword-mode +1)    
 #+end_src
-** Magit
-https://magit.vc
-
+*** Delete selection mode
 #+begin_src elisp
-  (use-package magit
-    :ensure
-    :bind (:map global-map
-                ("C-c g" . magit-file-dispatch)))
+  (delete-selection-mode +1)
+#+end_src
+*** binding: Zap to char
+#+begin_src elisp
+  (define-key global-map (kbd "M-z") #'zap-up-to-char)
+  (define-key global-map (kbd "M-Z") #'zap-to-char)
+#+end_src
+*** binding: Duplicate DWIM
+#+begin_src elisp
+  (define-key global-map (kbd "C-M-; d") #'duplicate-dwim)
+#+end_src
+*** binding: Erase buffer
+#+begin_src elisp
+  (define-key global-map (kbd "C-c d h") #'erase-buffer)
+#+end_src
+*** binding: Forward to word
+#+begin_src elisp
+  (define-key global-map (kbd "M-g w") #'forward-to-word)
+  (define-key global-map (kbd "M-g W") #'backward-to-word)
 #+end_src
 ** Savehist
 #+begin_src elisp
@@ -1547,6 +1527,10 @@ https://github.com/wwwjfy/emacs-fish
     :ensure)
 #+end_src
 ** Programming Languages
+*** Line numbers
+#+begin_src elisp
+  (add-hook 'prog-mode-hook #'display-line-numbers-mode)
+#+end_src
 *** LSP
 https://github.com/emacs-lsp/lsp-mode
 
@@ -1570,12 +1554,16 @@ https://github.com/emacs-lsp/lsp-mode
   (with-eval-after-load 'lsp-mode
     (add-hook 'lsp-mode-hook #'my-lsp/configure-corfu))
 #+end_src
-*** Performance
+**** Performance
 #+begin_src elisp
   (setq read-process-output-max (* 1024 1024))
   (setq process-adaptive-read-buffering nil)
   (setq gc-cons-threshold (* 100 1024 1024))
   (setq gc-cons-percentage 0.2)
+#+end_src
+*** Emacs Lisp
+#+begin_src elisp
+  (add-hook 'emacs-lisp-mode-hook #'flymake-mode)
 #+end_src
 *** Clojure
 **** Clojure Mode
@@ -1716,4 +1704,19 @@ https://github.com/xenodium/agent-shell
 #+begin_src elisp
   (setq epg-pinentry-mode 'loopback)
   (setq epa-file-encrypt-to (list my-email))
+#+end_src
+*** Magit
+https://magit.vc
+https://github.com/magit/transient
+
+Transient is a dependency of Magit. I install it explicitly as I ran into version incompatibility when I was installing just Magit.
+
+#+begin_src elisp
+  (use-package transient
+    :ensure)
+  
+  (use-package magit
+    :ensure
+    :bind (:map global-map
+                ("C-c g" . magit-file-dispatch)))
 #+end_src
