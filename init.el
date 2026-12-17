@@ -1,12 +1,20 @@
 ;; -*- lexical-binding: t; -*-
 
-(defun my-emacs/macos-p ()
+(use-package slug
+  :ensure (:host nil :repo "https://git.sr.ht/~flandrew/slug")
+  :defer)
+
+(use-package unidecode
+  :ensure
+  :defer)
+
+(defun my-macos-p ()
   (eq system-type 'darwin))
 
-(defun my-emacs/linux-p ()
+(defun my-linux-p ()
   (eq system-type 'gnu/linux))
 
-(defun my-emacs/windows-p ()
+(defun my-windows-p ()
   (eq system-type 'windows-nt))
 
 (defun my-slugify (s)
@@ -24,16 +32,20 @@
 (defun my-slug-truncate (s maxlen)
   (thread-first s (truncate-string-to-width maxlen) (slug-r-trim-dash)))
 
-(use-package slug
-  :ensure (:host nil :repo "https://git.sr.ht/~flandrew/slug")
-  :defer)
-
-(use-package unidecode
-  :ensure
-  :defer)
+(setq custom-file my-custom-file)
 
 (setq create-lockfiles nil)
 (setq make-backup-files nil)
+
+(setq global-auto-revert-non-file-buffers t)
+
+(global-auto-revert-mode +1)
+
+(when (my-macos-p)
+  (setq mac-right-option-modifier 'none))
+
+(when (my-windows-p)
+  (set-language-environment "UTF-8"))
 
 (use-package super-save
   :ensure
@@ -49,27 +61,13 @@
   (add-to-list 'super-save-triggers 'ace-window)
   (super-save-mode +1))
 
-(setq global-auto-revert-non-file-buffers t)
-
-(global-auto-revert-mode +1)
-
-(setq save-interprogram-paste-before-kill t)
-
-(setq custom-file my-custom-file)
-
-(when (my-emacs/macos-p)
+(when (my-macos-p)
   (use-package exec-path-from-shell
     :ensure
     :config
     (when (bound-and-true-p my-exec-path-from-shell-local-variables)
       (setq exec-path-from-shell-variables (append exec-path-from-shell-variables my-exec-path-from-shell-local-variables)))
     (exec-path-from-shell-initialize)))
-
-(when (my-emacs/macos-p)
-  (setq mac-right-option-modifier 'none))
-
-(when (my-emacs/windows-p)
-  (set-language-environment "UTF-8"))
 
 (when (and (bound-and-true-p my-emacs/font) (bound-and-true-p my-emacs/font-height))
   (set-face-attribute 'default nil :font my-emacs/font :height my-emacs/font-height)
@@ -222,11 +220,11 @@
 (use-package dired
   :custom
   (dired-dwim-target t)
-  (insert-directory-program (cond ((my-emacs/windows-p) insert-directory-program)
-                                  ((my-emacs/macos-p) (or (executable-find "gls") "ls"))
+  (insert-directory-program (cond ((my-windows-p) insert-directory-program)
+                                  ((my-macos-p) (or (executable-find "gls") "ls"))
                                   (t "ls")))
-  (dired-listing-switches (cond ((my-emacs/windows-p) dired-listing-switches)
-                                ((my-emacs/macos-p) (if (executable-find "gls") "-alh --group-directories-first" "-alh"))
+  (dired-listing-switches (cond ((my-windows-p) dired-listing-switches)
+                                ((my-macos-p) (if (executable-find "gls") "-alh --group-directories-first" "-alh"))
                                 (t "-alh --group-directories-first")))
   :bind (:map global-map
               ("<f7>" . dired-jump))
@@ -422,6 +420,8 @@
     (if arg
         (rg-run query "everything" my-org-dir nil nil '("--no-ignore"))
       (rg query "*.org" my-org-dir))))
+
+(setq save-interprogram-paste-before-kill t)
 
 (setq indent-tabs-mode nil)
 (setq tab-width 4)
@@ -1205,7 +1205,7 @@
   :config
   (setq agent-shell-openai-authentication (agent-shell-openai-make-authentication :login t)))
 
-(unless (my-emacs/windows-p)
+(unless (my-windows-p)
   (use-package gnuplot
     :ensure))
 

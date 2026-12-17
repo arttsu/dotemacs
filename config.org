@@ -6,19 +6,46 @@
 #+begin_src elisp
   ;; -*- lexical-binding: t; -*-
 #+end_src
-** Emacs Lisp Utils
+** Transitive dependencies
+*** Slug
+:PROPERTIES:
+:ID:       ecacd171-9870-4e73-a2a7-4f939cac743a
+:END:
+[[https://flandrew.srht.site/listful/sw-emacs-slug.html]]
+
+#+begin_src elisp
+  (use-package slug
+    :ensure (:host nil :repo "https://git.sr.ht/~flandrew/slug")
+    :defer)
+#+end_src
+*** Unidecode
+:PROPERTIES:
+:ID:       61550b88-a58f-488e-809f-86358567e001
+:END:
+[[https://github.com/sindikat/unidecode]]
+
+#+begin_src elisp
+  (use-package unidecode
+    :ensure
+    :defer)
+#+end_src
+** Utils
 *** System type predicates
 #+begin_src elisp
-  (defun my-emacs/macos-p ()
+  (defun my-macos-p ()
     (eq system-type 'darwin))
 
-  (defun my-emacs/linux-p ()
+  (defun my-linux-p ()
     (eq system-type 'gnu/linux))
 
-  (defun my-emacs/windows-p ()
+  (defun my-windows-p ()
     (eq system-type 'windows-nt))
 #+end_src
 *** Slugs
+Dependencies:
+- [[id:ecacd171-9870-4e73-a2a7-4f939cac743a][Slug]]
+- [[id:61550b88-a58f-488e-809f-86358567e001][Unidecode]]
+
 #+begin_src elisp
   (defun my-slugify (s)
     (require 'slug)
@@ -34,25 +61,6 @@
 
   (defun my-slug-truncate (s maxlen)
     (thread-first s (truncate-string-to-width maxlen) (slug-r-trim-dash)))
-#+end_src
-**** Dependencies
-***** Slug
-https://flandrew.srht.site/listful/sw-emacs-slug.html
-
-#+begin_src elisp
-  (use-package slug
-    :ensure (:host nil :repo "https://git.sr.ht/~flandrew/slug")
-    :defer)
-#+end_src
-***** Unidecode
-https://github.com/sindikat/unidecode
-
-Slug depends on it for transliterating Unicode characters into ASCII.
-
-#+begin_src elisp
-  (use-package unidecode
-    :ensure
-    :defer)
 #+end_src
 **** Tests
 #+begin_src elisp :tangle no
@@ -81,12 +89,48 @@ Slug depends on it for transliterating Unicode characters into ASCII.
   (ert-run-tests-interactively "^test-slugs-")
 #+end_src
 ** System
-*** Don't create lockfiles and backups
+Set custom file:
+
+#+begin_src elisp
+  (setq custom-file my-custom-file)
+#+end_src
+
+
+Don't create lockfiles and backups (I rely on [[id:181a2731-3ec1-40fb-9b8a-319ced3e7d79][Supersave]]):
+
 #+begin_src elisp
   (setq create-lockfiles nil)
   (setq make-backup-files nil)
 #+end_src
+
+
+Enable buffer auto-revert:
+
+#+begin_src elisp
+  (setq global-auto-revert-non-file-buffers t)
+
+  (global-auto-revert-mode +1)
+#+end_src
+
+
+On macOS, make right option modifier behave like AltGr, so that I can use EurKEY keyboard layout:
+
+#+begin_src elisp
+  (when (my-macos-p)
+    (setq mac-right-option-modifier 'none))
+#+end_src
+
+
+On Windows, set language environment to UTF-8:
+
+#+begin_src elisp
+  (when (my-windows-p)
+    (set-language-environment "UTF-8"))
+#+end_src
 *** Supersave
+:PROPERTIES:
+:ID:       181a2731-3ec1-40fb-9b8a-319ced3e7d79
+:END:
 https://github.com/bbatsov/super-save
 
 #+begin_src elisp
@@ -104,43 +148,17 @@ https://github.com/bbatsov/super-save
     (add-to-list 'super-save-triggers 'ace-window)
     (super-save-mode +1))
 #+end_src
-*** Auto-revert
-#+begin_src elisp
-  (setq global-auto-revert-non-file-buffers t)
-
-  (global-auto-revert-mode +1)
-#+end_src
-*** Save interprogram paste before kill
-#+begin_src elisp
-  (setq save-interprogram-paste-before-kill t)
-#+end_src
-*** Custom file
-#+begin_src elisp
-  (setq custom-file my-custom-file)
-#+end_src
 *** macOS: Exec Path From Shell
 https://github.com/purcell/exec-path-from-shell
 
 #+begin_src elisp
-  (when (my-emacs/macos-p)
+  (when (my-macos-p)
     (use-package exec-path-from-shell
       :ensure
       :config
       (when (bound-and-true-p my-exec-path-from-shell-local-variables)
         (setq exec-path-from-shell-variables (append exec-path-from-shell-variables my-exec-path-from-shell-local-variables)))
       (exec-path-from-shell-initialize)))
-#+end_src
-*** macOS: Make right option modifier behave like AltGr
-So that I can use EurKEY keyboard layout.
-
-#+begin_src elisp
-  (when (my-emacs/macos-p)
-    (setq mac-right-option-modifier 'none))
-#+end_src
-*** Windows: Set language environment
-#+begin_src elisp
-  (when (my-emacs/windows-p)
-    (set-language-environment "UTF-8"))
 #+end_src
 ** Appearance
 *** Set fonts
@@ -337,11 +355,11 @@ https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-go
   (use-package dired
     :custom
     (dired-dwim-target t)
-    (insert-directory-program (cond ((my-emacs/windows-p) insert-directory-program)
-                                    ((my-emacs/macos-p) (or (executable-find "gls") "ls"))
+    (insert-directory-program (cond ((my-windows-p) insert-directory-program)
+                                    ((my-macos-p) (or (executable-find "gls") "ls"))
                                     (t "ls")))
-    (dired-listing-switches (cond ((my-emacs/windows-p) dired-listing-switches)
-                                  ((my-emacs/macos-p) (if (executable-find "gls") "-alh --group-directories-first" "-alh"))
+    (dired-listing-switches (cond ((my-windows-p) dired-listing-switches)
+                                  ((my-macos-p) (if (executable-find "gls") "-alh --group-directories-first" "-alh"))
                                   (t "-alh --group-directories-first")))
     :bind (:map global-map
                 ("<f7>" . dired-jump))
@@ -433,6 +451,9 @@ https://github.com/abo-abo/ace-window
     :bind
     ("M-o" . ace-window))
 #+end_src
+
+Cleanup notes:
+- remove [[id:181a2731-3ec1-40fb-9b8a-319ced3e7d79][Supersave]] trigger
 *** Pulsar
 https://protesilaos.com/emacs/pulsar
 
@@ -592,6 +613,10 @@ https://github.com/dajva/rg.el
         (rg query "*.org" my-org-dir))))
 #+end_src
 ** Editing
+*** Save interprogram paste before kill
+#+begin_src elisp
+  (setq save-interprogram-paste-before-kill t)
+#+end_src
 *** Tabs
 #+begin_src elisp
   (setq indent-tabs-mode nil)
@@ -1589,7 +1614,7 @@ https://github.com/xenodium/agent-shell
 #+END_SRC
 *** Gnuplot
 #+begin_src elisp
-  (unless (my-emacs/windows-p)
+  (unless (my-windows-p)
     (use-package gnuplot
       :ensure))
 #+end_src
