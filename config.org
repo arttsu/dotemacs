@@ -95,14 +95,12 @@ Set custom file:
   (setq custom-file my-custom-file)
 #+end_src
 
-
 Don't create lockfiles and backups (I rely on [[id:181a2731-3ec1-40fb-9b8a-319ced3e7d79][Supersave]]):
 
 #+begin_src elisp
   (setq create-lockfiles nil)
   (setq make-backup-files nil)
 #+end_src
-
 
 Enable buffer auto-revert:
 
@@ -112,7 +110,6 @@ Enable buffer auto-revert:
   (global-auto-revert-mode +1)
 #+end_src
 
-
 On macOS, make right option modifier behave like AltGr, so that I can use EurKEY keyboard layout:
 
 #+begin_src elisp
@@ -120,8 +117,7 @@ On macOS, make right option modifier behave like AltGr, so that I can use EurKEY
     (setq mac-right-option-modifier 'none))
 #+end_src
 
-
-On Windows, set language environment to UTF-8:
+On Windows, set language environment to UTF-8. Don't remember the exact reason I added this. I think it was to have consistent line endings in files created on Windows and synced to macOS.
 
 #+begin_src elisp
   (when (my-windows-p)
