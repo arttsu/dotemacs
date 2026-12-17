@@ -743,7 +743,7 @@
       (set-visited-file-name archive-path)
       (set-buffer-modified-p nil)
       (message "Project archived to %s" archive-path)
-      (let ((session-name (my-org/strip-timestamp-from-filename (file-name-sans-extension file-name))))
+      (let ((session-name (thread-first file-name file-name-sans-extension my-slug-strip-ts)))
         (cond ((string= (easysession-get-session-name) session-name) (when (yes-or-no-p "Delete the session and switch to 'main'?")
                                                                        (easysession-switch-to-and-restore-geometry "main")
                                                                        (easysession-delete session-name)))
@@ -912,7 +912,7 @@
     (when (string= org-state "DONE")
       (org-entry-put (point) "PRIORITY" nil))))
 
-(add-hook 'org-after-todo-state-change-hook #'my-org/remove-prio-when-done -10)
+(add-hook 'org-after-todo-state-change-hook #'my-org-remove-prio-when-done -10)
 
 (defun my-org-copy-src-block ()
   (interactive)
@@ -1223,7 +1223,7 @@
               ("C-c p r" . anki-editor-retry-failure-notes)
               ("C-c M-z" . anki-editor-cloze-dwim)
               ("C-c v g" . my-tts-gen)
-              ("C-c v p" . my-org/play-attached-mp3)))
+              ("C-c v p" . my-tts-play-attached-mp3)))
 
 (define-derived-mode my-anki/mode org-mode "Anki")
 
