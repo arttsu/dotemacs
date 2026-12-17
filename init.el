@@ -591,8 +591,6 @@
               ("C-c o c a" . my-org-create-area)
               ("C-c o c n" . my-org-create-notes))
   :bind (:map org-mode-map
-              ("C-c o s" . my-org/sort-entries)
-              ("C-c o f" . my-org/format-buffer)
               ("C-c o C-i" . org-id-get-create)
               ("C-c o t" . my-org/touch-heading)
               ("C-c o x" . my-org/complete-as-wont-do)
@@ -613,60 +611,6 @@
 
 (defun my-org-now-timestamp ()
   (format-time-string "[%Y-%m-%d %a %H:%M]"))
-
-;; TODO: Bind
-(defun my-org/store-file-link ()
-  (interactive)
-  (let ((org-id-link-to-org-use-id nil))
-    (call-interactively #'org-store-link)))
-
-(defun my-org/play-attached-mp3 ()
-  (interactive)
-  (let ((element (org-element-context)))
-    (if (org-element-type-p element 'link)
-        (let ((type (org-element-property :type element))
-              (path (org-element-property :path element)))
-          (cond ((not (string= type "attachment")) (user-error "Not an attachment"))
-                ((not (string= (file-name-extension path) "mp3")) (user-error "Not an mp3"))
-                (t (let ((full-path (org-attach-expand path)))
-                     (make-process :name "play-attached-mp3"
-                                   :buffer nil
-                                   :command (list "mpv" "--terminal=no" full-path)
-                                   :noquery t
-                                   :connection-type 'pipe)))))
-      (user-error "The cursor must be at a link"))))
-
-(defun my-org/copy-src-block ()
-  (interactive)
-  (let ((element (org-element-context)))
-    (if (org-element-type-p element 'src-block)
-        (let ((info (org-babel-get-src-block-info)))
-          (kill-new (nth 1 info))
-          (message "Source block copied"))
-      (user-error "The cursor must be at a source block"))))
-
-(defun my-org-extract-created-timestamp ()
-  (or (org-entry-get nil "CREATED_AT") my-org/default-timestamp))
-
-(defun my-org-extract-closed-timestamp ()
-  (or (org-entry-get nil "CLOSED") my-org/default-timestamp))
-
-(defun my-org/sort-entries ()
-  (interactive)
-  (my-org-require-at-heading)
-  (let ((log (my-org-has-tag-p "log")))
-    (let ((compare-func (if log 'org-string> 'org-string<)))
-      (org-sort-entries nil ?f 'my-org-extract-created-timestamp compare-func)
-      (org-sort-entries nil ?f 'my-org-extract-closed-timestamp compare-func))
-    ;; By priority.
-    (unless log (org-sort-entries nil ?p))
-    ;; By to-do state.
-    (unless log (org-sort-entries nil ?o))))
-
-(defun my-org/format-buffer ()
-  (interactive)
-  (org-map-entries (lambda () (ignore-errors (my-org/sort-entries))) "sort" 'file)
-  (org-cycle-set-startup-visibility))
 
 (defun my-org/complete-as-wont-do ()
   (interactive)
@@ -918,12 +862,60 @@
 (with-eval-after-load 'org-capture
   (define-key org-capture-mode-map (kbd "C-c C-S-w") #'my-org-refile-capture-note))
 
+(defun my-org-store-file-link ()
+  (interactive)
+  (let ((org-id-link-to-org-use-id nil))
+    (call-interactively #'org-store-link)))
+
+(with-eval-after-load 'org
+  (define-key org-mode-map (kbd "C-c L") #'my-org-store-file-link))
+
+(defun my-org-extract-created-timestamp ()
+  (or (org-entry-get nil "CREATED_AT") my-org/default-timestamp))
+
+(defun my-org-extract-closed-timestamp ()
+  (or (org-entry-get nil "CLOSED") my-org/default-timestamp))
+
+(defun my-org-sort-entries ()
+  (interactive)
+  (my-org-require-at-heading)
+  (let ((log (my-org-has-tag-p "log")))
+    (let ((compare-func (if log 'org-string> 'org-string<)))
+      (org-sort-entries nil ?f 'my-org-extract-created-timestamp compare-func)
+      (org-sort-entries nil ?f 'my-org-extract-closed-timestamp compare-func))
+    ;; By priority.
+    (unless log (org-sort-entries nil ?p))
+    ;; By to-do state.
+    (unless log (org-sort-entries nil ?o))))
+
+(defun my-org-format-buffer ()
+  (interactive)
+  (org-map-entries (lambda () (ignore-errors (my-org-sort-entries))) "sort" 'file)
+  (org-cycle-set-startup-visibility))
+
+(define-key org-mode-map (kbd "C-c o s") #'my-org-sort-entries)
+(define-key org-mode-map (kbd "C-c o f") #'my-org-format-buffer)
+
 (defun my-org-remove-prio-when-done ()
   (ignore-errors
     (when (string= org-state "DONE")
       (org-entry-put (point) "PRIORITY" nil))))
 
 (add-hook 'org-after-todo-state-change-hook #'my-org/remove-prio-when-done -10)
+
+(defun my-org-copy-src-block ()
+  (interactive)
+  (let ((element (org-element-context)))
+    (if (org-element-type-p element 'src-block)
+        (let ((info (org-babel-get-src-block-info)))
+          (kill-new (nth 1 info))
+          (message "Source block copied"))
+      (user-error "The cursor must be at a source block"))))
+
+(with-eval-after-load 'org
+  (define-key org-mode-map (kbd "C-c Y") #'my-org-copy-src-block)
+  (define-key org-mode-map [M-down-mouse-1] #'mouse-set-point)
+  (define-key org-mode-map [M-mouse-1] #'my-org-copy-src-block))
 
 (use-package org-modern
   :ensure
@@ -1274,12 +1266,28 @@
               (if prefix
                   (progn
                     (insert (format "\n\n%s" attachment-link))
-                    (my-org/play-attached-mp3))
+                    (my-tts-play-attached-mp3))
                 (kill-new attachment-link)
                 (message "Added the attachment link to the kill-ring")))
           (when (file-exists-p path)
             (delete-file path))
           (error "edge-tts failed: %s" status))))))
+
+(defun my-tts-play-attached-mp3 ()
+  (interactive)
+  (let ((element (org-element-context)))
+    (if (org-element-type-p element 'link)
+        (let ((type (org-element-property :type element))
+              (path (org-element-property :path element)))
+          (cond ((not (string= type "attachment")) (user-error "Not an attachment"))
+                ((not (string= (file-name-extension path) "mp3")) (user-error "Not an mp3"))
+                (t (let ((full-path (org-attach-expand path)))
+                     (make-process :name "play-attached-mp3"
+                                   :buffer nil
+                                   :command (list "mpv" "--terminal=no" full-path)
+                                   :noquery t
+                                   :connection-type 'pipe)))))
+      (user-error "The cursor must be at a link"))))
 
 (use-package pdf-tools
   :ensure)
