@@ -13,7 +13,7 @@
 
 ;;;; Org Variables
 
-(defvar my-org/dir nil)
+(defvar my-org-dir nil)
 
 ;;;; Functionality Variables
 
@@ -42,6 +42,6 @@
 
 ;;; Set up org dir
 
-(when my-org/dir
-  (unless (file-directory-p my-org/dir)
-    (copy-directory (expand-file-name "templates/org" user-emacs-directory) my-org/dir)))
+(when my-org-dir
+  (unless (file-directory-p my-org-dir)
+    (copy-directory (expand-file-name "templates/org" user-emacs-directory) my-org-dir)))

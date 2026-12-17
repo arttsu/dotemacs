@@ -2,7 +2,7 @@
 
 ;;;; Org Variables
 
-(setq my-org/dir "~/org")
+(setq my-org-dir "~/org")
 
 ;;;; UI Variables
 
