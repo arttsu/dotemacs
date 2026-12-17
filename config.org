@@ -68,7 +68,7 @@ Dependencies:
   (require 'unidecode)
 
   (ert-deftest test-slugs-slugify ()
-    (should (equal (my-slugify "Привет мир! 🙌") "privet-mir")))
+    (should (equal (my-slugify "Привет Мир! 🙌") "privet-mir")))
 
   (ert-deftest test-slugs-slug-prepend-ts ()
     (let ((time (encode-time 0 12 13 16 12 2026)))
