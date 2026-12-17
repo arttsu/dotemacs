@@ -95,7 +95,7 @@ Set custom file:
   (setq custom-file my-custom-file)
 #+end_src
 
-Don't create lockfiles and backups (I rely on [[id:181a2731-3ec1-40fb-9b8a-319ced3e7d79][Supersave]]):
+Don't create lockfiles and backups (living dangerously 😅):
 
 #+begin_src elisp
   (setq create-lockfiles nil)
