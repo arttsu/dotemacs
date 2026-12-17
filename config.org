@@ -60,7 +60,7 @@ Dependencies:
     (s-replace-regexp (rx string-start (= 8 digit) (? (or "-" "T")) (= 6 digit) "-") "" s))
 
   (defun my-slug-truncate (s maxlen)
-    (thread-first s (truncate-string-to-width maxlen) (slug-r-trim-dash)))
+    (thread-first s (truncate-string-to-width maxlen) slug-r-trim-dash))
 #+end_src
 **** Tests
 #+begin_src elisp :tangle no
