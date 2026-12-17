@@ -47,6 +47,11 @@
 (when (my-windows-p)
   (set-language-environment "UTF-8"))
 
+(setq read-process-output-max (* 1024 1024))
+(setq process-adaptive-read-buffering nil)
+(setq gc-cons-threshold (* 100 1024 1024))
+(setq gc-cons-percentage 0.2)
+
 (use-package super-save
   :ensure
   :custom
@@ -997,11 +1002,6 @@
 
 (with-eval-after-load 'lsp-mode
   (add-hook 'lsp-mode-hook #'my-lsp/configure-corfu))
-
-(setq read-process-output-max (* 1024 1024))
-(setq process-adaptive-read-buffering nil)
-(setq gc-cons-threshold (* 100 1024 1024))
-(setq gc-cons-percentage 0.2)
 
 (add-hook 'emacs-lisp-mode-hook #'flymake-mode)
 

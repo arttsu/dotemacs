@@ -123,7 +123,16 @@ On Windows, set language environment to UTF-8. Don't remember the exact reason I
   (when (my-windows-p)
     (set-language-environment "UTF-8"))
 #+end_src
-*** Supersave
+
+Performance tuning (as per [[https://emacs-lsp.github.io/lsp-mode/page/performance/#performance][LSP Mode recommendations]]):
+
+#+begin_src elisp
+  (setq read-process-output-max (* 1024 1024))
+  (setq process-adaptive-read-buffering nil)
+  (setq gc-cons-threshold (* 100 1024 1024))
+  (setq gc-cons-percentage 0.2)
+#+end_src
+** Supersave
 :PROPERTIES:
 :ID:       181a2731-3ec1-40fb-9b8a-319ced3e7d79
 :END:
@@ -1309,13 +1318,6 @@ https://github.com/emacs-lsp/lsp-mode
 
   (with-eval-after-load 'lsp-mode
     (add-hook 'lsp-mode-hook #'my-lsp/configure-corfu))
-#+end_src
-**** Performance
-#+begin_src elisp
-  (setq read-process-output-max (* 1024 1024))
-  (setq process-adaptive-read-buffering nil)
-  (setq gc-cons-threshold (* 100 1024 1024))
-  (setq gc-cons-percentage 0.2)
 #+end_src
 *** Emacs Lisp
 #+begin_src elisp
