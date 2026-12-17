@@ -972,95 +972,6 @@
   :ensure
   :hook (org-mode . org-auto-tangle-mode))
 
-(unless (my-emacs/windows-p)
-  (use-package gnuplot
-    :ensure))
-
-(use-package anki-editor
-  :ensure
-  :hook (my-anki/mode . my-anki/init)
-  :bind (:map my-anki/mode-map
-              ("C-M-<return>" . anki-editor-insert-note)
-              ("C-c p p" . anki-editor-push-note-at-point)
-              ("C-c p P" . anki-editor-push-notes)
-              ("C-c p n" . anki-editor-push-new-notes)
-              ("C-c p r" . anki-editor-retry-failure-notes)
-              ("C-c M-z" . anki-editor-cloze-dwim)
-              ("C-c v g" . my-tts-gen)
-              ("C-c v p" . my-org/play-attached-mp3)))
-
-(define-derived-mode my-anki/mode org-mode "Anki")
-
-(add-to-list 'auto-mode-alist '("\\.anki\\'" . my-anki/mode))
-
-(defun my-anki/init ()
-  ;; Anki Editor requires Org mode.
-  (let ((major-mode 'org-mode))
-    (anki-editor-mode +1)))
-
-(defconst my-tts-voices '(("German" . ("de-DE-KatjaNeural"
-                                       "de-DE-AmalaNeural"
-                                       "de-DE-ConradNeural"
-                                       "de-DE-KillianNeural"))
-                          ("Spanish" . ("es-ES-ElviraNeural"
-                                        "es-ES-XimenaNeural"
-                                        "es-ES-AlvaroNeural"
-                                        "es-MX-DaliaNeural"
-                                        "es-MX-JorgeNeural"
-                                        "es-US-PalomaNeural"
-                                        "es-PE-CamilaNeural"
-                                        "es-CU-BelkysNeural"
-                                        "es-CU-ManuelNeural"))
-                          ("Romanian" . ("ro-RO-AlinaNeural"
-                                         "ro-RO-EmilNeural"))))
-
-(defun my-tts-random-voice (language)
-  (if-let ((voices (cdr (assoc language my-tts-voices))))
-      (nth (random (length voices)) voices)
-    (user-error "Unknown language: %s" language)))
-
-(defun my-tts-voice (language)
-  (if-let ((voice (org-entry-get-with-inheritance "TTS_VOICE")))
-      voice
-    (my-tts-random-voice language)))
-
-(defun my-tts-gen (start end &optional prefix)
-  (interactive "r\nP")
-  (let ((title (last (org-get-outline-path)))
-        (text (buffer-substring-no-properties start end))
-        (language (org-entry-get nil "TTS_LANG" t)))
-    (unless language (user-error "TTS_LANG property is missing"))
-    (let* ((dir (org-attach-dir-get-create))
-           (filename (concat (thread-first title my-slugify my-slug-prepend-ts (my-slug-truncate 64)) ".mp3"))
-           (path (expand-file-name filename dir))
-           (voice (my-tts-voice language)))
-      (message "Generating audio for note '%s' using voice '%s'" title voice)
-      (let ((status (call-process "edge-tts" nil nil nil"--write-media" path "--voice" voice "--text" text)))
-        (if (equal status 0)
-            (let ((attachment-link (format "[[attachment:%s]]" path)))
-              (if prefix
-                  (progn
-                    (insert (format "\n\n%s" attachment-link))
-                    (my-org/play-attached-mp3))
-                (kill-new attachment-link)
-                (message "Added the attachment link to the kill-ring")))
-          (when (file-exists-p path)
-            (delete-file path))
-          (error "edge-tts failed: %s" status))))))
-
-(use-package htmlize
-  :ensure t)
-
-(use-package auctex
-  :ensure
-  :config
-  (add-hook 'LaTeX-mode-hook #'visual-line-mode))
-
-(use-package pdf-tools
-  :ensure
-  :custom
-  (TeX-view-program-selection '((output-pdf "PDF Tools"))))
-
 (add-hook 'prog-mode-hook #'display-line-numbers-mode)
 
 (use-package lsp-mode
@@ -1288,3 +1199,92 @@
   :ensure
   :config
   (setq agent-shell-openai-authentication (agent-shell-openai-make-authentication :login t)))
+
+(unless (my-emacs/windows-p)
+  (use-package gnuplot
+    :ensure))
+
+(use-package htmlize
+  :ensure t)
+
+(use-package anki-editor
+  :ensure
+  :hook (my-anki/mode . my-anki/init)
+  :bind (:map my-anki/mode-map
+              ("C-M-<return>" . anki-editor-insert-note)
+              ("C-c p p" . anki-editor-push-note-at-point)
+              ("C-c p P" . anki-editor-push-notes)
+              ("C-c p n" . anki-editor-push-new-notes)
+              ("C-c p r" . anki-editor-retry-failure-notes)
+              ("C-c M-z" . anki-editor-cloze-dwim)
+              ("C-c v g" . my-tts-gen)
+              ("C-c v p" . my-org/play-attached-mp3)))
+
+(define-derived-mode my-anki/mode org-mode "Anki")
+
+(add-to-list 'auto-mode-alist '("\\.anki\\'" . my-anki/mode))
+
+(defun my-anki/init ()
+  ;; Anki Editor requires Org mode.
+  (let ((major-mode 'org-mode))
+    (anki-editor-mode +1)))
+
+(defconst my-tts-voices '(("German" . ("de-DE-KatjaNeural"
+                                       "de-DE-AmalaNeural"
+                                       "de-DE-ConradNeural"
+                                       "de-DE-KillianNeural"))
+                          ("Spanish" . ("es-ES-ElviraNeural"
+                                        "es-ES-XimenaNeural"
+                                        "es-ES-AlvaroNeural"
+                                        "es-MX-DaliaNeural"
+                                        "es-MX-JorgeNeural"
+                                        "es-US-PalomaNeural"
+                                        "es-PE-CamilaNeural"
+                                        "es-CU-BelkysNeural"
+                                        "es-CU-ManuelNeural"))
+                          ("Romanian" . ("ro-RO-AlinaNeural"
+                                         "ro-RO-EmilNeural"))))
+
+(defun my-tts-random-voice (language)
+  (if-let ((voices (cdr (assoc language my-tts-voices))))
+      (nth (random (length voices)) voices)
+    (user-error "Unknown language: %s" language)))
+
+(defun my-tts-voice (language)
+  (if-let ((voice (org-entry-get-with-inheritance "TTS_VOICE")))
+      voice
+    (my-tts-random-voice language)))
+
+(defun my-tts-gen (start end &optional prefix)
+  (interactive "r\nP")
+  (let ((title (last (org-get-outline-path)))
+        (text (buffer-substring-no-properties start end))
+        (language (org-entry-get nil "TTS_LANG" t)))
+    (unless language (user-error "TTS_LANG property is missing"))
+    (let* ((dir (org-attach-dir-get-create))
+           (filename (concat (thread-first title my-slugify my-slug-prepend-ts (my-slug-truncate 64)) ".mp3"))
+           (path (expand-file-name filename dir))
+           (voice (my-tts-voice language)))
+      (message "Generating audio for note '%s' using voice '%s'" title voice)
+      (let ((status (call-process "edge-tts" nil nil nil"--write-media" path "--voice" voice "--text" text)))
+        (if (equal status 0)
+            (let ((attachment-link (format "[[attachment:%s]]" path)))
+              (if prefix
+                  (progn
+                    (insert (format "\n\n%s" attachment-link))
+                    (my-org/play-attached-mp3))
+                (kill-new attachment-link)
+                (message "Added the attachment link to the kill-ring")))
+          (when (file-exists-p path)
+            (delete-file path))
+          (error "edge-tts failed: %s" status))))))
+
+(use-package pdf-tools
+  :ensure)
+
+(use-package auctex
+  :ensure
+  :custom
+  (TeX-view-program-selection '((output-pdf "PDF Tools")))
+  :config
+  (add-hook 'LaTeX-mode-hook #'visual-line-mode))
