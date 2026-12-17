@@ -568,8 +568,6 @@
   (require 'org-id)
   (require 'org-attach)
   (require 'org-mouse)
-  (add-hook 'org-after-todo-state-change-hook #'my-org/revert-wont-do -10)
-  (add-hook 'org-after-refile-insert-hook #'my-org/format-buffer)
   (add-hook 'org-mode-hook #'visual-line-mode)
   (add-hook 'org-babel-after-execute-hook #'org-link-preview-refresh)
   (org-babel-do-load-languages 'org-babel-load-languages
@@ -589,12 +587,7 @@
               ("C-c l" . org-store-link)
               ("C-c o c p" . my-org-create-project)
               ("C-c o c a" . my-org-create-area)
-              ("C-c o c n" . my-org-create-notes))
-  :bind (:map org-mode-map
-              ("C-c o C-i" . org-id-get-create)
-              ("C-c o t" . my-org/touch-heading)
-              ("C-c o x" . my-org/complete-as-wont-do)
-              ("C-c o z" . my-org/archive-project)))
+              ("C-c o c n" . my-org-create-notes)))
 
 (defun my-org-require-at-heading ()
   (unless (org-at-heading-p) (user-error "The cursor must be at a heading")))
@@ -611,26 +604,6 @@
 
 (defun my-org-now-timestamp ()
   (format-time-string "[%Y-%m-%d %a %H:%M]"))
-
-(defun my-org/complete-as-wont-do ()
-  (interactive)
-  (my-org-require-at-heading)
-  (when (not (string= (org-get-todo-state) "DONE"))
-    (let ((heading (org-get-heading t t t t)))
-      (org-todo 'done)
-      (org-edit-headline (format "+%s+" heading)))))
-
-(defun my-org/revert-wont-do ()
-  (ignore-errors
-    (when (not (string= org-state "DONE"))
-      (let ((heading (org-get-heading t t t t)))
-        (when-let ((heading-clean (when (string-match (rx string-start "+" (group (1+ anychar)) "+" string-end) heading)
-                                    (match-string 1 heading))))
-          (org-edit-headline heading-clean))))))
-
-(defun my-org/touch-heading ()
-  (interactive)
-  (org-set-property "CREATED_AT" (format-time-string "[%Y-%m-%d %a %H:%M]")))
 
 (defun my-org-template (name)
   (expand-file-name (concat "templates/" name ".txt") user-emacs-directory))
@@ -751,7 +724,7 @@
                 ((eq choice ?d) nil)))
         (message "Project created: %s" path)))))
 
-(defun my-org/archive-project ()
+(defun my-org-archive-project ()
   (interactive)
   (when (yes-or-no-p "Archive this project?")
     (my-org-goto-first-heading)
@@ -776,6 +749,9 @@
                                                                        (easysession-delete session-name)))
               ((my-easysession-exists-p session-name) (when (yes-or-no-p (format "Delete session '%s'?" session-name))
                                                         (easysession-delete session-name))))))))
+
+(with-eval-after-load 'org
+  (define-key org-mode-map (kbd "C-c o z") #'my-org-archive-project))
 
 (defun my-org-create-area ()
   (interactive)
@@ -893,8 +869,43 @@
   (org-map-entries (lambda () (ignore-errors (my-org-sort-entries))) "sort" 'file)
   (org-cycle-set-startup-visibility))
 
-(define-key org-mode-map (kbd "C-c o s") #'my-org-sort-entries)
-(define-key org-mode-map (kbd "C-c o f") #'my-org-format-buffer)
+(with-eval-after-load 'org
+  (define-key org-mode-map (kbd "C-c o s") #'my-org-sort-entries)
+  (define-key org-mode-map (kbd "C-c o f") #'my-org-format-buffer)
+
+  (add-hook 'org-after-refile-insert-hook #'my-org-format-buffer))
+
+(with-eval-after-load 'org
+  (define-key org-mode-map (kbd "C-c o C-i") #'org-id-get-create))
+
+(defun my-org-complete-as-wont-do ()
+  (interactive)
+  (my-org-require-at-heading)
+  (when (not (string= (org-get-todo-state) "DONE"))
+    (let ((heading (org-get-heading t t t t)))
+      (org-todo 'done)
+      (org-edit-headline (format "+%s+" heading)))))
+
+(defun my-org-revert-wont-do ()
+  (ignore-errors
+    (when (not (string= org-state "DONE"))
+      (let ((heading (org-get-heading t t t t)))
+        (when-let ((heading-clean (when (string-match (rx string-start "+" (group (1+ anychar)) "+" string-end) heading)
+                                    (match-string 1 heading))))
+          (org-edit-headline heading-clean))))))
+
+
+(with-eval-after-load 'org
+  (define-key org-mode-map (kbd "C-c o x") #'my-org-complete-as-wont-do)
+  
+  (add-hook 'org-after-todo-state-change-hook #'my-org-revert-wont-do -10))
+
+(defun my-org-touch-heading ()
+  (interactive)
+  (org-set-property "CREATED_AT" (my-org-now-timestamp)))
+
+(with-eval-after-load 'org
+  (define-key org-mode-map (kbd "C-c o t") #'my-org-touch-heading))
 
 (defun my-org-remove-prio-when-done ()
   (ignore-errors
