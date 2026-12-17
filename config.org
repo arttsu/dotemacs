@@ -102,7 +102,7 @@ Don't create lockfiles and backups (I rely on [[id:181a2731-3ec1-40fb-9b8a-319ce
   (setq make-backup-files nil)
 #+end_src
 
-Enable buffer auto-revert:
+Enable buffer auto-revert. Especially important for my org files as I edit them on multiple machines.
 
 #+begin_src elisp
   (setq global-auto-revert-non-file-buffers t)
