@@ -292,7 +292,7 @@ Easier binding for "pop mark":
     "<right>" #'tab-bar-history-forward)
 #+end_src
 *** Command to find the next file in the same directory
-Implementation inspired by [[https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-goes-to-the-next-file-of-the-current-directory][this answer on Stack Exchange]].
+Implementation inspired by [[https://emacs.stackexchange.com/a/12164][this answer on Stack Exchange]].
 
 #+begin_src elisp
   (defun my-find-next-file-cycle (&optional backward)
