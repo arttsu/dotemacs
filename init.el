@@ -125,6 +125,9 @@
 
 (fset 'yes-or-no-p 'y-or-n-p)
 
+(setq split-width-threshold 160)
+(setq split-height-threshold nil)
+
 (tab-bar-mode +1)
 (tab-bar-history-mode +1)
 
@@ -134,13 +137,6 @@
   :repeat t
   "<left>" #'tab-bar-history-back
   "<right>" #'tab-bar-history-forward)
-
-(use-package savehist
-  :config
-  (savehist-mode))
-
-(setq split-width-threshold 160)
-(setq split-height-threshold nil)
 
 (defun my-find-next-file-cycle (&optional backward)
   (unless buffer-file-name
@@ -170,6 +166,10 @@
   :repeat t
   "]" #'my-find-next-file
   "[" #'my-find-previous-file)
+
+(use-package savehist
+  :config
+  (savehist-mode))
 
 (defun my-emacs/pop-mark ()
   (interactive)

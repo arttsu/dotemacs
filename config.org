@@ -253,8 +253,13 @@ Confirm w/ 'y' or 'n' instead of 'yes' or 'no':
   (fset 'yes-or-no-p 'y-or-n-p)
 #+end_src
 ** Navigation and workspaces
-Enable tab bar:
+Adjust window splitting behavior:
 
+#+begin_src elisp
+  (setq split-width-threshold 160)
+  (setq split-height-threshold nil)
+#+end_src
+*** Tab bar
 #+begin_src elisp
   (tab-bar-mode +1)
   (tab-bar-history-mode +1)
@@ -266,23 +271,8 @@ Enable tab bar:
     "<left>" #'tab-bar-history-back
     "<right>" #'tab-bar-history-forward)
 #+end_src
-** UI
-*** Enable history saving
-Used for completion.
-
-#+begin_src elisp
-  (use-package savehist
-    :config
-    (savehist-mode))
-#+end_src
-*** Tab bar
-*** Window splitting
-#+begin_src elisp
-  (setq split-width-threshold 160)
-  (setq split-height-threshold nil)
-#+end_src
-*** command: Find next file
-https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-goes-to-the-next-file-of-the-current-directory
+*** Command to find the next file in the same directory
+Implementation inspired by [[https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-goes-to-the-next-file-of-the-current-directory][this answer on Stack Exchange]].
 
 #+begin_src elisp
   (defun my-find-next-file-cycle (&optional backward)
@@ -313,6 +303,15 @@ https://emacs.stackexchange.com/questions/12153/does-some-command-exist-which-go
     :repeat t
     "]" #'my-find-next-file
     "[" #'my-find-previous-file)
+#+end_src
+* UI
+*** Enable history saving
+Used for completion.
+
+#+begin_src elisp
+  (use-package savehist
+    :config
+    (savehist-mode))
 #+end_src
 *** command: Pop mark
 #+begin_src elisp
