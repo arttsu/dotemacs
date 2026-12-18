@@ -30,6 +30,7 @@
   (s-replace-regexp (rx string-start (= 8 digit) (? (or "-" "T")) (= 6 digit) "-") "" s))
 
 (defun my-slug-truncate (s maxlen)
+  (require 'slug)
   (thread-first s (truncate-string-to-width maxlen) slug-r-trim-dash))
 
 (setq custom-file my-custom-file)
