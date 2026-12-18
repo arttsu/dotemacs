@@ -438,7 +438,7 @@ Command to reset the current session (also applies when creating a new session):
 
   (define-key global-map (kbd "<f12> x") #'my-easysession-reset)
 #+end_src
-* UI
+** UI
 *** Enable history saving
 Used for completion.
 
