@@ -125,19 +125,19 @@
 
 (fset 'yes-or-no-p 'y-or-n-p)
 
-(use-package savehist
-  :config
-  (savehist-mode))
-
 (tab-bar-mode +1)
 (tab-bar-history-mode +1)
 
 (define-key global-map (kbd "C-M-<return>") #'tab-bar-switch-to-tab)
 
-(defvar-keymap tab-bar-history-repeat-map
+(defvar-keymap my-tab-bar-history-repeat-map
   :repeat t
   "<left>" #'tab-bar-history-back
   "<right>" #'tab-bar-history-forward)
+
+(use-package savehist
+  :config
+  (savehist-mode))
 
 (setq split-width-threshold 160)
 (setq split-height-threshold nil)

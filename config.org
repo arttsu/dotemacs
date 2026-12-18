@@ -252,6 +252,20 @@ Confirm w/ 'y' or 'n' instead of 'yes' or 'no':
 #+begin_src elisp
   (fset 'yes-or-no-p 'y-or-n-p)
 #+end_src
+** Navigation and workspaces
+Enable tab bar:
+
+#+begin_src elisp
+  (tab-bar-mode +1)
+  (tab-bar-history-mode +1)
+
+  (define-key global-map (kbd "C-M-<return>") #'tab-bar-switch-to-tab)
+
+  (defvar-keymap my-tab-bar-history-repeat-map
+    :repeat t
+    "<left>" #'tab-bar-history-back
+    "<right>" #'tab-bar-history-forward)
+#+end_src
 ** UI
 *** Enable history saving
 Used for completion.
@@ -262,17 +276,6 @@ Used for completion.
     (savehist-mode))
 #+end_src
 *** Tab bar
-#+begin_src elisp
-  (tab-bar-mode +1)
-  (tab-bar-history-mode +1)
-
-  (define-key global-map (kbd "C-M-<return>") #'tab-bar-switch-to-tab)
-
-  (defvar-keymap tab-bar-history-repeat-map
-    :repeat t
-    "<left>" #'tab-bar-history-back
-    "<right>" #'tab-bar-history-forward)
-#+end_src
 *** Window splitting
 #+begin_src elisp
   (setq split-width-threshold 160)
