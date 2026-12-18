@@ -74,12 +74,12 @@
       (setq exec-path-from-shell-variables (append exec-path-from-shell-variables my-exec-path-from-shell-local-variables)))
     (exec-path-from-shell-initialize)))
 
-(when (and (bound-and-true-p my-emacs/font) (bound-and-true-p my-emacs/font-height))
-  (set-face-attribute 'default nil :font my-emacs/font :height my-emacs/font-height)
-  (set-frame-font my-emacs/font nil t))
+(when (and (bound-and-true-p my-font) (bound-and-true-p my-font-height))
+  (set-face-attribute 'default nil :font my-font :height my-font-height)
+  (set-frame-font my-font nil t))
 
-(when (bound-and-true-p my-emacs/emoji-font)
-  (set-fontset-font t 'unicode my-emacs/emoji-font nil 'append))
+(when (bound-and-true-p my-emoji-font)
+  (set-fontset-font t 'unicode my-emoji-font nil 'append))
 
 (use-package modus-themes
   :ensure
@@ -94,21 +94,21 @@
                            (t . (extrabold))))
   (modus-themes-variable-pitch-ui t))
 
-(defun my-modus-themes/load-default ()
-  (when (bound-and-true-p my-modus-themes/default)
-    (modus-themes-load-theme my-modus-themes/default)))
+(defun my-modus-themes-load-default ()
+  (when (bound-and-true-p my-modus-themes-default)
+    (modus-themes-load-theme my-modus-themes-default)))
 
-(add-hook 'elpaca-after-init-hook #'my-modus-themes/load-default)
+(add-hook 'elpaca-after-init-hook #'my-modus-themes-load-default)
 
-(defun my-modus-themes/toggle ()
+(defun my-modus-themes-toggle ()
   (interactive)
-  (when (and (bound-and-true-p my-modus-themes/default) (bound-and-true-p my-modus-themes/other))
-    (let ((theme (if (eq (modus-themes-get-current-theme) my-modus-themes/default)
-                     my-modus-themes/other
-                   my-modus-themes/default)))
+  (when (and (bound-and-true-p my-modus-themes-default) (bound-and-true-p my-modus-themes-other))
+    (let ((theme (if (eq (modus-themes-get-current-theme) my-modus-themes-default)
+                     my-modus-themes-other
+                   my-modus-themes-default)))
       (modus-themes-load-theme theme))))
 
-(define-key global-map (kbd "<f9> t") #'my-modus-themes/toggle)
+(define-key global-map (kbd "<f9> t") #'my-modus-themes-toggle)
 
 (setq inhibit-startup-message t)
 (setq initial-major-mode 'text-mode)
@@ -529,11 +529,11 @@
               ("M-g ;" . iy-go-to-or-up-to-continue)
               ("M-g ," . iy-go-to-or-up-to-continue-backward)))
 
-(when my-jinx/languages
+(when my-jinx-languages
   (use-package jinx
     :ensure
     :custom
-    (jinx-languages my-jinx/languages)
+    (jinx-languages my-jinx-languages)
     :hook
     (emacs-startup . global-jinx-mode)
     :bind (:map global-map
@@ -1047,7 +1047,7 @@
 (use-package just-mode
   :ensure)
 
-(when my-vterm/flag
+(when my-enable-vterm
   (use-package vterm
     :ensure
     :custom

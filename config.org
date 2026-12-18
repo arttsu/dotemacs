@@ -166,14 +166,15 @@ https://github.com/purcell/exec-path-from-shell
       (exec-path-from-shell-initialize)))
 #+end_src
 ** Appearance
-*** Set fonts
-#+begin_src elisp
-  (when (and (bound-and-true-p my-emacs/font) (bound-and-true-p my-emacs/font-height))
-    (set-face-attribute 'default nil :font my-emacs/font :height my-emacs/font-height)
-    (set-frame-font my-emacs/font nil t))
+Set fonts:
 
-  (when (bound-and-true-p my-emacs/emoji-font)
-    (set-fontset-font t 'unicode my-emacs/emoji-font nil 'append))
+#+begin_src elisp
+  (when (and (bound-and-true-p my-font) (bound-and-true-p my-font-height))
+    (set-face-attribute 'default nil :font my-font :height my-font-height)
+    (set-frame-font my-font nil t))
+
+  (when (bound-and-true-p my-emoji-font)
+    (set-fontset-font t 'unicode my-emoji-font nil 'append))
 #+end_src
 *** Modus Themes
 https://protesilaos.com/emacs/modus-themes
@@ -192,25 +193,29 @@ https://protesilaos.com/emacs/modus-themes
                              (t . (extrabold))))
     (modus-themes-variable-pitch-ui t))
 #+end_src
-**** Load the default theme on startup
-#+begin_src elisp
-  (defun my-modus-themes/load-default ()
-    (when (bound-and-true-p my-modus-themes/default)
-      (modus-themes-load-theme my-modus-themes/default)))
 
-  (add-hook 'elpaca-after-init-hook #'my-modus-themes/load-default)
-#+end_src
-**** Toggle theme
+Load the default theme on startup:
+
 #+begin_src elisp
-  (defun my-modus-themes/toggle ()
+  (defun my-modus-themes-load-default ()
+    (when (bound-and-true-p my-modus-themes-default)
+      (modus-themes-load-theme my-modus-themes-default)))
+
+  (add-hook 'elpaca-after-init-hook #'my-modus-themes-load-default)
+#+end_src
+
+Command to toggle theme:
+
+#+begin_src elisp
+  (defun my-modus-themes-toggle ()
     (interactive)
-    (when (and (bound-and-true-p my-modus-themes/default) (bound-and-true-p my-modus-themes/other))
-      (let ((theme (if (eq (modus-themes-get-current-theme) my-modus-themes/default)
-                       my-modus-themes/other
-                     my-modus-themes/default)))
+    (when (and (bound-and-true-p my-modus-themes-default) (bound-and-true-p my-modus-themes-other))
+      (let ((theme (if (eq (modus-themes-get-current-theme) my-modus-themes-default)
+                       my-modus-themes-other
+                     my-modus-themes-default)))
         (modus-themes-load-theme theme))))
 
-  (define-key global-map (kbd "<f9> t") #'my-modus-themes/toggle)
+  (define-key global-map (kbd "<f9> t") #'my-modus-themes-toggle)
 #+end_src
 ** UI
 *** Startup
@@ -775,11 +780,11 @@ https://github.com/arttsu/iy-go-to-char (forked from https://github.com/doitian/
 https://github.com/minad/jinx
 
 #+begin_src elisp
-  (when my-jinx/languages
+  (when my-jinx-languages
     (use-package jinx
       :ensure
       :custom
-      (jinx-languages my-jinx/languages)
+      (jinx-languages my-jinx-languages)
       :hook
       (emacs-startup . global-jinx-mode)
       :bind (:map global-map
@@ -1408,7 +1413,7 @@ https://github.com/leon-barrett/just-mode.el
 https://github.com/akermu/emacs-libvterm
 
 #+begin_src elisp
-  (when my-vterm/flag
+  (when my-enable-vterm
     (use-package vterm
       :ensure
       :custom
