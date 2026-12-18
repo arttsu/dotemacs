@@ -206,10 +206,6 @@
 (my-define-jump my-jump-to-config "C" (find-file (expand-file-name "config.org" user-emacs-directory)))
 (my-define-jump my-jump-to-messages "m" (switch-to-buffer "*Messages*"))
 
-(use-package savehist
-  :config
-  (savehist-mode))
-
 (use-package project
   :config
   (add-to-list 'project-switch-commands '(project-dired "Dired" "<return>") t))
@@ -238,15 +234,11 @@
   :init
   (add-hook 'emacs-startup-hook #'easysession-load-including-geometry 102)
   (add-hook 'emacs-startup-hook #'easysession-save-mode 103)
-  :hook
-  (easysession-new-session . my-easysession-do-reset)
   :bind (:map global-map
               ("<f12> <f12>" . easysession-switch-to)
               ("<f12> s" . easysession-save)
               ("<f12> k" . easysession-delete)
-              ("<f12> r" . easysession-rename)
-              ("<f12> x" . my-easysession-reset)
-              ("<f12> m" . my-easysession-switch-to-main)))
+              ("<f12> r" . easysession-rename)))
 
 (defun my-easysession-visible-buffer-list ()
   (let ((visible-buffers '()))
@@ -263,8 +255,11 @@
         (push buffer visible-buffers)))
     visible-buffers))
 
-(defun my-easysession-exists-p (name)
-  (file-exists-p (easysession-get-session-file-path name)))
+(defun my-easysession-switch-to-main ()
+  (interactive)
+  (easysession-switch-to "main"))
+
+(define-key global-map (kbd "<f12> m") #'my-easysession-switch-to-main)
 
 (defun my-easysession-do-reset ()
   (when (and (boundp 'tab-bar-mode) tab-bar-mode)
@@ -278,9 +273,14 @@
   (when (yes-or-no-p "Reset the current session?")
     (my-easysession-do-reset)))
 
-(defun my-easysession-switch-to-main ()
-  (interactive)
-  (easysession-switch-to "main"))
+(with-eval-after-load 'easysession
+  (add-hook 'easysession-new-session-hook #'my-easysession-do-reset))
+
+(define-key global-map (kbd "<f12> x") #'my-easysession-reset)
+
+(use-package savehist
+  :config
+  (savehist-mode))
 
 (use-package reverse-im
   :ensure
@@ -744,8 +744,8 @@
         (cond ((string= (easysession-get-session-name) session-name) (when (yes-or-no-p "Delete the session and switch to 'main'?")
                                                                        (easysession-switch-to-and-restore-geometry "main")
                                                                        (easysession-delete session-name)))
-              ((my-easysession-exists-p session-name) (when (yes-or-no-p (format "Delete session '%s'?" session-name))
-                                                        (easysession-delete session-name))))))))
+	      ((file-exists-p (easysession-get-session-file-path name)) (when (yes-or-no-p (format "Delete session '%s'?" session-name))
+									  (easysession-delete session-name))))))))
 
 (with-eval-after-load 'org
   (define-key org-mode-map (kbd "C-c o z") #'my-org-archive-project))
