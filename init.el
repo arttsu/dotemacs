@@ -125,8 +125,20 @@
 
 (fset 'yes-or-no-p 'y-or-n-p)
 
+(defun my-set-0-prefix-arg ()
+  (interactive)
+  (setq prefix-arg 0))
+
+(define-key global-map (kbd "<f5>") #'my-set-0-prefix-arg)
+
 (setq split-width-threshold 160)
 (setq split-height-threshold nil)
+
+(defun my-pop-mark ()
+  (interactive)
+  (set-mark-command '(4)))
+
+(define-key global-map (kbd "<f8>") #'my-pop-mark)
 
 (tab-bar-mode +1)
 (tab-bar-history-mode +1)
@@ -167,56 +179,36 @@
   "]" #'my-find-next-file
   "[" #'my-find-previous-file)
 
-(use-package savehist
-  :config
-  (savehist-mode))
-
-(defun my-emacs/pop-mark ()
-  (interactive)
-  (set-mark-command '(4)))
-
-(define-key global-map (kbd "<f8>") #'my-emacs/pop-mark)
-
-(defun my-emacs/set-0-prefix-arg ()
-  (interactive)
-  (setq prefix-arg 0))
-
-(define-key global-map (kbd "<f5>") #'my-emacs/set-0-prefix-arg)
-
-(defmacro my-emacs/define-jump (name key target)
+(defmacro my-define-jump (name key target)
   `(progn
      (defun ,name ()
        (interactive)
-       (let ((target ,target))
-         (cond
-          ((stringp target) (find-file target))
-          ((functionp target) (funcall target))
-          (t (error "Invalid jump target: %S" target)))))
+       ,(if (stringp target)
+	    `(find-file ,target)
+	  target))
      (define-key global-map (kbd ,(format "C-c j %s" key)) #',name)))
 
-(my-emacs/define-jump my-emacs/jump-home "h" "~/")
-(my-emacs/define-jump my-emacs/jump-to-documents "d" "~/Documents")
-(my-emacs/define-jump my-emacs/jump-to-downloads "D" "~/Downloads")
-(my-emacs/define-jump my-emacs/jump-to-lib "l" "~/lib")
-(my-emacs/define-jump my-emacs/jump-to-media "v" "~/media")
-(my-emacs/define-jump my-emacs/jump-to-my-media "V" "~/my-media")
-(my-emacs/define-jump my-emacs/jump-to-stash "s" "~/stash")
-(my-emacs/define-jump my-emacs/jump-to-org "o" "~/org")
-(my-emacs/define-jump my-emacs/jump-to-notes "n" "~/org/notes")
-(my-emacs/define-jump my-emacs/jump-to-projects "p" "~/org/agenda/projects")
-(my-emacs/define-jump my-emacs/jump-to-areas "a" "~/org/agenda/areas")
-(my-emacs/define-jump my-emacs/jump-to-inbox "i" "~/org/agenda/inbox.org")
-(my-emacs/define-jump my-emacs/jump-to-calendar "c" "~/org/agenda/calendar.org")
-(my-emacs/define-jump my-emacs/jump-to-scratch "x" #'scratch-buffer)
-(my-emacs/define-jump my-emacs/jump-to-emacs-directory "e"
-                      (lambda ()
-                        (find-file user-emacs-directory)))
-(my-emacs/define-jump my-emacs/jump-to-config "C"
-                      (lambda ()
-                        (find-file (expand-file-name "config.org" user-emacs-directory))))
-(my-emacs/define-jump my-emacs/jump-to-messages "m"
-                      (lambda ()
-                        (switch-to-buffer "*Messages*")))
+(my-define-jump my-jump-home "h" "~/")
+(my-define-jump my-jump-to-documents "d" "~/Documents")
+(my-define-jump my-jump-to-downloads "D" "~/Downloads")
+(my-define-jump my-jump-to-lib "l" "~/lib")
+(my-define-jump my-jump-to-media "v" "~/media")
+(my-define-jump my-jump-to-my-media "V" "~/my-media")
+(my-define-jump my-jump-to-stash "s" "~/stash")
+(my-define-jump my-jump-to-org "o" "~/org")
+(my-define-jump my-jump-to-notes "n" "~/org/notes")
+(my-define-jump my-jump-to-projects "p" "~/org/agenda/projects")
+(my-define-jump my-jump-to-areas "a" "~/org/agenda/areas")
+(my-define-jump my-jump-to-inbox "i" "~/org/agenda/inbox.org")
+(my-define-jump my-jump-to-calendar "c" "~/org/agenda/calendar.org")
+(my-define-jump my-jump-to-scratch "x" (scratch-buffer))
+(my-define-jump my-jump-to-emacs-directory "e" (find-file user-emacs-directory))
+(my-define-jump my-jump-to-config "C" (find-file (expand-file-name "config.org" user-emacs-directory)))
+(my-define-jump my-jump-to-messages "m" (switch-to-buffer "*Messages*"))
+
+(use-package savehist
+  :config
+  (savehist-mode))
 
 (use-package project
   :config
