@@ -270,7 +270,7 @@ Adjust window splitting behavior:
   (setq split-height-threshold nil)
 #+end_src
 
-Easier binding for "pop mark":
+Easier binding for popping a mark:
 
 #+begin_src elisp
   (defun my-pop-mark ()
@@ -419,8 +419,8 @@ Command to switch to the main session:
 
   (define-key global-map (kbd "<f12> m") #'my-easysession-switch-to-main)
 #+end_src
-**** Command to reset the current session
-Also applies when creating a new session.
+
+Command to reset the current session (also applies when creating a new session):
 
 #+begin_src elisp
   (defun my-easysession-do-reset ()
