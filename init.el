@@ -123,6 +123,8 @@
 
 (repeat-mode +1)
 
+(fset 'yes-or-no-p 'y-or-n-p)
+
 (use-package savehist
   :config
   (savehist-mode))
@@ -136,8 +138,6 @@
   :repeat t
   "<left>" #'tab-bar-history-back
   "<right>" #'tab-bar-history-forward)
-
-(fset 'yes-or-no-p 'y-or-n-p)
 
 (setq split-width-threshold 160)
 (setq split-height-threshold nil)

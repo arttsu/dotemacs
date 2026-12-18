@@ -217,28 +217,42 @@ Command to toggle theme:
 
   (define-key global-map (kbd "<f9> t") #'my-modus-themes-toggle)
 #+end_src
-** UI
-*** Startup
+** Interface and input
+Initial scratch buffer:
+
 #+begin_src elisp
   (setq inhibit-startup-message t)
   (setq initial-major-mode 'text-mode)
   (setq initial-scratch-message "✅ All systems go! 🚀🪐✨")
 #+end_src
-*** Disable unused UI elements
+
+Disable unused UI:
+
 #+begin_src elisp
   (scroll-bar-mode -1)
   (tool-bar-mode -1)
   (menu-bar-mode -1)
   (tooltip-mode -1)
 #+end_src
-*** Enable visible bell
+
+Enable visible bell:
+
 #+begin_src elisp
   (setq visible-bell t)
 #+end_src
-*** Enable repeat mode
+
+Enable repeat mode:
+
 #+begin_src elisp
   (repeat-mode +1)
 #+end_src
+
+Confirm w/ 'y' or 'n' instead of 'yes' or 'no':
+
+#+begin_src elisp
+  (fset 'yes-or-no-p 'y-or-n-p)
+#+end_src
+** UI
 *** Enable history saving
 Used for completion.
 
@@ -258,10 +272,6 @@ Used for completion.
     :repeat t
     "<left>" #'tab-bar-history-back
     "<right>" #'tab-bar-history-forward)
-#+end_src
-*** Confirm with 'y or n' instead of 'yes or no'
-#+begin_src elisp
-  (fset 'yes-or-no-p 'y-or-n-p)
 #+end_src
 *** Window splitting
 #+begin_src elisp
