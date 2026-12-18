@@ -132,7 +132,7 @@ Performance tuning (as per [[https://emacs-lsp.github.io/lsp-mode/page/performan
   (setq gc-cons-threshold (* 100 1024 1024))
   (setq gc-cons-percentage 0.2)
 #+end_src
-** Supersave
+*** Supersave
 :PROPERTIES:
 :ID:       181a2731-3ec1-40fb-9b8a-319ced3e7d79
 :END:
