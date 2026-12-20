@@ -260,6 +260,18 @@ Easier binding for setting 0 prefix argument:
 
   (define-key global-map (kbd "<f5>") #'my-set-0-prefix-arg)
 #+end_src
+*** Reverse Input Mode
+https://github.com/a13/reverse-im.el
+
+#+begin_src elisp
+  (use-package reverse-im
+    :ensure
+    :demand
+    :custom
+    (reverse-im-input-methods '("ukrainian-computer" "russian-computer"))
+    :config
+    (reverse-im-mode +1))
+#+end_src
 ** Navigation and workspaces
 Adjust window splitting behavior:
 
@@ -438,27 +450,6 @@ Command to reset the current session (also applies when creating a new session):
 
   (define-key global-map (kbd "<f12> x") #'my-easysession-reset)
 #+end_src
-** UI
-*** Enable history saving
-Used for completion.
-
-#+begin_src elisp
-  (use-package savehist
-    :config
-    (savehist-mode))
-#+end_src
-*** Reverse Input Mode
-https://github.com/a13/reverse-im.el
-
-#+begin_src elisp
-  (use-package reverse-im
-    :ensure
-    :demand
-    :custom
-    (reverse-im-input-methods '("ukrainian-computer" "russian-computer"))
-    :config
-    (reverse-im-mode +1))
-#+end_src
 *** Ace Window
 https://github.com/abo-abo/ace-window
 
@@ -474,6 +465,13 @@ https://github.com/abo-abo/ace-window
 
 Cleanup notes:
 - remove [[id:181a2731-3ec1-40fb-9b8a-319ced3e7d79][Supersave]] trigger
+** Completion and search
+Enable completion history:
+
+#+begin_src elisp
+  (savehist-mode +1)
+#+end_src
+** UI
 *** Pulsar
 https://protesilaos.com/emacs/pulsar
 

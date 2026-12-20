@@ -132,6 +132,14 @@
 
 (define-key global-map (kbd "<f5>") #'my-set-0-prefix-arg)
 
+(use-package reverse-im
+  :ensure
+  :demand
+  :custom
+  (reverse-im-input-methods '("ukrainian-computer" "russian-computer"))
+  :config
+  (reverse-im-mode +1))
+
 (setq split-width-threshold 160)
 (setq split-height-threshold nil)
 
@@ -279,18 +287,6 @@
 
 (define-key global-map (kbd "<f12> x") #'my-easysession-reset)
 
-(use-package savehist
-  :config
-  (savehist-mode))
-
-(use-package reverse-im
-  :ensure
-  :demand
-  :custom
-  (reverse-im-input-methods '("ukrainian-computer" "russian-computer"))
-  :config
-  (reverse-im-mode +1))
-
 (use-package ace-window
   :ensure
   :custom
@@ -298,6 +294,8 @@
   (aw-scope 'frame)
   :bind
   ("M-o" . ace-window))
+
+(savehist-mode +1)
 
 (use-package pulsar
   :ensure
