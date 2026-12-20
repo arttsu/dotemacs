@@ -724,6 +724,7 @@ https://github.com/Fuco1/smartparens
     (require 'smartparens-config)
     :hook
     (prog-mode . smartparens-mode)
+    (ledger-mode . smartparens-mode)
     :bind (:map smartparens-mode-map
                 ("C-<right>" . sp-forward-slurp-sexp)
                 ("C-<left>" . sp-backward-slurp-sexp)
@@ -741,15 +742,6 @@ https://github.com/Fuco1/smartparens
                 ("C-c p {" . sp-wrap-curly)
                 ("C-c p r" . sp-rewrap-sexp)))
 #+end_src
-*** Rainbow Delimiters
-https://github.com/Fanael/rainbow-delimiters
-
-#+begin_src elisp
-  (use-package rainbow-delimiters
-    :ensure
-    :hook
-    (prog-mode . rainbow-delimiters-mode))
-#+end_src
 *** Yasnippet
 https://github.com/joaotavora/yasnippet
 
@@ -758,25 +750,6 @@ https://github.com/joaotavora/yasnippet
     :ensure
     :config
     (yas-global-mode +1))
-#+end_src
-*** Crux
-https://github.com/bbatsov/crux
-
-#+begin_src elisp
-  (use-package crux
-    :ensure
-    :commands (crux-open-with)
-    :init
-    (with-eval-after-load 'dired
-      (define-key dired-mode-map (kbd "o") #'crux-open-with))
-    :bind (:map global-map
-                ("C-o" . crux-smart-open-line)
-                ("C-S-o" . crux-smart-open-line-above)
-                ("C-^" . crux-top-join-line)
-
-                ("C-M-; D" . crux-duplicate-and-comment-current-line-or-region)
-
-                ("C-x 4 !" . crux-delete-file-and-buffer)))
 #+end_src
 *** Whole Line or Region
 https://github.com/purcell/whole-line-or-region
@@ -830,6 +803,24 @@ https://github.com/minad/jinx
 
 Cleanup notes:
 - Remove from [[*Vertico][Vertico multiform categories]]
+** Misc
+*** Crux
+https://github.com/bbatsov/crux
+
+#+begin_src elisp
+  (use-package crux
+    :ensure
+    :commands (crux-open-with)
+    :init
+    (with-eval-after-load 'dired
+      (define-key dired-mode-map (kbd "o") #'crux-open-with))
+    :bind (:map global-map
+                ("C-o" . crux-smart-open-line)
+                ("C-S-o" . crux-smart-open-line-above)
+                ("C-^" . crux-top-join-line)
+                ("C-M-; D" . crux-duplicate-and-comment-current-line-or-region)
+                ("C-x 4 !" . crux-delete-file-and-buffer)))
+#+end_src
 ** Org
 #+begin_src elisp
   (defconst my-org/default-timestamp "[1900-01-01 Mon 00:00]")
@@ -1336,9 +1327,19 @@ https://github.com/yilkalargaw/org-auto-tangle
     :hook (org-mode . org-auto-tangle-mode))
 #+end_src
 ** Programming
-*** Line numbers
+Show line numbers:
+
 #+begin_src elisp
   (add-hook 'prog-mode-hook #'display-line-numbers-mode)
+#+end_src
+*** Rainbow Delimiters
+https://github.com/Fanael/rainbow-delimiters
+
+#+begin_src elisp
+  (use-package rainbow-delimiters
+    :ensure
+    :hook
+    (prog-mode . rainbow-delimiters-mode))
 #+end_src
 *** LSP
 https://github.com/emacs-lsp/lsp-mode

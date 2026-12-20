@@ -468,6 +468,7 @@
   (require 'smartparens-config)
   :hook
   (prog-mode . smartparens-mode)
+  (ledger-mode . smartparens-mode)
   :bind (:map smartparens-mode-map
               ("C-<right>" . sp-forward-slurp-sexp)
               ("C-<left>" . sp-backward-slurp-sexp)
@@ -485,30 +486,10 @@
               ("C-c p {" . sp-wrap-curly)
               ("C-c p r" . sp-rewrap-sexp)))
 
-(use-package rainbow-delimiters
-  :ensure
-  :hook
-  (prog-mode . rainbow-delimiters-mode))
-
 (use-package yasnippet
   :ensure
   :config
   (yas-global-mode +1))
-
-(use-package crux
-  :ensure
-  :commands (crux-open-with)
-  :init
-  (with-eval-after-load 'dired
-    (define-key dired-mode-map (kbd "o") #'crux-open-with))
-  :bind (:map global-map
-              ("C-o" . crux-smart-open-line)
-              ("C-S-o" . crux-smart-open-line-above)
-              ("C-^" . crux-top-join-line)
-
-              ("C-M-; D" . crux-duplicate-and-comment-current-line-or-region)
-
-              ("C-x 4 !" . crux-delete-file-and-buffer)))
 
 (use-package whole-line-or-region
   :ensure
@@ -542,6 +523,19 @@
     :bind (:map global-map
                 ("M-$" . jinx-correct)
                 ("C-M-$" . jinx-languages))))
+
+(use-package crux
+  :ensure
+  :commands (crux-open-with)
+  :init
+  (with-eval-after-load 'dired
+    (define-key dired-mode-map (kbd "o") #'crux-open-with))
+  :bind (:map global-map
+              ("C-o" . crux-smart-open-line)
+              ("C-S-o" . crux-smart-open-line-above)
+              ("C-^" . crux-top-join-line)
+              ("C-M-; D" . crux-duplicate-and-comment-current-line-or-region)
+              ("C-x 4 !" . crux-delete-file-and-buffer)))
 
 (defconst my-org/default-timestamp "[1900-01-01 Mon 00:00]")
 
@@ -986,6 +980,11 @@
   :hook (org-mode . org-auto-tangle-mode))
 
 (add-hook 'prog-mode-hook #'display-line-numbers-mode)
+
+(use-package rainbow-delimiters
+  :ensure
+  :hook
+  (prog-mode . rainbow-delimiters-mode))
 
 (use-package lsp-mode
   :ensure
