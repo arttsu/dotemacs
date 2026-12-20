@@ -158,12 +158,6 @@
 (setq split-width-threshold 160)
 (setq split-height-threshold nil)
 
-(defun my-pop-mark ()
-  (interactive)
-  (set-mark-command '(4)))
-
-(define-key global-map (kbd "<f8>") #'my-pop-mark)
-
 (tab-bar-mode +1)
 (tab-bar-history-mode +1)
 
@@ -312,6 +306,12 @@
 
 (use-package transpose-frame
   :ensure)
+
+(defun my-pop-mark ()
+  (interactive)
+  (set-mark-command '(4)))
+
+(define-key global-map (kbd "<f8>") #'my-pop-mark)
 
 (use-package avy
   :ensure

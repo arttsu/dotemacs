@@ -298,16 +298,6 @@ Adjust window splitting behavior:
   (setq split-width-threshold 160)
   (setq split-height-threshold nil)
 #+end_src
-
-Easier binding for popping a mark:
-
-#+begin_src elisp
-  (defun my-pop-mark ()
-    (interactive)
-    (set-mark-command '(4)))
-
-  (define-key global-map (kbd "<f8>") #'my-pop-mark)
-#+end_src
 *** Tab bar
 #+begin_src elisp
   (tab-bar-mode +1)
@@ -492,6 +482,16 @@ https://github.com/emacsorphanage/transpose-frame
       :ensure)
 #+end_src
 ** Movement
+Easier binding for popping a mark:
+
+#+begin_src elisp
+  (defun my-pop-mark ()
+    (interactive)
+    (set-mark-command '(4)))
+
+  (define-key global-map (kbd "<f8>") #'my-pop-mark)
+#+end_src
+
 *** Avy
 https://github.com/abo-abo/avy
 
@@ -666,7 +666,8 @@ Don't ask for confirmation for some of the "dangerous" commands:
 #+begin_src elisp
   (put 'erase-buffer 'disabled nil)
 #+end_src
-*** Save interprogram paste before kill
+Preserve clipboard content:
+
 #+begin_src elisp
   (setq save-interprogram-paste-before-kill t)
 #+end_src
