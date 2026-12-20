@@ -313,6 +313,44 @@
 (use-package transpose-frame
   :ensure)
 
+(use-package avy
+  :ensure
+  :custom
+  (avy-single-candidate-jump t)
+  :bind (:map global-map
+              ("C-;" . avy-goto-char-timer)
+              ("M-;" . avy-pop-mark)
+              ("M-g g" . avy-goto-line)
+              ("M-g G" . avy-goto-end-of-line)
+              ("M-g h" . avy-org-goto-heading-timer)
+              ("M-g s" . avy-goto-word-1)
+              ("C-M-; c" . avy-copy-line)
+              ("C-M-; C" . avy-copy-region)
+              ("C-M-; m" . avy-move-line)
+              ("C-M-; M" . avy-move-region)
+              ("C-M-; k" . avy-kill-whole-line)
+              ("C-M-; K" . avy-kill-region)
+              ("C-M-; s" . avy-kill-ring-save-whole-line)
+              ("C-M-; S" . avy-kill-ring-save-region))
+  :bind (:map isearch-mode-map
+              ("C-;" . avy-isearch)))
+
+(use-package link-hint
+  :ensure
+  :bind (:map global-map
+              ("C-c f" . link-hint-open-link)
+              ("C-c y" . link-hint-copy-link)))
+
+(use-package iy-go-to-char
+  :ensure (:host github :repo "arttsu/iy-go-to-char")
+  :bind (:map global-map
+              ("M-g f" . iy-go-to-char)
+              ("M-g F" . iy-go-to-char-backward)
+              ("M-g t" . iy-go-up-to-char)
+              ("M-g T" . iy-go-up-to-char-backward)
+              ("M-g ;" . iy-go-to-or-up-to-continue)
+              ("M-g ," . iy-go-to-or-up-to-continue-backward)))
+
 (savehist-mode +1)
 
 (use-package vertico
@@ -398,34 +436,6 @@
 
 (define-key global-map (kbd "M-s d o") #'my-rg-org-dir)
 (define-key global-map (kbd "M-s d s") #'my-rg-stash)
-
-(use-package avy
-  :ensure
-  :custom
-  (avy-single-candidate-jump t)
-  :bind (:map global-map
-              ("C-;" . avy-goto-char-timer)
-              ("M-;" . avy-pop-mark)
-              ("M-g g" . avy-goto-line)
-              ("M-g G" . avy-goto-end-of-line)
-              ("M-g h" . avy-org-goto-heading-timer)
-              ("M-g s" . avy-goto-word-1)
-              ("C-M-; c" . avy-copy-line)
-              ("C-M-; C" . avy-copy-region)
-              ("C-M-; m" . avy-move-line)
-              ("C-M-; M" . avy-move-region)
-              ("C-M-; k" . avy-kill-whole-line)
-              ("C-M-; K" . avy-kill-region)
-              ("C-M-; s" . avy-kill-ring-save-whole-line)
-              ("C-M-; S" . avy-kill-ring-save-region))
-  :bind (:map isearch-mode-map
-              ("C-;" . avy-isearch)))
-
-(use-package link-hint
-  :ensure
-  :bind (:map global-map
-              ("C-c f" . link-hint-open-link)
-              ("C-c y" . link-hint-copy-link)))
 
 (put 'erase-buffer 'disabled nil)
 
@@ -521,16 +531,6 @@
   :ensure
   :bind (:map global-map
               ("C-=" . er/expand-region)))
-
-(use-package iy-go-to-char
-  :ensure (:host github :repo "arttsu/iy-go-to-char")
-  :bind (:map global-map
-              ("M-g f" . iy-go-to-char)
-              ("M-g F" . iy-go-to-char-backward)
-              ("M-g t" . iy-go-up-to-char)
-              ("M-g T" . iy-go-up-to-char-backward)
-              ("M-g ;" . iy-go-to-or-up-to-continue)
-              ("M-g ," . iy-go-to-or-up-to-continue-backward)))
 
 (when my-jinx-languages
   (use-package jinx
