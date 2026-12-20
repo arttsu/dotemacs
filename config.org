@@ -545,7 +545,6 @@ https://github.com/minad/corfu
                 ("C-SPC" . corfu-insert-separator)
                 ("C-;" . corfu-quick-select)))
 #+end_src
-** UI
 *** Consult
 https://github.com/minad/consult
 
@@ -565,6 +564,7 @@ https://github.com/minad/consult
                 ("M-g i" . consult-imenu)
                 ("M-g I" . consult-imenu-multi)
                 ("M-g o" . consult-org-heading)
+  	      ("M-g O" . consult-outline)
                 ("M-g !" . consult-flymake)
                 ("M-s l" . consult-line)
                 ("M-s k" . consult-keep-lines)
@@ -576,6 +576,39 @@ https://github.com/minad/consult
 
 Cleanup notes:
 - Remove from [[*Vertico][Vertico multiform categories]]
+*** ripgrep
+https://github.com/dajva/rg.el
+
+#+begin_src elisp
+  (use-package rg
+    :ensure
+    :bind (:map global-map
+                ("M-s R" . rg-menu)
+                ("C-x p g" . rg-dwim-project-dir)
+                ("C-x p G" . rg-project)))
+#+end_src
+**** Ripgrep specific directories
+TODO: Macro
+
+#+begin_src elisp
+  (defun my-rg-org-dir (arg)
+    (interactive "P")
+    (require 'rg)
+    (let ((query (read-string "Query: ")))
+      (if arg
+          (rg-run query "everything" my-org-dir nil nil '("--no-ignore"))
+        (rg query "*.org" my-org-dir))))
+
+  (defun my-rg-stash ()
+    (interactive)
+    (require 'rg)
+    (let ((query (read-string "Query: ")))
+      (rg-run query "everything" "~/stash" nil nil '("--no-ignore"))))
+
+  (define-key global-map (kbd "M-s d o") #'my-rg-org-dir)
+  (define-key global-map (kbd "M-s d s") #'my-rg-stash)
+#+end_src
+** UI
 *** Avy
 https://github.com/abo-abo/avy
 
@@ -611,27 +644,6 @@ https://github.com/noctuid/link-hint.el
     :bind (:map global-map
                 ("C-c f" . link-hint-open-link)
                 ("C-c y" . link-hint-copy-link)))
-#+end_src
-*** ripgrep
-https://github.com/dajva/rg.el
-
-#+begin_src elisp
-  (use-package rg
-    :ensure
-    :bind (:map global-map
-                ("M-s R" . rg-menu)
-                ("C-x p g" . rg-dwim-project-dir)
-                ("C-x p G" . rg-project)
-  	      ("M-s d o" . my-rg-org-dir)))
-#+end_src
-**** Ripgrep org directory
-#+begin_src elisp
-  (defun my-rg-org-dir (arg)
-    (interactive "P")
-    (let ((query (read-string "Query: ")))
-      (if arg
-          (rg-run query "everything" my-org-dir nil nil '("--no-ignore"))
-        (rg query "*.org" my-org-dir))))
 #+end_src
 ** Editing
 Don't ask for confirmation for some of the "dangerous" commands:

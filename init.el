@@ -366,6 +366,7 @@
               ("M-g i" . consult-imenu)
               ("M-g I" . consult-imenu-multi)
               ("M-g o" . consult-org-heading)
+	      ("M-g O" . consult-outline)
               ("M-g !" . consult-flymake)
               ("M-s l" . consult-line)
               ("M-s k" . consult-keep-lines)
@@ -373,6 +374,30 @@
               ("M-s r" . consult-ripgrep))
   :bind (:map isearch-mode-map
               ("M-l" . consult-line)))
+
+(use-package rg
+  :ensure
+  :bind (:map global-map
+              ("M-s R" . rg-menu)
+              ("C-x p g" . rg-dwim-project-dir)
+              ("C-x p G" . rg-project)))
+
+(defun my-rg-org-dir (arg)
+  (interactive "P")
+  (require 'rg)
+  (let ((query (read-string "Query: ")))
+    (if arg
+        (rg-run query "everything" my-org-dir nil nil '("--no-ignore"))
+      (rg query "*.org" my-org-dir))))
+
+(defun my-rg-stash ()
+  (interactive)
+  (require 'rg)
+  (let ((query (read-string "Query: ")))
+    (rg-run query "everything" "~/stash" nil nil '("--no-ignore"))))
+
+(define-key global-map (kbd "M-s d o") #'my-rg-org-dir)
+(define-key global-map (kbd "M-s d s") #'my-rg-stash)
 
 (use-package avy
   :ensure
@@ -401,21 +426,6 @@
   :bind (:map global-map
               ("C-c f" . link-hint-open-link)
               ("C-c y" . link-hint-copy-link)))
-
-(use-package rg
-  :ensure
-  :bind (:map global-map
-              ("M-s R" . rg-menu)
-              ("C-x p g" . rg-dwim-project-dir)
-              ("C-x p G" . rg-project)
-	      ("M-s d o" . my-rg-org-dir)))
-
-(defun my-rg-org-dir (arg)
-  (interactive "P")
-  (let ((query (read-string "Query: ")))
-    (if arg
-        (rg-run query "everything" my-org-dir nil nil '("--no-ignore"))
-      (rg query "*.org" my-org-dir))))
 
 (put 'erase-buffer 'disabled nil)
 
