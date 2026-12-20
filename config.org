@@ -661,50 +661,56 @@ TODO: Macro
 #+end_src
 ** UI
 ** Editing
-Don't ask for confirmation for some of the "dangerous" commands:
-
-#+begin_src elisp
-  (put 'erase-buffer 'disabled nil)
-#+end_src
 Preserve clipboard content:
 
 #+begin_src elisp
   (setq save-interprogram-paste-before-kill t)
 #+end_src
-*** Tabs
+
+Tabs:
+
 #+begin_src elisp
   (setq indent-tabs-mode nil)
   (setq tab-width 4)
 #+end_src
-*** Require final newline
+
+Automatically add a newline at the end of file on save:
+
 #+begin_src elisp
   (setq require-final-newline t)
 #+end_src
-*** Subword mode
+
+Make commands like =forward-word= treat strings like =HelloWorld= as multiple words:
+
 #+begin_src elisp
   (global-subword-mode +1)    
 #+end_src
-*** Delete selection mode
+
+Typing when a region is active overwrites it:
+
 #+begin_src elisp
   (delete-selection-mode +1)
 #+end_src
-*** binding: Zap to char
+
+Bind useful commands:
+
 #+begin_src elisp
   (define-key global-map (kbd "M-z") #'zap-up-to-char)
   (define-key global-map (kbd "M-Z") #'zap-to-char)
-#+end_src
-*** binding: Duplicate DWIM
-#+begin_src elisp
+
   (define-key global-map (kbd "C-M-; d") #'duplicate-dwim)
-#+end_src
-*** binding: Erase buffer
-#+begin_src elisp
+
   (define-key global-map (kbd "C-c d h") #'erase-buffer)
-#+end_src
-*** binding: Forward to word
-#+begin_src elisp
+
   (define-key global-map (kbd "M-g w") #'forward-to-word)
   (define-key global-map (kbd "M-g W") #'backward-to-word)
+
+#+end_src
+
+Don't ask for confirmation for some of the "dangerous" commands:
+
+#+begin_src elisp
+  (put 'erase-buffer 'disabled nil)
 #+end_src
 *** Smartparens
 https://github.com/Fuco1/smartparens

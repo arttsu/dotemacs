@@ -437,8 +437,6 @@
 (define-key global-map (kbd "M-s d o") #'my-rg-org-dir)
 (define-key global-map (kbd "M-s d s") #'my-rg-stash)
 
-(put 'erase-buffer 'disabled nil)
-
 (setq save-interprogram-paste-before-kill t)
 
 (setq indent-tabs-mode nil)
@@ -459,6 +457,8 @@
 
 (define-key global-map (kbd "M-g w") #'forward-to-word)
 (define-key global-map (kbd "M-g W") #'backward-to-word)
+
+(put 'erase-buffer 'disabled nil)
 
 (use-package smartparens
   :ensure
