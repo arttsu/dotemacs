@@ -215,6 +215,25 @@ Command to toggle theme:
 
   (define-key global-map (kbd "<f9> t") #'my-modus-themes-toggle)
 #+end_src
+*** Pulsar
+https://protesilaos.com/emacs/pulsar
+
+#+begin_src elisp
+  (use-package pulsar
+    :ensure
+    :demand
+    :custom
+    (pulsar-delay 0.055)
+    (pulsar-iterations 10)
+    (pulsar-face 'pulsar-green)
+    (pulsar-region-face 'pulsar-yellow)
+    (pulsar-highlight-face 'pulsar-magenta)
+    :config
+    (pulsar-global-mode +1)
+    :bind (:map global-map
+                ("C-x l" . pulsar-pulse-line)
+                ("C-x L" . pulsar-highlight-temporarily)))
+#+end_src
 ** Interface and input
 Initial scratch buffer:
 
@@ -465,38 +484,18 @@ https://github.com/abo-abo/ace-window
 
 Cleanup notes:
 - remove [[id:181a2731-3ec1-40fb-9b8a-319ced3e7d79][Supersave]] trigger
-** Completion and search
-Enable completion history:
-
-#+begin_src elisp
-  (savehist-mode +1)
-#+end_src
-** UI
-*** Pulsar
-https://protesilaos.com/emacs/pulsar
-
-#+begin_src elisp
-  (use-package pulsar
-    :ensure
-    :demand
-    :custom
-    (pulsar-delay 0.055)
-    (pulsar-iterations 10)
-    (pulsar-face 'pulsar-green)
-    (pulsar-region-face 'pulsar-yellow)
-    (pulsar-highlight-face 'pulsar-magenta)
-    :config
-    (pulsar-global-mode +1)
-    :bind (:map global-map
-                ("C-x l" . pulsar-pulse-line)
-                ("C-x L" . pulsar-highlight-temporarily)))
-#+end_src
 *** Transpose Frame
 https://github.com/emacsorphanage/transpose-frame
 
 #+begin_src elisp
     (use-package transpose-frame
       :ensure)
+#+end_src
+** Completion and search
+Enable completion history:
+
+#+begin_src elisp
+  (savehist-mode +1)
 #+end_src
 *** Vertico
 https://github.com/minad/vertico
@@ -546,6 +545,7 @@ https://github.com/minad/corfu
                 ("C-SPC" . corfu-insert-separator)
                 ("C-;" . corfu-quick-select)))
 #+end_src
+** UI
 *** Consult
 https://github.com/minad/consult
 
@@ -573,6 +573,9 @@ https://github.com/minad/consult
     :bind (:map isearch-mode-map
                 ("M-l" . consult-line)))
 #+end_src
+
+Cleanup notes:
+- Remove from [[*Vertico][Vertico multiform categories]]
 *** Avy
 https://github.com/abo-abo/avy
 
@@ -804,6 +807,9 @@ https://github.com/minad/jinx
                   ("M-$" . jinx-correct)
                   ("C-M-$" . jinx-languages))))
 #+end_src
+
+Cleanup notes:
+- Remove from [[*Vertico][Vertico multiform categories]]
 ** Org
 #+begin_src elisp
   (defconst my-org/default-timestamp "[1900-01-01 Mon 00:00]")

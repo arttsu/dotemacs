@@ -111,6 +111,21 @@
 
 (define-key global-map (kbd "<f9> t") #'my-modus-themes-toggle)
 
+(use-package pulsar
+  :ensure
+  :demand
+  :custom
+  (pulsar-delay 0.055)
+  (pulsar-iterations 10)
+  (pulsar-face 'pulsar-green)
+  (pulsar-region-face 'pulsar-yellow)
+  (pulsar-highlight-face 'pulsar-magenta)
+  :config
+  (pulsar-global-mode +1)
+  :bind (:map global-map
+              ("C-x l" . pulsar-pulse-line)
+              ("C-x L" . pulsar-highlight-temporarily)))
+
 (setq inhibit-startup-message t)
 (setq initial-major-mode 'text-mode)
 (setq initial-scratch-message "✅ All systems go! 🚀🪐✨")
@@ -295,25 +310,10 @@
   :bind
   ("M-o" . ace-window))
 
-(savehist-mode +1)
-
-(use-package pulsar
-  :ensure
-  :demand
-  :custom
-  (pulsar-delay 0.055)
-  (pulsar-iterations 10)
-  (pulsar-face 'pulsar-green)
-  (pulsar-region-face 'pulsar-yellow)
-  (pulsar-highlight-face 'pulsar-magenta)
-  :config
-  (pulsar-global-mode +1)
-  :bind (:map global-map
-              ("C-x l" . pulsar-pulse-line)
-              ("C-x L" . pulsar-highlight-temporarily)))
-
 (use-package transpose-frame
   :ensure)
+
+(savehist-mode +1)
 
 (use-package vertico
   :ensure
