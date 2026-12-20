@@ -419,6 +419,8 @@
         (rg-run query "everything" my-org-dir nil nil '("--no-ignore"))
       (rg query "*.org" my-org-dir))))
 
+(put 'erase-buffer 'disabled nil)
+
 (setq save-interprogram-paste-before-kill t)
 
 (setq indent-tabs-mode nil)

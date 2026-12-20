@@ -633,6 +633,11 @@ https://github.com/dajva/rg.el
         (rg query "*.org" my-org-dir))))
 #+end_src
 ** Editing
+Don't ask for confirmation for some of the "dangerous" commands:
+
+#+begin_src elisp
+  (put 'erase-buffer 'disabled nil)
+#+end_src
 *** Save interprogram paste before kill
 #+begin_src elisp
   (setq save-interprogram-paste-before-kill t)
