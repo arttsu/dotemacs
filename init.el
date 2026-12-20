@@ -979,6 +979,12 @@
   :ensure
   :hook (org-mode . org-auto-tangle-mode))
 
+(use-package toc-org
+  :ensure
+  :hook
+  (org-mode . toc-org-mode)
+  (markdown-mode . toc-org-mode))
+
 (add-hook 'prog-mode-hook #'display-line-numbers-mode)
 
 (use-package rainbow-delimiters

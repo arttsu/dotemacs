@@ -2,6 +2,89 @@
 #+PROPERTY: header-args:elisp :results silent :tangle init.el
 #+auto_tangle: t
 * Literate init.el
+** Table of contents  :TOC_3_gh:
+- [[#literate-initel][Literate init.el]]
+  - [[#file-header][File header]]
+  - [[#transitive-dependencies][Transitive dependencies]]
+    - [[#slug][Slug]]
+    - [[#unidecode][Unidecode]]
+  - [[#utils][Utils]]
+    - [[#system-type-predicates][System type predicates]]
+    - [[#slugs][Slugs]]
+  - [[#system][System]]
+    - [[#supersave][Supersave]]
+    - [[#macos-exec-path-from-shell][macOS: Exec Path From Shell]]
+  - [[#appearance][Appearance]]
+    - [[#modus-themes][Modus Themes]]
+    - [[#pulsar][Pulsar]]
+  - [[#interface-and-input][Interface and input]]
+    - [[#reverse-input-mode][Reverse Input Mode]]
+  - [[#navigation-and-workspaces][Navigation and workspaces]]
+    - [[#tab-bar][Tab bar]]
+    - [[#command-to-find-the-next-file-in-the-same-directory][Command to find the next file in the same directory]]
+    - [[#jumping-to-frequently-used-dirs-files-and-buffers][Jumping to frequently-used dirs, files, and buffers]]
+    - [[#project][Project]]
+    - [[#dired][Dired]]
+    - [[#easysession][Easysession]]
+    - [[#ace-window][Ace Window]]
+    - [[#transpose-frame][Transpose Frame]]
+  - [[#movement][Movement]]
+    - [[#avy][Avy]]
+    - [[#link-hint][Link Hint]]
+    - [[#go-to-char][Go to Char]]
+  - [[#completion-and-search][Completion and search]]
+    - [[#vertico][Vertico]]
+    - [[#orderless][Orderless]]
+    - [[#corfu][Corfu]]
+    - [[#consult][Consult]]
+    - [[#ripgrep][ripgrep]]
+  - [[#editing][Editing]]
+    - [[#smartparens][Smartparens]]
+    - [[#yasnippet][Yasnippet]]
+    - [[#whole-line-or-region][Whole Line or Region]]
+    - [[#multiple-cursors][Multiple Cursors]]
+    - [[#expand-region][Expand Region]]
+    - [[#jinx][Jinx]]
+  - [[#misc][Misc]]
+    - [[#crux][Crux]]
+  - [[#org][Org]]
+    - [[#utils-1][Utils]]
+    - [[#capturing][Capturing]]
+    - [[#agenda][Agenda]]
+    - [[#projects-areas-notes][Projects, areas, notes]]
+    - [[#refile-note][Refile note]]
+    - [[#store-file-link][Store file link]]
+    - [[#sort-entries--format-buffer][Sort entries & format buffer]]
+    - [[#operations-on-headings][Operations on headings]]
+    - [[#copy-src-block][Copy src block]]
+    - [[#org-modern][Org Modern]]
+    - [[#org-node][Org Node]]
+    - [[#org-auto-tangle][Org Auto Tangle]]
+    - [[#toc][TOC]]
+  - [[#programming][Programming]]
+    - [[#rainbow-delimiters][Rainbow Delimiters]]
+    - [[#lsp][LSP]]
+    - [[#emacs-lisp][Emacs Lisp]]
+    - [[#clojure][Clojure]]
+    - [[#scala][Scala]]
+    - [[#python][Python]]
+    - [[#fish][Fish]]
+    - [[#envrc][envrc]]
+    - [[#just][Just]]
+    - [[#vterm][Vterm]]
+    - [[#csv-mode][CSV mode]]
+    - [[#markdown-mode][Markdown Mode]]
+  - [[#integrations][Integrations]]
+    - [[#epa][EPA]]
+    - [[#magit][Magit]]
+    - [[#emms][EMMS]]
+    - [[#ledger][Ledger]]
+    - [[#gptel][GPTel]]
+    - [[#agent-shell][Agent Shell]]
+    - [[#gnuplot][Gnuplot]]
+    - [[#anki-editor][Anki Editor]]
+    - [[#auctex][AUCTeX]]
+
 ** File header
 #+begin_src elisp
   ;; -*- lexical-binding: t; -*-
@@ -1323,6 +1406,16 @@ https://github.com/yilkalargaw/org-auto-tangle
   (use-package org-auto-tangle
     :ensure
     :hook (org-mode . org-auto-tangle-mode))
+#+end_src
+*** TOC
+https://github.com/snosov1/toc-org
+
+#+begin_src elisp
+  (use-package toc-org
+    :ensure
+    :hook
+    (org-mode . toc-org-mode)
+    (markdown-mode . toc-org-mode))
 #+end_src
 ** Programming
 Show line numbers:
