@@ -151,7 +151,7 @@
   :ensure
   :demand
   :custom
-  (reverse-im-input-methods '("ukrainian-computer" "russian-computer"))
+  (reverse-im-input-methods '("russian-computer" "ukrainian-computer"))
   :config
   (reverse-im-mode +1))
 
