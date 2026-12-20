@@ -3,6 +3,9 @@
 #+auto_tangle: t
 * Literate init.el
 ** Table of contents  :TOC_3_gh:
+:PROPERTIES:
+:VISIBILITY: all
+:END:
 - [[#literate-initel][Literate init.el]]
   - [[#file-header][File header]]
   - [[#transitive-dependencies][Transitive dependencies]]
