@@ -491,7 +491,6 @@ Easier binding for popping a mark:
 
   (define-key global-map (kbd "<f8>") #'my-pop-mark)
 #+end_src
-
 *** Avy
 https://github.com/abo-abo/avy
 
@@ -659,7 +658,6 @@ TODO: Macro
   (define-key global-map (kbd "M-s d o") #'my-rg-org-dir)
   (define-key global-map (kbd "M-s d s") #'my-rg-stash)
 #+end_src
-** UI
 ** Editing
 Preserve clipboard content:
 
