@@ -554,8 +554,8 @@
   (org-attach-auto-tag nil)
   (org-attach-use-inheritance t)
   (org-agenda-hide-tags-regexp (rx (or "project" "area" "ATTACH")))
-  :init
-  (require 'org-capture)
+  ;; :init
+  ;; (require 'org-capture)
   :config
   (require 'org-attach)
   (require 'org-mouse)
@@ -576,7 +576,7 @@
   :bind (:map global-map
               ("C-c a" . org-agenda))
   :bind (:map org-mode-map
-	      ("C-c o C-i") . org-id-get-create))
+	      ("C-c o C-i" . org-id-get-create)))
 
 (defun my-org-require-at-heading ()
   (unless (org-at-heading-p) (user-error "The cursor must be at a heading")))
@@ -769,8 +769,8 @@
 (define-key global-map (kbd "C-c o c n") #'my-org-create-notes)
 
 (setq org-refile-targets '((org-agenda-files :tag . "refile")))
-(setq (org-refile-use-outline-path t))
-(setq (org-outline-path-complete-in-steps nil))
+(setq org-refile-use-outline-path t)
+(setq org-outline-path-complete-in-steps nil)
 
 (defun my-org-do-refile-note (refile-f)
   (let ((original-targets org-refile-targets))
@@ -986,10 +986,12 @@
 
 (use-package org-auto-tangle
   :ensure
+  :after org
   :hook (org-mode . org-auto-tangle-mode))
 
 (use-package toc-org
   :ensure
+  :after org
   :hook
   (org-mode . toc-org-mode)
   (markdown-mode . toc-org-mode))
@@ -1151,6 +1153,7 @@
 (when (executable-find "ledger")
   (use-package ledger-mode
     :ensure
+    :defer
     :custom
     (ledger-default-date-format "%Y-%m-%d")
     (ledger-post-amount-alignment-column 80)

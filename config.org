@@ -953,8 +953,8 @@ https://github.com/bbatsov/crux
     (org-attach-auto-tag nil)
     (org-attach-use-inheritance t)
     (org-agenda-hide-tags-regexp (rx (or "project" "area" "ATTACH")))
-    :init
-    (require 'org-capture)
+    ;; :init
+    ;; (require 'org-capture)
     :config
     (require 'org-attach)
     (require 'org-mouse)
@@ -975,7 +975,7 @@ https://github.com/bbatsov/crux
     :bind (:map global-map
                 ("C-c a" . org-agenda))
     :bind (:map org-mode-map
-  	      ("C-c o C-i") . org-id-get-create))
+  	      ("C-c o C-i" . org-id-get-create)))
 #+end_src
 *** Utils
 **** Require the cursor to be at a heading
@@ -1203,8 +1203,8 @@ In some cases I want a file-link instead of an ID-link though:
 **** Refiling settings
 #+begin_src elisp
   (setq org-refile-targets '((org-agenda-files :tag . "refile")))
-  (setq (org-refile-use-outline-path t))
-  (setq (org-outline-path-complete-in-steps nil))
+  (setq org-refile-use-outline-path t)
+  (setq org-outline-path-complete-in-steps nil)
 #+end_src
 **** Refiling a note
 #+begin_src elisp
@@ -1449,6 +1449,7 @@ https://github.com/yilkalargaw/org-auto-tangle
 #+begin_src elisp
   (use-package org-auto-tangle
     :ensure
+    :after org
     :hook (org-mode . org-auto-tangle-mode))
 #+end_src
 *** TOC
@@ -1457,6 +1458,7 @@ https://github.com/snosov1/toc-org
 #+begin_src elisp
   (use-package toc-org
     :ensure
+    :after org
     :hook
     (org-mode . toc-org-mode)
     (markdown-mode . toc-org-mode))
@@ -1705,6 +1707,7 @@ https://github.com/ledger/ledger-mode
   (when (executable-find "ledger")
     (use-package ledger-mode
       :ensure
+      :defer
       :custom
       (ledger-default-date-format "%Y-%m-%d")
       (ledger-post-amount-alignment-column 80)
