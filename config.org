@@ -17,14 +17,16 @@
   - [[#utils][Utils]]
     - [[#system-type-predicates][System type predicates]]
     - [[#slugs][Slugs]]
-      - [[#tests][Tests]]
   - [[#system][System]]
     - [[#supersave][Supersave]]
     - [[#macos-exec-path-from-shell][macOS: Exec Path From Shell]]
   - [[#appearance][Appearance]]
     - [[#modus-themes][Modus Themes]]
+      - [[#load-the-default-theme-on-startup][Load the default theme on startup]]
+      - [[#command-to-toggle-theme][Command to toggle theme]]
     - [[#pulsar][Pulsar]]
   - [[#interface-and-input][Interface and input]]
+    - [[#easier-binding-for-setting-0-prefix-argument][Easier binding for setting 0 prefix argument]]
     - [[#reverse-input-mode][Reverse Input Mode]]
   - [[#navigation-and-workspaces][Navigation and workspaces]]
     - [[#tab-bar][Tab bar]]
@@ -33,9 +35,12 @@
     - [[#project][Project]]
     - [[#dired][Dired]]
     - [[#easysession][Easysession]]
+      - [[#command-to-switch-to-the-main-session][Command to switch to the main session]]
+      - [[#command-to-reset-the-current-session][Command to reset the current session]]
     - [[#ace-window][Ace Window]]
     - [[#transpose-frame][Transpose Frame]]
   - [[#movement][Movement]]
+    - [[#easier-binding-for-popping-a-mark][Easier binding for popping a mark]]
     - [[#avy][Avy]]
     - [[#link-hint][Link Hint]]
     - [[#go-to-char][Go to Char]]
@@ -45,8 +50,9 @@
     - [[#corfu][Corfu]]
     - [[#consult][Consult]]
     - [[#ripgrep][ripgrep]]
-      - [[#ripgrep-specific-directories][Ripgrep specific directories]]
+      - [[#search-specific-directories][Search specific directories]]
   - [[#editing][Editing]]
+    - [[#dont-ask-for-confirmation-for-some-of-the-dangerous-commands][Don't ask for confirmation for some of the "dangerous" commands]]
     - [[#smartparens][Smartparens]]
     - [[#yasnippet][Yasnippet]]
     - [[#whole-line-or-region][Whole Line or Region]]
@@ -209,7 +215,9 @@ Dependencies:
     (require 'slug)
     (thread-first s (truncate-string-to-width maxlen) slug-r-trim-dash))
 #+end_src
-**** Tests
+
+Tests:
+
 #+begin_src elisp :tangle no
   (ert-deftest test-slugs-slugify ()
     (should (equal (my-slugify "Привет Мир! 🙌") "privet-mir")))
@@ -234,14 +242,16 @@ Dependencies:
 #+end_src
 ** System
 #+begin_src elisp
+  (setq custom-file my-custom-file)
+
+
   (setq epg-pinentry-mode 'loopback)
   (setq epa-file-encrypt-to (list my-email))
-#+end_src
 
-Set custom file:
 
-#+begin_src elisp
-  (setq custom-file my-custom-file)
+  (setq global-auto-revert-non-file-buffers t)
+
+  (global-auto-revert-mode +1)
 #+end_src
 
 Don't create lockfiles and backups (living dangerously 😅):
@@ -249,14 +259,6 @@ Don't create lockfiles and backups (living dangerously 😅):
 #+begin_src elisp
   (setq create-lockfiles nil)
   (setq make-backup-files nil)
-#+end_src
-
-Enable buffer auto-revert. Especially important for my org files as I edit them on multiple machines.
-
-#+begin_src elisp
-  (setq global-auto-revert-non-file-buffers t)
-
-  (global-auto-revert-mode +1)
 #+end_src
 
 On macOS, make right option modifier behave like AltGr, so that I can use EurKEY keyboard layout:
@@ -315,8 +317,6 @@ https://github.com/purcell/exec-path-from-shell
       (exec-path-from-shell-initialize)))
 #+end_src
 ** Appearance
-Set fonts:
-
 #+begin_src elisp
   (when (and (bound-and-true-p my-font) (bound-and-true-p my-font-height))
     (set-face-attribute 'default nil :font my-font :height my-font-height)
@@ -342,9 +342,7 @@ https://protesilaos.com/emacs/modus-themes
                              (t . (extrabold))))
     (modus-themes-variable-pitch-ui t))
 #+end_src
-
-Load the default theme on startup:
-
+**** Load the default theme on startup
 #+begin_src elisp
   (defun my-modus-themes-load-default ()
     (when (bound-and-true-p my-modus-themes-default)
@@ -352,9 +350,7 @@ Load the default theme on startup:
 
   (add-hook 'elpaca-after-init-hook #'my-modus-themes-load-default)
 #+end_src
-
-Command to toggle theme:
-
+**** Command to toggle theme
 #+begin_src elisp
   (defun my-modus-themes-toggle ()
     (interactive)
@@ -386,42 +382,23 @@ https://protesilaos.com/emacs/pulsar
                 ("C-x L" . pulsar-highlight-temporarily)))
 #+end_src
 ** Interface and input
-Initial scratch buffer:
-
 #+begin_src elisp
   (setq inhibit-startup-message t)
   (setq initial-major-mode 'text-mode)
   (setq initial-scratch-message "✅ All systems go! 🚀🪐✨")
-#+end_src
 
-Disable unused UI:
-
-#+begin_src elisp
   (scroll-bar-mode -1)
   (tool-bar-mode -1)
   (menu-bar-mode -1)
   (tooltip-mode -1)
-#+end_src
 
-Enable visible bell:
-
-#+begin_src elisp
   (setq visible-bell t)
-#+end_src
 
-Enable repeat mode:
-
-#+begin_src elisp
   (repeat-mode +1)
-#+end_src
 
-Confirm w/ 'y' or 'n' instead of 'yes' or 'no':
-
-#+begin_src elisp
   (fset 'yes-or-no-p 'y-or-n-p)
 #+end_src
-
-Easier binding for setting 0 prefix argument:
+*** Easier binding for setting 0 prefix argument
 
 #+begin_src elisp
   (defun my-set-0-prefix-arg ()
@@ -443,8 +420,6 @@ https://github.com/a13/reverse-im.el
     (reverse-im-mode +1))
 #+end_src
 ** Navigation and workspaces
-Adjust window splitting behavior:
-
 #+begin_src elisp
   (setq split-width-threshold 160)
   (setq split-height-threshold nil)
@@ -579,9 +554,7 @@ https://github.com/jamescherti/easysession.el
           (push buffer visible-buffers)))
       visible-buffers))
 #+end_src
-
-Command to switch to the main session:
-
+**** Command to switch to the main session
 #+begin_src elisp
   (defun my-easysession-switch-to-main ()
     (interactive)
@@ -589,8 +562,8 @@ Command to switch to the main session:
 
   (define-key global-map (kbd "<f12> m") #'my-easysession-switch-to-main)
 #+end_src
-
-Command to reset the current session (also applies when creating a new session):
+**** Command to reset the current session
+Also applies when creating a new session.
 
 #+begin_src elisp
   (defun my-easysession-do-reset ()
@@ -629,12 +602,11 @@ Cleanup notes:
 https://github.com/emacsorphanage/transpose-frame
 
 #+begin_src elisp
-    (use-package transpose-frame
-      :ensure)
+  (use-package transpose-frame
+    :ensure)
 #+end_src
 ** Movement
-Easier binding for popping a mark:
-
+*** Easier binding for popping a mark
 #+begin_src elisp
   (defun my-pop-mark ()
     (interactive)
@@ -693,8 +665,6 @@ https://github.com/arttsu/iy-go-to-char (forked from https://github.com/doitian/
                 ("M-g ," . iy-go-to-or-up-to-continue-backward)))
 #+end_src
 ** Completion and search
-Enable completion history:
-
 #+begin_src elisp
   (savehist-mode +1)
 #+end_src
@@ -788,7 +758,7 @@ https://github.com/dajva/rg.el
                 ("C-x p g" . rg-dwim-project-dir)
                 ("C-x p G" . rg-project)))
 #+end_src
-**** Ripgrep specific directories
+**** Search specific directories
 TODO: Macro
 
 #+begin_src elisp
@@ -810,40 +780,18 @@ TODO: Macro
   (define-key global-map (kbd "M-s d s") #'my-rg-stash)
 #+end_src
 ** Editing
-Preserve clipboard content:
-
 #+begin_src elisp
   (setq save-interprogram-paste-before-kill t)
-#+end_src
 
-Tabs:
-
-#+begin_src elisp
   (setq indent-tabs-mode nil)
   (setq tab-width 4)
-#+end_src
 
-Automatically add a newline at the end of file on save:
-
-#+begin_src elisp
   (setq require-final-newline t)
-#+end_src
 
-Make commands like =forward-word= treat strings like =HelloWorld= as multiple words:
-
-#+begin_src elisp
   (global-subword-mode +1)    
-#+end_src
 
-Typing when a region is active overwrites it:
-
-#+begin_src elisp
   (delete-selection-mode +1)
-#+end_src
 
-Bind useful commands:
-
-#+begin_src elisp
   (define-key global-map (kbd "M-z") #'zap-up-to-char)
   (define-key global-map (kbd "M-Z") #'zap-to-char)
 
@@ -855,9 +803,7 @@ Bind useful commands:
   (define-key global-map (kbd "M-g W") #'backward-to-word)
 
 #+end_src
-
-Don't ask for confirmation for some of the "dangerous" commands:
-
+*** Don't ask for confirmation for some of the "dangerous" commands
 #+begin_src elisp
   (put 'erase-buffer 'disabled nil)
 #+end_src

@@ -42,17 +42,19 @@
   (require 'slug)
   (thread-first s (truncate-string-to-width maxlen) slug-r-trim-dash))
 
+(setq custom-file my-custom-file)
+
+
 (setq epg-pinentry-mode 'loopback)
 (setq epa-file-encrypt-to (list my-email))
 
-(setq custom-file my-custom-file)
-
-(setq create-lockfiles nil)
-(setq make-backup-files nil)
 
 (setq global-auto-revert-non-file-buffers t)
 
 (global-auto-revert-mode +1)
+
+(setq create-lockfiles nil)
+(setq make-backup-files nil)
 
 (when (my-macos-p)
   (setq mac-right-option-modifier 'none))
@@ -456,7 +458,7 @@
 
 (setq require-final-newline t)
 
-(global-subword-mode +1)
+(global-subword-mode +1)    
 
 (delete-selection-mode +1)
 
