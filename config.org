@@ -26,7 +26,7 @@
     - [[#pulsar][Pulsar]]
   - [[#interface-and-input][Interface and input]]
     - [[#scratch-buffer][Scratch buffer]]
-    - [[#disable-ui][Disable UI]]
+    - [[#disabled-ui][Disabled UI]]
     - [[#visible-bell][Visible bell]]
     - [[#yes-or-no][Yes or no]]
     - [[#repeat-mode][Repeat mode]]
@@ -100,7 +100,7 @@
     - [[#envrc][envrc]]
     - [[#just][Just]]
     - [[#vterm][Vterm]]
-  - [[#documents-and-data][Documents and Data]]
+  - [[#documents-and-data][Documents and data]]
     - [[#markdown-mode][Markdown Mode]]
     - [[#csv-mode][CSV mode]]
     - [[#gnuplot][Gnuplot]]
@@ -284,7 +284,7 @@ https://protesilaos.com/emacs/modus-themes
                              (t . (extrabold))))
     (modus-themes-variable-pitch-ui t))
 #+end_src
-**** Load the default theme on startup
+**** Load default theme
 #+begin_src elisp
   (defun my-modus-themes-load-default ()
     (when (bound-and-true-p my-modus-themes-default)
@@ -292,7 +292,7 @@ https://protesilaos.com/emacs/modus-themes
 
   (add-hook 'elpaca-after-init-hook #'my-modus-themes-load-default)
 #+end_src
-**** Command to toggle theme
+**** Toggle theme
 #+begin_src elisp
   (defun my-modus-themes-toggle ()
     (interactive)
@@ -330,7 +330,7 @@ https://protesilaos.com/emacs/pulsar
   (setq initial-major-mode 'text-mode)
   (setq initial-scratch-message "✅ All systems go! 🚀🪐✨")
 #+end_src
-*** Disable UI
+*** Disabled UI
 #+begin_src elisp
   (scroll-bar-mode -1)
   (tool-bar-mode -1)
@@ -1645,7 +1645,7 @@ https://github.com/akermu/emacs-libvterm
 
     (define-key global-map (kbd "C-x p v") #'my-vterm-project))
 #+end_src
-** Documents and Data
+** Documents and data
 *** Markdown Mode
 https://github.com/jrblevin/markdown-mode
 
