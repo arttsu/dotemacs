@@ -33,30 +33,26 @@
   (require 'slug)
   (thread-first s (truncate-string-to-width maxlen) slug-r-trim-dash))
 
-(setq custom-file my-custom-file)
-
-
-(setq epg-pinentry-mode 'loopback)
-(setq epa-file-encrypt-to (list my-email))
-
+(setq create-lockfiles nil)
+(setq make-backup-files nil)
 
 (setq global-auto-revert-non-file-buffers t)
 
 (global-auto-revert-mode +1)
 
-(setq create-lockfiles nil)
-(setq make-backup-files nil)
+(setq epg-pinentry-mode 'loopback)
+(setq epa-file-encrypt-to (list my-email))
+
+(setq read-process-output-max (* 1024 1024))
+(setq process-adaptive-read-buffering nil)
+(setq gc-cons-threshold (* 100 1024 1024))
+(setq gc-cons-percentage 0.2)
 
 (when (my-macos-p)
   (setq mac-right-option-modifier 'none))
 
 (when (my-windows-p)
   (set-language-environment "UTF-8"))
-
-(setq read-process-output-max (* 1024 1024))
-(setq process-adaptive-read-buffering nil)
-(setq gc-cons-threshold (* 100 1024 1024))
-(setq gc-cons-percentage 0.2)
 
 (use-package super-save
   :ensure
@@ -142,9 +138,9 @@
 
 (setq visible-bell t)
 
-(repeat-mode +1)
-
 (fset 'yes-or-no-p 'y-or-n-p)
+
+(repeat-mode +1)
 
 (defun my-set-0-prefix-arg ()
   (interactive)

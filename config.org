@@ -12,36 +12,59 @@
     - [[#system-type][System type]]
     - [[#slugs][Slugs]]
   - [[#system][System]]
+    - [[#lockfiles-and-backups][Lockfiles and backups]]
+    - [[#auto-revert-buffers][Auto-revert buffers]]
+    - [[#encryption][Encryption]]
+    - [[#performance-tuning][Performance tuning]]
+    - [[#macos-option-modifier][macOS: Option modifier]]
+    - [[#windows-language-environment][Windows: Language environment]]
     - [[#supersave][Supersave]]
     - [[#macos-exec-path-from-shell][macOS: Exec Path From Shell]]
   - [[#appearance][Appearance]]
+    - [[#fonts][Fonts]]
     - [[#modus-themes][Modus Themes]]
     - [[#pulsar][Pulsar]]
   - [[#interface-and-input][Interface and input]]
-    - [[#easier-binding-for-setting-0-prefix-argument][Easier binding for setting 0 prefix argument]]
+    - [[#scratch-buffer][Scratch buffer]]
+    - [[#disable-ui][Disable UI]]
+    - [[#visible-bell][Visible bell]]
+    - [[#yes-or-no][Yes or no]]
+    - [[#repeat-mode][Repeat mode]]
+    - [[#0-prefix-argument][0 prefix argument]]
     - [[#reverse-input-mode][Reverse Input Mode]]
   - [[#navigation-and-workspaces][Navigation and workspaces]]
+    - [[#window-splitting][Window splitting]]
     - [[#tab-bar][Tab bar]]
-    - [[#command-to-find-the-next-file-in-the-same-directory][Command to find the next file in the same directory]]
-    - [[#jumping-to-frequently-used-dirs-files-and-buffers][Jumping to frequently-used dirs, files, and buffers]]
+    - [[#find-next-file][Find next file]]
+    - [[#jumping-to-dirs-files-and-buffers][Jumping to dirs, files, and buffers]]
     - [[#project][Project]]
     - [[#dired][Dired]]
     - [[#easysession][Easysession]]
     - [[#ace-window][Ace Window]]
     - [[#transpose-frame][Transpose Frame]]
   - [[#movement][Movement]]
-    - [[#easier-binding-for-popping-a-mark][Easier binding for popping a mark]]
+    - [[#global-subword-mode][Global subword mode]]
+    - [[#forward-to-word][Forward to word]]
+    - [[#pop-mark][Pop mark]]
     - [[#avy][Avy]]
     - [[#link-hint][Link Hint]]
     - [[#go-to-char][Go to Char]]
   - [[#completion-and-search][Completion and search]]
+    - [[#savehist-mode][Savehist mode]]
     - [[#vertico][Vertico]]
     - [[#orderless][Orderless]]
     - [[#corfu][Corfu]]
     - [[#consult][Consult]]
     - [[#ripgrep][ripgrep]]
   - [[#editing][Editing]]
-    - [[#dont-ask-for-confirmation-for-some-of-the-dangerous-commands][Don't ask for confirmation for some of the "dangerous" commands]]
+    - [[#clipboard][Clipboard]]
+    - [[#tabs][Tabs]]
+    - [[#final-newline][Final newline]]
+    - [[#delete-selection][Delete selection]]
+    - [[#zap-to-char][Zap to char]]
+    - [[#duplicate-dwim][Duplicate dwim]]
+    - [[#erase-buffer][Erase buffer]]
+    - [[#disabled-commands][Disabled commands]]
     - [[#smartparens][Smartparens]]
     - [[#yasnippet][Yasnippet]]
     - [[#whole-line-or-region][Whole Line or Region]]
@@ -155,47 +178,44 @@ Dependencies:
   (ert-run-tests-interactively "^test-slugs-")
 #+end_src
 ** System
-#+begin_src elisp
-  (setq custom-file my-custom-file)
-
-
-  (setq epg-pinentry-mode 'loopback)
-  (setq epa-file-encrypt-to (list my-email))
-
-
-  (setq global-auto-revert-non-file-buffers t)
-
-  (global-auto-revert-mode +1)
-#+end_src
-
-Don't create lockfiles and backups (living dangerously 😅):
-
+*** Lockfiles and backups
 #+begin_src elisp
   (setq create-lockfiles nil)
   (setq make-backup-files nil)
 #+end_src
-
-On macOS, make right option modifier behave like AltGr, so that I can use EurKEY keyboard layout:
-
+*** Auto-revert buffers
 #+begin_src elisp
-  (when (my-macos-p)
-    (setq mac-right-option-modifier 'none))
+  (setq global-auto-revert-non-file-buffers t)
+
+  (global-auto-revert-mode +1)
 #+end_src
-
-On Windows, set language environment to UTF-8. Don't remember the exact reason I added this. I think it was to have consistent line endings in files created on Windows and synced to macOS.
-
+*** Encryption
 #+begin_src elisp
-  (when (my-windows-p)
-    (set-language-environment "UTF-8"))
+  (setq epg-pinentry-mode 'loopback)
+  (setq epa-file-encrypt-to (list my-email))
 #+end_src
-
-Performance tuning (as per [[https://emacs-lsp.github.io/lsp-mode/page/performance/#performance][LSP Mode recommendations]]):
+*** Performance tuning
+Per [[https://emacs-lsp.github.io/lsp-mode/page/performance/#performance][LSP Mode recommendations]].
 
 #+begin_src elisp
   (setq read-process-output-max (* 1024 1024))
   (setq process-adaptive-read-buffering nil)
   (setq gc-cons-threshold (* 100 1024 1024))
   (setq gc-cons-percentage 0.2)
+#+end_src
+*** macOS: Option modifier
+Make right option modifier behave like AltGr, so that I can use EurKEY keyboard layout.
+
+#+begin_src elisp
+  (when (my-macos-p)
+    (setq mac-right-option-modifier 'none))
+#+end_src
+*** Windows: Language environment
+Set language environment to UTF-8. Don't remember the exact reason I added this. I think it was to have consistent line endings in files created on Windows and synced to macOS.
+
+#+begin_src elisp
+  (when (my-windows-p)
+    (set-language-environment "UTF-8"))
 #+end_src
 *** Supersave
 :PROPERTIES:
@@ -231,6 +251,7 @@ https://github.com/purcell/exec-path-from-shell
       (exec-path-from-shell-initialize)))
 #+end_src
 ** Appearance
+*** Fonts
 #+begin_src elisp
   (when (and (bound-and-true-p my-font) (bound-and-true-p my-font-height))
     (set-face-attribute 'default nil :font my-font :height my-font-height)
@@ -296,23 +317,33 @@ https://protesilaos.com/emacs/pulsar
                 ("C-x L" . pulsar-highlight-temporarily)))
 #+end_src
 ** Interface and input
+*** Scratch buffer
 #+begin_src elisp
   (setq inhibit-startup-message t)
   (setq initial-major-mode 'text-mode)
   (setq initial-scratch-message "✅ All systems go! 🚀🪐✨")
-
+#+end_src
+*** Disable UI
+#+begin_src elisp
   (scroll-bar-mode -1)
   (tool-bar-mode -1)
   (menu-bar-mode -1)
   (tooltip-mode -1)
-
+#+end_src
+*** Visible bell
+#+begin_src elisp
   (setq visible-bell t)
-
-  (repeat-mode +1)
-
+#+end_src
+*** Yes or no
+#+begin_src elisp
   (fset 'yes-or-no-p 'y-or-n-p)
 #+end_src
-*** Easier binding for setting 0 prefix argument
+*** Repeat mode
+#+begin_src elisp
+  (repeat-mode +1)
+#+end_src
+*** 0 prefix argument
+Easier binding.
 
 #+begin_src elisp
   (defun my-set-0-prefix-arg ()
@@ -334,6 +365,7 @@ https://github.com/a13/reverse-im.el
     (reverse-im-mode +1))
 #+end_src
 ** Navigation and workspaces
+*** Window splitting
 #+begin_src elisp
   (setq split-width-threshold 160)
   (setq split-height-threshold nil)
@@ -350,8 +382,8 @@ https://github.com/a13/reverse-im.el
     "<left>" #'tab-bar-history-back
     "<right>" #'tab-bar-history-forward)
 #+end_src
-*** Command to find the next file in the same directory
-Implementation inspired by [[https://emacs.stackexchange.com/a/12164][this answer on Stack Exchange]].
+*** Find next file
+Find the next file in the same directory. Implementation inspired by [[https://emacs.stackexchange.com/a/12164][this answer on Stack Exchange]].
 
 #+begin_src elisp
   (defun my-find-next-file-cycle (&optional backward)
@@ -383,7 +415,7 @@ Implementation inspired by [[https://emacs.stackexchange.com/a/12164][this answe
     "]" #'my-find-next-file
     "[" #'my-find-previous-file)
 #+end_src
-*** Jumping to frequently-used dirs, files, and buffers
+*** Jumping to dirs, files, and buffers
 #+begin_src elisp
   (defmacro my-define-jump (name key target)
     `(progn
@@ -436,6 +468,7 @@ Implementation inspired by [[https://emacs.stackexchange.com/a/12164][this answe
 #+end_src
 *** Easysession
 https://github.com/jamescherti/easysession.el
+
 #+begin_src elisp
   (use-package easysession
     :ensure (:host github :repo "jamescherti/easysession.el")
@@ -468,7 +501,7 @@ https://github.com/jamescherti/easysession.el
           (push buffer visible-buffers)))
       visible-buffers))
 #+end_src
-**** Command to switch to the main session
+**** Switch to main session
 #+begin_src elisp
   (defun my-easysession-switch-to-main ()
     (interactive)
@@ -476,7 +509,7 @@ https://github.com/jamescherti/easysession.el
 
   (define-key global-map (kbd "<f12> m") #'my-easysession-switch-to-main)
 #+end_src
-**** Command to reset the current session
+**** Reset current session
 Also applies when creating a new session.
 
 #+begin_src elisp
@@ -510,8 +543,7 @@ https://github.com/abo-abo/ace-window
     ("M-o" . ace-window))
 #+end_src
 
-*If removing this feature*:
-- Also remove [[id:181a2731-3ec1-40fb-9b8a-319ced3e7d79][Supersave]] trigger
+*If removing this feature*: also remove [[id:181a2731-3ec1-40fb-9b8a-319ced3e7d79][Supersave]] trigger.
 *** Transpose Frame
 https://github.com/emacsorphanage/transpose-frame
 
@@ -520,13 +552,18 @@ https://github.com/emacsorphanage/transpose-frame
     :ensure)
 #+end_src
 ** Movement
+*** Global subword mode
 #+begin_src elisp
   (global-subword-mode +1)
-
+#+end_src
+*** Forward to word
+#+begin_src elisp
   (define-key global-map (kbd "M-g w") #'forward-to-word)
   (define-key global-map (kbd "M-g W") #'backward-to-word)
 #+end_src
-*** Easier binding for popping a mark
+*** Pop mark
+Easier binding.
+
 #+begin_src elisp
   (defun my-pop-mark ()
     (interactive)
@@ -585,6 +622,7 @@ https://github.com/arttsu/iy-go-to-char (forked from https://github.com/doitian/
                 ("M-g ," . iy-go-to-or-up-to-continue-backward)))
 #+end_src
 ** Completion and search
+*** Savehist mode
 #+begin_src elisp
   (savehist-mode +1)
 #+end_src
@@ -665,8 +703,7 @@ https://github.com/minad/consult
                 ("M-l" . consult-line)))
 #+end_src
 
-*If removing this feature*:
-- Also remove from [[*Vertico][Vertico multiform categories]]
+*If removing this feature*: also remove from [[*Vertico][Vertico multiform categories]].
 *** ripgrep
 https://github.com/dajva/rg.el
 
@@ -679,8 +716,6 @@ https://github.com/dajva/rg.el
                 ("C-x p G" . rg-project)))
 #+end_src
 **** Search specific directories
-TODO: Macro
-
 #+begin_src elisp
   (defun my-rg-org-dir (arg)
     (interactive "P")
@@ -700,25 +735,39 @@ TODO: Macro
   (define-key global-map (kbd "M-s d s") #'my-rg-stash)
 #+end_src
 ** Editing
+*** Clipboard
 #+begin_src elisp
   (setq save-interprogram-paste-before-kill t)
-
+#+end_src
+*** Tabs
+#+begin_src elisp
   (setq indent-tabs-mode nil)
   (setq tab-width 4)
-
+#+end_src
+*** Final newline
+#+begin_src elisp
   (setq require-final-newline t)
-
+#+end_src
+*** Delete selection
+#+begin_src elisp
   (delete-selection-mode +1)
-
+#+end_src
+*** Zap to char
+#+begin_src elisp
   (define-key global-map (kbd "M-z") #'zap-up-to-char)
   (define-key global-map (kbd "M-Z") #'zap-to-char)
-
-  (define-key global-map (kbd "C-M-; d") #'duplicate-dwim)
-
-  (define-key global-map (kbd "C-c d h") #'erase-buffer)
-
 #+end_src
-*** Don't ask for confirmation for some of the "dangerous" commands
+*** Duplicate dwim
+#+begin_src elisp
+  (define-key global-map (kbd "C-M-; d") #'duplicate-dwim)
+#+end_src
+*** Erase buffer
+#+begin_src elisp
+  (define-key global-map (kbd "C-c d h") #'erase-buffer)
+#+end_src
+*** Disabled commands
+Don't ask for confirmation for some of the "dangerous" commands.
+
 #+begin_src elisp
   (put 'erase-buffer 'disabled nil)
 #+end_src
@@ -811,8 +860,7 @@ https://github.com/minad/jinx
                   ("C-M-$" . jinx-languages))))
 #+end_src
 
-*If removing this feature*:
-- Also remove from [[*Vertico][Vertico multiform categories]]
+*If removing this feature*: also remove from [[*Vertico][Vertico multiform categories]].
 *** Crux
 https://github.com/bbatsov/crux
 
