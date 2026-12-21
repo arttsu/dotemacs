@@ -9,7 +9,7 @@
 - [[#literate-initel][Literate init.el]]
   - [[#file-header][File header]]
   - [[#utils][Utils]]
-    - [[#system-type-predicates][System type predicates]]
+    - [[#system-type][System type]]
     - [[#slugs][Slugs]]
   - [[#system][System]]
     - [[#supersave][Supersave]]
@@ -86,7 +86,9 @@
   ;; -*- lexical-binding: t; -*-
 #+end_src
 ** Utils
-*** System type predicates
+Functions used throughout the config.
+
+*** System type
 #+begin_src elisp
   (defun my-macos-p ()
     (eq system-type 'darwin))
