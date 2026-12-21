@@ -36,6 +36,20 @@
 (setq create-lockfiles nil)
 (setq make-backup-files nil)
 
+(use-package super-save
+  :ensure
+  :custom
+  (super-save-all-buffers t)
+  (super-save-auto-save-when-idle t)
+  (super-save-delete-trailing-whitespace nil)
+  (super-save-silent t)
+  (super-save-exclude '(".gpg" ".sbt" "project/"))
+  (auto-save-default nil)
+  :config
+  ;; Triggers must be added be before enabling 'super-save-mode'
+  (add-to-list 'super-save-triggers 'ace-window)
+  (super-save-mode +1))
+
 (setq global-auto-revert-non-file-buffers t)
 
 (global-auto-revert-mode +1)
@@ -51,23 +65,6 @@
 (when (my-macos-p)
   (setq mac-right-option-modifier 'none))
 
-(when (my-windows-p)
-  (set-language-environment "UTF-8"))
-
-(use-package super-save
-  :ensure
-  :custom
-  (super-save-all-buffers t)
-  (super-save-auto-save-when-idle t)
-  (super-save-delete-trailing-whitespace nil)
-  (super-save-silent t)
-  (super-save-exclude '(".gpg" ".sbt" "project/"))
-  (auto-save-default nil)
-  :config
-  ;; Triggers must be added be before enabling 'super-save-mode'
-  (add-to-list 'super-save-triggers 'ace-window)
-  (super-save-mode +1))
-
 (when (my-macos-p)
   (use-package exec-path-from-shell
     :ensure
@@ -75,6 +72,9 @@
     (when (bound-and-true-p my-exec-path-from-shell-local-variables)
       (setq exec-path-from-shell-variables (append exec-path-from-shell-variables my-exec-path-from-shell-local-variables)))
     (exec-path-from-shell-initialize)))
+
+(when (my-windows-p)
+  (set-language-environment "UTF-8"))
 
 (when (and (bound-and-true-p my-font) (bound-and-true-p my-font-height))
   (set-face-attribute 'default nil :font my-font :height my-font-height)
@@ -575,6 +575,9 @@
   (goto-char (point-min))
   (unless (org-at-heading-p) (org-forward-heading-same-level 1)))
 
+(defun my-org-template (name)
+  (expand-file-name (concat "templates/" name ".txt") user-emacs-directory))
+
 (setq org-confirm-babel-evaluate nil)
 
 (add-hook 'org-babel-after-execute-hook #'org-link-preview-refresh)
@@ -677,9 +680,6 @@
       (org-entry-put (point) "PRIORITY" nil))))
 
 (add-hook 'org-after-todo-state-change-hook #'my-org-remove-prio-when-done -10)
-
-(defun my-org-template (name)
-  (expand-file-name (concat "templates/" name ".txt") user-emacs-directory))
 
 (defun my-org-inbox-target ()
   (let ((file (expand-file-name "agenda/inbox.org" my-org-dir)))

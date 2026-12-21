@@ -13,29 +13,29 @@
     - [[#slugs][Slugs]]
   - [[#system][System]]
     - [[#lockfiles-and-backups][Lockfiles and backups]]
+    - [[#supersave][Supersave]]
     - [[#auto-revert-buffers][Auto-revert buffers]]
     - [[#encryption][Encryption]]
     - [[#performance-tuning][Performance tuning]]
     - [[#macos-option-modifier][macOS: Option modifier]]
-    - [[#windows-language-environment][Windows: Language environment]]
-    - [[#supersave][Supersave]]
     - [[#macos-exec-path-from-shell][macOS: Exec Path From Shell]]
+    - [[#windows-language-environment][Windows: Language environment]]
   - [[#appearance][Appearance]]
     - [[#fonts][Fonts]]
     - [[#modus-themes][Modus Themes]]
     - [[#pulsar][Pulsar]]
   - [[#interface-and-input][Interface and input]]
-    - [[#scratch-buffer][Scratch buffer]]
+    - [[#startup-and-scratch][Startup and scratch]]
     - [[#disabled-ui][Disabled UI]]
     - [[#visible-bell][Visible bell]]
-    - [[#yes-or-no][Yes or no]]
+    - [[#confirmation-prompts][Confirmation prompts]]
     - [[#repeat-mode][Repeat mode]]
     - [[#0-prefix-argument][0 prefix argument]]
     - [[#reverse-input-mode][Reverse Input Mode]]
   - [[#navigation-and-workspaces][Navigation and workspaces]]
     - [[#window-splitting][Window splitting]]
     - [[#tab-bar][Tab bar]]
-    - [[#find-next-file][Find next file]]
+    - [[#nextprevious-file][Next/previous file]]
     - [[#jumping-to-dirs-files-and-buffers][Jumping to dirs, files, and buffers]]
     - [[#project][Project]]
     - [[#dired][Dired]]
@@ -44,7 +44,7 @@
     - [[#transpose-frame][Transpose Frame]]
   - [[#movement][Movement]]
     - [[#global-subword-mode][Global subword mode]]
-    - [[#forward-to-word][Forward to word]]
+    - [[#word-movement][Word movement]]
     - [[#pop-mark][Pop mark]]
     - [[#avy][Avy]]
     - [[#link-hint][Link Hint]]
@@ -58,13 +58,12 @@
     - [[#ripgrep][ripgrep]]
   - [[#editing][Editing]]
     - [[#clipboard][Clipboard]]
-    - [[#tabs][Tabs]]
+    - [[#indentation][Indentation]]
     - [[#final-newline][Final newline]]
     - [[#delete-selection][Delete selection]]
     - [[#zap-to-char][Zap to char]]
     - [[#duplicate-dwim][Duplicate dwim]]
     - [[#erase-buffer][Erase buffer]]
-    - [[#disabled-commands][Disabled commands]]
     - [[#smartparens][Smartparens]]
     - [[#yasnippet][Yasnippet]]
     - [[#whole-line-or-region][Whole Line or Region]]
@@ -79,7 +78,6 @@
     - [[#links-and-ids][Links and IDs]]
     - [[#special-tags][Special tags]]
     - [[#task-management][Task management]]
-    - [[#template-helper][Template helper]]
     - [[#capture-templates][Capture templates]]
     - [[#projects-areas-notes][Projects, areas, notes]]
     - [[#refiling][Refiling]]
@@ -190,6 +188,27 @@ Dependencies:
   (setq create-lockfiles nil)
   (setq make-backup-files nil)
 #+end_src
+*** Supersave
+:PROPERTIES:
+:ID:       181a2731-3ec1-40fb-9b8a-319ced3e7d79
+:END:
+https://github.com/bbatsov/super-save
+
+#+begin_src elisp
+  (use-package super-save
+    :ensure
+    :custom
+    (super-save-all-buffers t)
+    (super-save-auto-save-when-idle t)
+    (super-save-delete-trailing-whitespace nil)
+    (super-save-silent t)
+    (super-save-exclude '(".gpg" ".sbt" "project/"))
+    (auto-save-default nil)
+    :config
+    ;; Triggers must be added be before enabling 'super-save-mode'
+    (add-to-list 'super-save-triggers 'ace-window)
+    (super-save-mode +1))
+#+end_src
 *** Auto-revert buffers
 #+begin_src elisp
   (setq global-auto-revert-non-file-buffers t)
@@ -217,34 +236,6 @@ Make right option modifier behave like AltGr, so that I can use EurKEY keyboard 
   (when (my-macos-p)
     (setq mac-right-option-modifier 'none))
 #+end_src
-*** Windows: Language environment
-Set language environment to UTF-8. Don't remember the exact reason I added this. I think it was to have consistent line endings in files created on Windows and synced to macOS.
-
-#+begin_src elisp
-  (when (my-windows-p)
-    (set-language-environment "UTF-8"))
-#+end_src
-*** Supersave
-:PROPERTIES:
-:ID:       181a2731-3ec1-40fb-9b8a-319ced3e7d79
-:END:
-https://github.com/bbatsov/super-save
-
-#+begin_src elisp
-  (use-package super-save
-    :ensure
-    :custom
-    (super-save-all-buffers t)
-    (super-save-auto-save-when-idle t)
-    (super-save-delete-trailing-whitespace nil)
-    (super-save-silent t)
-    (super-save-exclude '(".gpg" ".sbt" "project/"))
-    (auto-save-default nil)
-    :config
-    ;; Triggers must be added be before enabling 'super-save-mode'
-    (add-to-list 'super-save-triggers 'ace-window)
-    (super-save-mode +1))
-#+end_src
 *** macOS: Exec Path From Shell
 https://github.com/purcell/exec-path-from-shell
 
@@ -256,6 +247,13 @@ https://github.com/purcell/exec-path-from-shell
       (when (bound-and-true-p my-exec-path-from-shell-local-variables)
         (setq exec-path-from-shell-variables (append exec-path-from-shell-variables my-exec-path-from-shell-local-variables)))
       (exec-path-from-shell-initialize)))
+#+end_src
+*** Windows: Language environment
+Set language environment to UTF-8. Don't remember the exact reason I added this. I think it was to have consistent line endings in files created on Windows and synced to macOS.
+
+#+begin_src elisp
+  (when (my-windows-p)
+    (set-language-environment "UTF-8"))
 #+end_src
 ** Appearance
 *** Fonts
@@ -324,7 +322,7 @@ https://protesilaos.com/emacs/pulsar
                 ("C-x L" . pulsar-highlight-temporarily)))
 #+end_src
 ** Interface and input
-*** Scratch buffer
+*** Startup and scratch
 #+begin_src elisp
   (setq inhibit-startup-message t)
   (setq initial-major-mode 'text-mode)
@@ -341,7 +339,7 @@ https://protesilaos.com/emacs/pulsar
 #+begin_src elisp
   (setq visible-bell t)
 #+end_src
-*** Yes or no
+*** Confirmation prompts
 #+begin_src elisp
   (fset 'yes-or-no-p 'y-or-n-p)
 #+end_src
@@ -389,7 +387,7 @@ https://github.com/a13/reverse-im.el
     "<left>" #'tab-bar-history-back
     "<right>" #'tab-bar-history-forward)
 #+end_src
-*** Find next file
+*** Next/previous file
 Find the next file in the same directory. Implementation inspired by [[https://emacs.stackexchange.com/a/12164][this answer on Stack Exchange]].
 
 #+begin_src elisp
@@ -563,7 +561,7 @@ https://github.com/emacsorphanage/transpose-frame
 #+begin_src elisp
   (global-subword-mode +1)
 #+end_src
-*** Forward to word
+*** Word movement
 #+begin_src elisp
   (define-key global-map (kbd "M-g w") #'forward-to-word)
   (define-key global-map (kbd "M-g W") #'backward-to-word)
@@ -746,7 +744,7 @@ https://github.com/dajva/rg.el
 #+begin_src elisp
   (setq save-interprogram-paste-before-kill t)
 #+end_src
-*** Tabs
+*** Indentation
 #+begin_src elisp
   (setq indent-tabs-mode nil)
   (setq tab-width 4)
@@ -771,11 +769,7 @@ https://github.com/dajva/rg.el
 *** Erase buffer
 #+begin_src elisp
   (define-key global-map (kbd "C-c d h") #'erase-buffer)
-#+end_src
-*** Disabled commands
-Don't ask for confirmation for some of the "dangerous" commands.
 
-#+begin_src elisp
   (put 'erase-buffer 'disabled nil)
 #+end_src
 *** Smartparens
@@ -933,6 +927,11 @@ https://github.com/bbatsov/crux
     (goto-char (point-min))
     (unless (org-at-heading-p) (org-forward-heading-same-level 1)))
 #+end_src
+**** Template helper
+#+begin_src elisp
+  (defun my-org-template (name)
+    (expand-file-name (concat "templates/" name ".txt") user-emacs-directory))
+#+end_src
 *** Babel
 #+begin_src elisp
   (setq org-confirm-babel-evaluate nil)
@@ -1016,6 +1015,9 @@ In some cases I want a file-link instead of an ID-link though:
   (setq org-tags-exclude-from-inheritance '("refile" "agenda" "project" "area" "sort" "commit"))
 #+end_src
 **** Org Modern faces
+:PROPERTIES:
+:ID:       f5ce4fdd-062d-4342-9289-9750c4fc2d27
+:END:
 #+begin_src elisp
   (setq org-modern-tag-faces '(("refile" :inherit default :height 0.75 :slant normal)
                                ("agenda" :inherit default :height 0.75 :slant normal)
@@ -1076,11 +1078,6 @@ In some cases I want a file-link instead of an ID-link though:
         (org-entry-put (point) "PRIORITY" nil))))
 
   (add-hook 'org-after-todo-state-change-hook #'my-org-remove-prio-when-done -10)
-#+end_src
-*** Template helper
-#+begin_src elisp
-  (defun my-org-template (name)
-    (expand-file-name (concat "templates/" name ".txt") user-emacs-directory))
 #+end_src
 *** Capture templates
 #+begin_src elisp
@@ -1424,6 +1421,8 @@ https://github.com/minad/org-modern
     :config
     (global-org-modern-mode +1))
 #+end_src
+
+*If removing this feature*: also remove [[id:f5ce4fdd-062d-4342-9289-9750c4fc2d27][special faces]].
 *** Org Node
 https://github.com/meedstrom/org-node
 
