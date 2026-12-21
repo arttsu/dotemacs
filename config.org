@@ -57,10 +57,12 @@
       - [[#require-the-cursor-to-be-at-a-heading][Require the cursor to be at a heading]]
       - [[#check-whether-a-heading-has-at-least-one-tag-from-a-given-set-of-tags][Check whether a heading has at least one tag from a given set of tags]]
       - [[#current-time-as-an-org-timestamp][Current time as an org timestamp]]
-    - [[#misc-commands][Misc commands]]
+    - [[#babel][Babel]]
       - [[#command-to-copy-a-source-block][Command to copy a source block]]
+      - [[#auto-tangle][Auto Tangle]]
+    - [[#attachments][Attachments]]
     - [[#capturing--task-management][Capturing & task management]]
-      - [[#task-management-settings][Task management settings]]
+      - [[#special-tags][Special tags]]
       - [[#storing-links][Storing links]]
       - [[#capture-templates][Capture templates]]
       - [[#create-a-project][Create a project]]
@@ -74,12 +76,11 @@
       - [[#command-to-add-created_at-timestamp-to-a-heading][Command to add =CREATED_AT= timestamp to a heading]]
       - [[#remove-task-priority-when-its-done][Remove task priority when it's done]]
     - [[#agenda][Agenda]]
-      - [[#agenda-files][Agenda files]]
+      - [[#display-agenda-in-a-side-window][Display agenda in a side-window]]
       - [[#task-prefix-format-in-the-agenda][Task prefix format in the agenda]]
       - [[#custom-agenda-commands][Custom agenda commands]]
     - [[#org-modern][Org Modern]]
     - [[#org-node][Org Node]]
-    - [[#org-auto-tangle][Org Auto Tangle]]
     - [[#toc][TOC]]
   - [[#programming][Programming]]
     - [[#rainbow-delimiters][Rainbow Delimiters]]
@@ -938,6 +939,7 @@ https://github.com/bbatsov/crux
 #+begin_src elisp
   (use-package org
     :ensure
+    :defer
     :custom
     (org-startup-indented t)
     (org-startup-with-link-previews t)
@@ -947,35 +949,10 @@ https://github.com/bbatsov/crux
     (org-fold-catch-invisible-edits 'show-and-error)
     (org-special-ctrl-a/e t)
     (org-use-speed-commands t)
-    (org-confirm-babel-evaluate nil)
-    (org-tags-exclude-from-inheritance '("refile" "agenda" "project" "area" "sort" "commit"))
-    (org-attach-id-dir (expand-file-name "attachments" my-org-dir))
-    (org-attach-auto-tag nil)
-    (org-attach-use-inheritance t)
-    (org-agenda-hide-tags-regexp (rx (or "project" "area" "ATTACH")))
-    ;; :init
-    ;; (require 'org-capture)
     :config
-    (require 'org-attach)
     (require 'org-mouse)
-    (require 'org-id)
-    (add-hook 'org-mode-hook #'visual-line-mode)
-    (add-hook 'org-babel-after-execute-hook #'org-link-preview-refresh)
-    (org-babel-do-load-languages 'org-babel-load-languages
-                                 '((shell . t)
-                                   (gnuplot . t)))
-    (add-to-list 'display-buffer-alist
-                 `(,(rx (or "*Org Agenda*" "*Agenda Commands*"))
-                   display-buffer-in-side-window
-                   (side . right)
-                   (slot . 0)
-                   (window-parameters . ((no-delete-other-windows . t)))
-                   (window-width . 100)
-                   (dedicated . t)))
-    :bind (:map global-map
-                ("C-c a" . org-agenda))
-    :bind (:map org-mode-map
-  	      ("C-c o C-i" . org-id-get-create)))
+    :hook
+    (org-mode . visual-line-mode))
 #+end_src
 *** Utils
 **** Require the cursor to be at a heading
@@ -1000,7 +977,16 @@ https://github.com/bbatsov/crux
   (defun my-org-now-timestamp ()
     (format-time-string "[%Y-%m-%d %a %H:%M]"))
 #+end_src
-*** Misc commands
+*** Babel
+#+begin_src elisp
+  (setq org-confirm-babel-evaluate nil)
+
+  (add-hook 'org-babel-after-execute-hook #'org-link-preview-refresh)
+
+  (org-babel-do-load-languages 'org-babel-load-languages
+                               '((shell . t)
+                                 (gnuplot . t)))
+#+end_src
 **** Command to copy a source block
 #+begin_src elisp
   (defun my-org-copy-src-block ()
@@ -1017,12 +1003,39 @@ https://github.com/bbatsov/crux
     (define-key org-mode-map [M-down-mouse-1] #'mouse-set-point)
     (define-key org-mode-map [M-mouse-1] #'my-org-copy-src-block))
 #+end_src
-*** Capturing & task management
-**** Task management settings
+**** Auto Tangle
+https://github.com/yilkalargaw/org-auto-tangle
+
 #+begin_src elisp
+  (use-package org-auto-tangle
+    :ensure
+    :after org
+    :hook (org-mode . org-auto-tangle-mode))
+#+end_src
+*** Attachments
+#+begin_src elisp
+  (with-eval-after-load 'org
+    (require 'org-attach))
+
+  (setq org-attach-id-dir (expand-file-name "attachments" my-org-dir))
+  (setq org-attach-auto-tag nil)
+  (setq org-attach-use-inheritance t)
+#+end_src
+*** Capturing & task management
+#+begin_src elisp
+  (with-eval-after-load 'org
+    (require 'org-id))
+
   (setq org-log-done 'time)
+
   (setq org-priority-lowest 69)
   (setq org-priority-default 68)
+
+  (define-key global-map (kbd "C-c o C-i") #'org-id-get-create)
+#+end_src
+**** Special tags
+#+begin_src elisp
+  (setq org-tags-exclude-from-inheritance '("refile" "agenda" "project" "area" "sort" "commit"))
 #+end_src
 **** Storing links
 #+begin_src elisp
@@ -1313,12 +1326,27 @@ In some cases I want a file-link instead of an ID-link though:
   (add-hook 'org-after-todo-state-change-hook #'my-org-remove-prio-when-done -10)
 #+end_src
 *** Agenda
-**** Agenda files
 #+begin_src elisp
   (setq org-agenda-files
         (list (expand-file-name "agenda" my-org-dir)
               (expand-file-name "agenda/projects" my-org-dir)
               (expand-file-name "agenda/areas" my-org-dir)))
+
+
+  (setq org-agenda-hide-tags-regexp (rx (or "project" "area")))
+
+  (define-key global-map (kbd "C-c a") #'org-agenda)
+#+end_src
+**** Display agenda in a side-window
+#+begin_src elisp
+  (add-to-list 'display-buffer-alist
+               `(,(rx (or "*Org Agenda*" "*Agenda Commands*"))
+                 display-buffer-in-side-window
+                 (side . right)
+                 (slot . 0)
+                 (window-parameters . ((no-delete-other-windows . t)))
+                 (window-width . 100)
+                 (dedicated . t)))
 #+end_src
 **** Task prefix format in the agenda
 #+begin_src elisp
@@ -1442,15 +1470,6 @@ https://github.com/meedstrom/org-node
                 ("M-s M-f" . org-node-find)
                 ("M-s M-i" . org-node-insert-link)
                 ("M-s M-t" . org-node-add-tags-here)))
-#+end_src
-*** Org Auto Tangle
-https://github.com/yilkalargaw/org-auto-tangle
-
-#+begin_src elisp
-  (use-package org-auto-tangle
-    :ensure
-    :after org
-    :hook (org-mode . org-auto-tangle-mode))
 #+end_src
 *** TOC
 https://github.com/snosov1/toc-org

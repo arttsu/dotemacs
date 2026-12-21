@@ -539,6 +539,7 @@
 
 (use-package org
   :ensure
+  :defer
   :custom
   (org-startup-indented t)
   (org-startup-with-link-previews t)
@@ -548,35 +549,10 @@
   (org-fold-catch-invisible-edits 'show-and-error)
   (org-special-ctrl-a/e t)
   (org-use-speed-commands t)
-  (org-confirm-babel-evaluate nil)
-  (org-tags-exclude-from-inheritance '("refile" "agenda" "project" "area" "sort" "commit"))
-  (org-attach-id-dir (expand-file-name "attachments" my-org-dir))
-  (org-attach-auto-tag nil)
-  (org-attach-use-inheritance t)
-  (org-agenda-hide-tags-regexp (rx (or "project" "area" "ATTACH")))
-  ;; :init
-  ;; (require 'org-capture)
   :config
-  (require 'org-attach)
   (require 'org-mouse)
-  (require 'org-id)
-  (add-hook 'org-mode-hook #'visual-line-mode)
-  (add-hook 'org-babel-after-execute-hook #'org-link-preview-refresh)
-  (org-babel-do-load-languages 'org-babel-load-languages
-                               '((shell . t)
-                                 (gnuplot . t)))
-  (add-to-list 'display-buffer-alist
-               `(,(rx (or "*Org Agenda*" "*Agenda Commands*"))
-                 display-buffer-in-side-window
-                 (side . right)
-                 (slot . 0)
-                 (window-parameters . ((no-delete-other-windows . t)))
-                 (window-width . 100)
-                 (dedicated . t)))
-  :bind (:map global-map
-              ("C-c a" . org-agenda))
-  :bind (:map org-mode-map
-	      ("C-c o C-i" . org-id-get-create)))
+  :hook
+  (org-mode . visual-line-mode))
 
 (defun my-org-require-at-heading ()
   (unless (org-at-heading-p) (user-error "The cursor must be at a heading")))
@@ -594,6 +570,14 @@
 (defun my-org-now-timestamp ()
   (format-time-string "[%Y-%m-%d %a %H:%M]"))
 
+(setq org-confirm-babel-evaluate nil)
+
+(add-hook 'org-babel-after-execute-hook #'org-link-preview-refresh)
+
+(org-babel-do-load-languages 'org-babel-load-languages
+                             '((shell . t)
+                               (gnuplot . t)))
+
 (defun my-org-copy-src-block ()
   (interactive)
   (let ((element (org-element-context)))
@@ -608,9 +592,29 @@
   (define-key org-mode-map [M-down-mouse-1] #'mouse-set-point)
   (define-key org-mode-map [M-mouse-1] #'my-org-copy-src-block))
 
+(use-package org-auto-tangle
+  :ensure
+  :after org
+  :hook (org-mode . org-auto-tangle-mode))
+
+(with-eval-after-load 'org
+  (require 'org-attach))
+
+(setq org-attach-id-dir (expand-file-name "attachments" my-org-dir))
+(setq org-attach-auto-tag nil)
+(setq org-attach-use-inheritance t)
+
+(with-eval-after-load 'org
+  (require 'org-id))
+
 (setq org-log-done 'time)
+
 (setq org-priority-lowest 69)
 (setq org-priority-default 68)
+
+(define-key global-map (kbd "C-c o C-i") #'org-id-get-create)
+
+(setq org-tags-exclude-from-inheritance '("refile" "agenda" "project" "area" "sort" "commit"))
 
 (define-key global-map (kbd "C-c l") #'org-store-link)
 
@@ -873,6 +877,20 @@
             (expand-file-name "agenda/projects" my-org-dir)
             (expand-file-name "agenda/areas" my-org-dir)))
 
+
+(setq org-agenda-hide-tags-regexp (rx (or "project" "area")))
+
+(define-key global-map (kbd "C-c a") #'org-agenda)
+
+(add-to-list 'display-buffer-alist
+             `(,(rx (or "*Org Agenda*" "*Agenda Commands*"))
+               display-buffer-in-side-window
+               (side . right)
+               (slot . 0)
+               (window-parameters . ((no-delete-other-windows . t)))
+               (window-width . 100)
+               (dedicated . t)))
+
 (defun my-org-goto-first-heading ()
   (goto-char (point-min))
   (unless (org-at-heading-p) (org-forward-heading-same-level 1)))
@@ -983,11 +1001,6 @@
               ("M-s M-f" . org-node-find)
               ("M-s M-i" . org-node-insert-link)
               ("M-s M-t" . org-node-add-tags-here)))
-
-(use-package org-auto-tangle
-  :ensure
-  :after org
-  :hook (org-mode . org-auto-tangle-mode))
 
 (use-package toc-org
   :ensure
