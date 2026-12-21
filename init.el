@@ -8,6 +8,9 @@
   :ensure
   :defer)
 
+(use-package htmlize
+  :ensure)
+
 (defun my-macos-p ()
   (eq system-type 'darwin))
 
@@ -1185,29 +1188,25 @@
     (ledger-reports-add "consumables" "%(binary) -f %(ledger-file) bal ^Expenses:Consumables --pivot category --sort display_total --invert")
     (ledger-reports-add "last-month-expenses" "%(binary) -f %(ledger-file) --invert --period 'last month' --sort display_total bal ^Expenses")))
 
-(defconst my-gptel/prompt-prefix "user> ")
-(defconst my-gptel/response-prefix "assistant> ")
+(defconst my-gptel-prompt-prefix "user> ")
+(defconst my-gptel-response-prefix "assistant> ")
 
 (use-package gptel
   :ensure
   :custom
   (gptel-model 'gpt-6.1-terra)
-  (gptel-default-mode 'my-gptel/mode)
+  (gptel-default-mode 'my-gptel-mode)
   (gptel-prompt-prefix-alist
-   `((my-gptel/mode . ,my-gptel/prompt-prefix)
-     (org-mode . ,my-gptel/prompt-prefix)
-     (markdown-mode . ,my-gptel/prompt-prefix)
-     (text-mode . ,my-gptel/prompt-prefix)))
+   `((my-gptel-mode . ,my-gptel-prompt-prefix)
+     (org-mode . ,my-gptel-prompt-prefix)
+     (markdown-mode . ,my-gptel-prompt-prefix)
+     (text-mode . ,my-gptel-prompt-prefix)))
   (gptel-response-prefix-alist
-   `((my-gptel/mode . ,my-gptel/response-prefix)
-     (org-mode . ,my-gptel/response-prefix)
-     (markdown-mode . ,my-gptel/response-prefix)
-     (text-mode . ,my-gptel/response-prefix)))
+   `((my-gptel-mode . ,my-gptel-response-prefix)
+     (org-mode . ,my-gptel-response-prefix)
+     (markdown-mode . ,my-gptel-response-prefix)
+     (text-mode . ,my-gptel-response-prefix)))
   (gptel-response-separator "\n\n")
-  :init
-  (add-to-list 'auto-mode-alist '("\\.gpt\\'" . my-gptel/mode))
-  :hook
-  ((my-gptel/mode . my-gptel/init))
   :config
   (setq gptel-backend
         (gptel-make-openai-responses "OpenAI"
@@ -1216,33 +1215,36 @@
           :request-params '(:tools [(:type "web_search")])))
   :bind
   (("C-c SPC" . gptel)
-   ("C-c m" . gptel-menu)
-   :map gptel-mode-map
-   ("C-c C-c" . my-gptel/send-at-end)))
+   ("C-c m" . gptel-menu)))
 
-(define-derived-mode my-gptel/mode markdown-mode "MyGPT")
+(define-derived-mode my-gptel-mode markdown-mode "MyGPT")
 
-(defun my-gptel/init ()
+(defun my-gptel-init ()
   (require 'gptel)
   (gptel-mode 1)
   (visual-line-mode 1))
 
-(defun my-gptel/send-at-end ()
+(add-to-list 'auto-mode-alist '("\\.gpt\\'" . my-gptel-mode))
+
+(add-hook 'my-gptel-mode-hook #'my-gptel-init)
+
+(defun my-gptel-send-at-end ()
   (interactive)
   (deactivate-mark)
   (goto-char (point-max))
   (gptel-send))
 
-(defun my-gptel/erase-buffer ()
-  (interactive)
-  (erase-buffer)
-  (insert my-gptel/prompt-prefix))
 
 (with-eval-after-load 'gptel
-  (define-key gptel-mode-map (kbd "C-c d h") #'my-gptel/erase-buffer))
+  (define-key gptel-mode-map (kbd "C-c C-c") #'my-gptel-send-at-end))
 
-(use-package htmlize
-  :ensure t)
+(defun my-gptel-erase-buffer ()
+  (interactive)
+  (erase-buffer)
+  (insert my-gptel-prompt-prefix))
+
+(with-eval-after-load 'gptel
+  (define-key gptel-mode-map (kbd "C-c d h") #'my-gptel-erase-buffer))
 
 (use-package anki-editor
   :ensure

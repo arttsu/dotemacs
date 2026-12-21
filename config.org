@@ -11,6 +11,7 @@
   - [[#transitive-dependencies][Transitive dependencies]]
     - [[#slug][Slug]]
     - [[#unidecode][Unidecode]]
+    - [[#htmlize][HTMLize]]
   - [[#utils][Utils]]
     - [[#system-type-predicates][System type predicates]]
     - [[#slugs][Slugs]]
@@ -108,8 +109,8 @@
     - [[#ledger][Ledger]]
     - [[#gptel][GPTel]]
       - [[#mode][Mode]]
-      - [[#send-at-end][Send at end]]
-      - [[#erase-buffer][Erase buffer]]
+      - [[#send-command-that-ensures-that-the-cursor-is-at-the-end-of-the-buffer][Send command that ensures that the cursor is at the end of the buffer]]
+      - [[#command-to-erase-the-buffer-but-keep-the-user-prompt-prefix][Command to erase the buffer, but keep the user prompt prefix]]
     - [[#anki-editor][Anki Editor]]
       - [[#mode-1][Mode]]
       - [[#tts][TTS]]
@@ -141,6 +142,16 @@
   (use-package unidecode
     :ensure
     :defer)
+#+end_src
+*** HTMLize
+:PROPERTIES:
+:ID:       4cb20a49-6dc5-42c9-9fa3-d5c9b83c9627
+:END:
+https://github.com/emacsorphanage/htmlize
+
+#+begin_src elisp
+  (use-package htmlize
+    :ensure)
 #+end_src
 ** Utils
 *** System type predicates
@@ -1743,29 +1754,25 @@ https://github.com/ledger/ledger-mode
 https://github.com/karthink/gptel
 
 #+begin_src elisp
-  (defconst my-gptel/prompt-prefix "user> ")
-  (defconst my-gptel/response-prefix "assistant> ")
+  (defconst my-gptel-prompt-prefix "user> ")
+  (defconst my-gptel-response-prefix "assistant> ")
 
   (use-package gptel
     :ensure
     :custom
     (gptel-model 'gpt-6.1-terra)
-    (gptel-default-mode 'my-gptel/mode)
+    (gptel-default-mode 'my-gptel-mode)
     (gptel-prompt-prefix-alist
-     `((my-gptel/mode . ,my-gptel/prompt-prefix)
-       (org-mode . ,my-gptel/prompt-prefix)
-       (markdown-mode . ,my-gptel/prompt-prefix)
-       (text-mode . ,my-gptel/prompt-prefix)))
+     `((my-gptel-mode . ,my-gptel-prompt-prefix)
+       (org-mode . ,my-gptel-prompt-prefix)
+       (markdown-mode . ,my-gptel-prompt-prefix)
+       (text-mode . ,my-gptel-prompt-prefix)))
     (gptel-response-prefix-alist
-     `((my-gptel/mode . ,my-gptel/response-prefix)
-       (org-mode . ,my-gptel/response-prefix)
-       (markdown-mode . ,my-gptel/response-prefix)
-       (text-mode . ,my-gptel/response-prefix)))
+     `((my-gptel-mode . ,my-gptel-response-prefix)
+       (org-mode . ,my-gptel-response-prefix)
+       (markdown-mode . ,my-gptel-response-prefix)
+       (text-mode . ,my-gptel-response-prefix)))
     (gptel-response-separator "\n\n")
-    :init
-    (add-to-list 'auto-mode-alist '("\\.gpt\\'" . my-gptel/mode))
-    :hook
-    ((my-gptel/mode . my-gptel/init))
     :config
     (setq gptel-backend
           (gptel-make-openai-responses "OpenAI"
@@ -1774,47 +1781,49 @@ https://github.com/karthink/gptel
             :request-params '(:tools [(:type "web_search")])))
     :bind
     (("C-c SPC" . gptel)
-     ("C-c m" . gptel-menu)
-     :map gptel-mode-map
-     ("C-c C-c" . my-gptel/send-at-end)))
+     ("C-c m" . gptel-menu)))
 #+end_src
 **** Mode
 #+begin_src elisp
-  (define-derived-mode my-gptel/mode markdown-mode "MyGPT")
+  (define-derived-mode my-gptel-mode markdown-mode "MyGPT")
 
-  (defun my-gptel/init ()
+  (defun my-gptel-init ()
     (require 'gptel)
     (gptel-mode 1)
     (visual-line-mode 1))
+
+  (add-to-list 'auto-mode-alist '("\\.gpt\\'" . my-gptel-mode))
+
+  (add-hook 'my-gptel-mode-hook #'my-gptel-init)
 #+end_src
-**** Send at end
+**** Send command that ensures that the cursor is at the end of the buffer
 #+begin_src elisp
-  (defun my-gptel/send-at-end ()
+  (defun my-gptel-send-at-end ()
     (interactive)
     (deactivate-mark)
     (goto-char (point-max))
     (gptel-send))
-#+end_src
-**** Erase buffer
-#+begin_src elisp
-  (defun my-gptel/erase-buffer ()
-    (interactive)
-    (erase-buffer)
-    (insert my-gptel/prompt-prefix))
+
 
   (with-eval-after-load 'gptel
-    (define-key gptel-mode-map (kbd "C-c d h") #'my-gptel/erase-buffer))
+    (define-key gptel-mode-map (kbd "C-c C-c") #'my-gptel-send-at-end))
+#+end_src
+**** Command to erase the buffer, but keep the user prompt prefix
+#+begin_src elisp
+  (defun my-gptel-erase-buffer ()
+    (interactive)
+    (erase-buffer)
+    (insert my-gptel-prompt-prefix))
+
+  (with-eval-after-load 'gptel
+    (define-key gptel-mode-map (kbd "C-c d h") #'my-gptel-erase-buffer))
 #+end_src
 *** Anki Editor
 https://github.com/louietan/anki-editor
-https://github.com/emacsorphanage/htmlize
 
-HTMLize is needed for exporting Anki notes containing source code.
+Depends on [[id:4cb20a49-6dc5-42c9-9fa3-d5c9b83c9627][HTMLize]] for exporting Anki notes containing source code.
 
 #+begin_src elisp
-  (use-package htmlize
-    :ensure t)
-
   (use-package anki-editor
     :ensure
     :hook (my-anki/mode . my-anki/init)
