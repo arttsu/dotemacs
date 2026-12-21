@@ -12,6 +12,8 @@
     - [[#slug][Slug]]
     - [[#unidecode][Unidecode]]
     - [[#htmlize][HTMLize]]
+    - [[#transient][Transient]]
+    - [[#pdf-tools][PDF Tools]]
   - [[#utils][Utils]]
     - [[#system-type-predicates][System type predicates]]
     - [[#slugs][Slugs]]
@@ -104,6 +106,7 @@
     - [[#markdown-mode][Markdown Mode]]
     - [[#csv-mode][CSV mode]]
     - [[#gnuplot][Gnuplot]]
+    - [[#auctex][AUCTeX]]
   - [[#applications][Applications]]
     - [[#emms][EMMS]]
     - [[#ledger][Ledger]]
@@ -114,7 +117,6 @@
     - [[#anki-editor][Anki Editor]]
       - [[#mode-1][Mode]]
       - [[#tts][TTS]]
-    - [[#auctex][AUCTeX]]
 
 ** File header
 #+begin_src elisp
@@ -151,6 +153,26 @@ https://github.com/emacsorphanage/htmlize
 
 #+begin_src elisp
   (use-package htmlize
+    :ensure)
+#+end_src
+*** Transient
+:PROPERTIES:
+:ID:       0cddb414-bbe8-48b5-90b1-bdae840ce074
+:END:
+https://github.com/magit/transient
+
+#+begin_src elisp
+  (use-package transient
+    :ensure)
+#+end_src
+*** PDF Tools
+:PROPERTIES:
+:ID:       b5119c33-c9ec-4572-8be9-0a0e13ccd84f
+:END:
+https://github.com/vedang/pdf-tools
+
+#+begin_src elisp
+  (use-package pdf-tools
     :ensure)
 #+end_src
 ** Utils
@@ -1502,14 +1524,10 @@ https://github.com/snosov1/toc-org
 #+end_src
 *** Magit
 https://magit.vc
-https://github.com/magit/transient
 
-Transient is a dependency of Magit. I install it explicitly as I ran into version incompatibility when I was installing just Magit.
+Depends on [[id:0cddb414-bbe8-48b5-90b1-bdae840ce074][Transient]]. I install it explicitly as I ran into version incompatibility when I was installing just Magit.
 
 #+begin_src elisp
-  (use-package transient
-    :ensure)
-  
   (use-package magit
     :ensure
     :bind (:map global-map
@@ -1594,7 +1612,6 @@ https://github.com/wyuenho/emacs-pet
 **** Pyright
 https://emacs-lsp.github.io/lsp-pyright/
 
-
 #+begin_src elisp
   (use-package lsp-pyright
     :ensure t
@@ -1609,7 +1626,6 @@ https://emacs-lsp.github.io/lsp-pyright/
 #+end_src
 *** Fish
 https://github.com/wwwjfy/emacs-fish
-
 
 #+begin_src elisp
   (use-package fish-mode
@@ -1711,6 +1727,19 @@ https://github.com/emacsmirror/csv-mode/blob/master/csv-mode.el
   (when (executable-find "gnuplot")
     (use-package gnuplot
       :ensure))
+#+end_src
+*** AUCTeX
+https://www.gnu.org/software/auctex/
+
+Depends on [[id:b5119c33-c9ec-4572-8be9-0a0e13ccd84f][PDF Tools]] for previews.
+
+#+begin_src elisp
+  (use-package auctex
+    :ensure
+    :custom
+    (TeX-view-program-selection '((output-pdf "PDF Tools")))
+    :config
+    (add-hook 'LaTeX-mode-hook #'visual-line-mode))
 #+end_src
 ** Applications
 *** EMMS
@@ -1826,27 +1855,26 @@ Depends on [[id:4cb20a49-6dc5-42c9-9fa3-d5c9b83c9627][HTMLize]] for exporting An
 #+begin_src elisp
   (use-package anki-editor
     :ensure
-    :hook (my-anki/mode . my-anki/init)
-    :bind (:map my-anki/mode-map
+    :bind (:map anki-editor-mode-map
                 ("C-M-<return>" . anki-editor-insert-note)
                 ("C-c p p" . anki-editor-push-note-at-point)
                 ("C-c p P" . anki-editor-push-notes)
                 ("C-c p n" . anki-editor-push-new-notes)
                 ("C-c p r" . anki-editor-retry-failure-notes)
-                ("C-c M-z" . anki-editor-cloze-dwim)
-                ("C-c v g" . my-tts-gen)
-                ("C-c v p" . my-tts-play-attached-mp3)))
+                ("C-c M-z" . anki-editor-cloze-dwim)))
 #+end_src
 **** Mode
 #+begin_src elisp
-  (define-derived-mode my-anki/mode org-mode "Anki")
+  (define-derived-mode my-anki-mode org-mode "Anki")
 
-  (add-to-list 'auto-mode-alist '("\\.anki\\'" . my-anki/mode))
+  (add-to-list 'auto-mode-alist '("\\.anki\\'" . my-anki-mode))
 
-  (defun my-anki/init ()
+  (defun my-anki-init ()
     ;; Anki Editor requires Org mode.
     (let ((major-mode 'org-mode))
       (anki-editor-mode +1)))
+
+  (add-hook 'my-anki-mode-hook #'my-anki-init)
 #+end_src
 **** TTS
 ***** Voices
@@ -1902,6 +1930,9 @@ Depends on [[id:4cb20a49-6dc5-42c9-9fa3-d5c9b83c9627][HTMLize]] for exporting An
             (when (file-exists-p path)
               (delete-file path))
             (error "edge-tts failed: %s" status))))))
+
+
+  (define-key my-anki-mode-map (kbd "C-c v g") #'my-tts-gen)
 #+end_src
 ***** Play attached mp3
 #+begin_src elisp
@@ -1920,20 +1951,6 @@ Depends on [[id:4cb20a49-6dc5-42c9-9fa3-d5c9b83c9627][HTMLize]] for exporting An
                                      :noquery t
                                      :connection-type 'pipe)))))
         (user-error "The cursor must be at a link"))))
-#+end_src
-*** AUCTeX
-https://www.gnu.org/software/auctex/
-https://github.com/vedang/pdf-tools
 
-
-#+begin_src elisp
-  (use-package pdf-tools
-    :ensure)
-
-  (use-package auctex
-    :ensure
-    :custom
-    (TeX-view-program-selection '((output-pdf "PDF Tools")))
-    :config
-    (add-hook 'LaTeX-mode-hook #'visual-line-mode))
+  (define-key my-anki-mode-map (kbd "C-c v p") #'my-tts-play-attached-mp3)
 #+end_src

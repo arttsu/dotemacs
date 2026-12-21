@@ -11,6 +11,12 @@
 (use-package htmlize
   :ensure)
 
+(use-package transient
+  :ensure)
+
+(use-package pdf-tools
+  :ensure)
+
 (defun my-macos-p ()
   (eq system-type 'darwin))
 
@@ -1018,9 +1024,6 @@
 
 (add-hook 'prog-mode-hook #'display-line-numbers-mode)
 
-(use-package transient
-  :ensure)
-
 (use-package magit
   :ensure
   :bind (:map global-map
@@ -1159,6 +1162,13 @@
   (use-package gnuplot
     :ensure))
 
+(use-package auctex
+  :ensure
+  :custom
+  (TeX-view-program-selection '((output-pdf "PDF Tools")))
+  :config
+  (add-hook 'LaTeX-mode-hook #'visual-line-mode))
+
 (if (executable-find "mpv")
     (use-package emms
       :ensure
@@ -1248,25 +1258,24 @@
 
 (use-package anki-editor
   :ensure
-  :hook (my-anki/mode . my-anki/init)
-  :bind (:map my-anki/mode-map
+  :bind (:map anki-editor-mode-map
               ("C-M-<return>" . anki-editor-insert-note)
               ("C-c p p" . anki-editor-push-note-at-point)
               ("C-c p P" . anki-editor-push-notes)
               ("C-c p n" . anki-editor-push-new-notes)
               ("C-c p r" . anki-editor-retry-failure-notes)
-              ("C-c M-z" . anki-editor-cloze-dwim)
-              ("C-c v g" . my-tts-gen)
-              ("C-c v p" . my-tts-play-attached-mp3)))
+              ("C-c M-z" . anki-editor-cloze-dwim)))
 
-(define-derived-mode my-anki/mode org-mode "Anki")
+(define-derived-mode my-anki-mode org-mode "Anki")
 
-(add-to-list 'auto-mode-alist '("\\.anki\\'" . my-anki/mode))
+(add-to-list 'auto-mode-alist '("\\.anki\\'" . my-anki-mode))
 
-(defun my-anki/init ()
+(defun my-anki-init ()
   ;; Anki Editor requires Org mode.
   (let ((major-mode 'org-mode))
     (anki-editor-mode +1)))
+
+(add-hook 'my-anki-mode-hook #'my-anki-init)
 
 (defconst my-tts-voices '(("German" . ("de-DE-KatjaNeural"
                                        "de-DE-AmalaNeural"
@@ -1318,6 +1327,9 @@
             (delete-file path))
           (error "edge-tts failed: %s" status))))))
 
+
+(define-key my-anki-mode-map (kbd "C-c v g") #'my-tts-gen)
+
 (defun my-tts-play-attached-mp3 ()
   (interactive)
   (let ((element (org-element-context)))
@@ -1334,12 +1346,4 @@
                                    :connection-type 'pipe)))))
       (user-error "The cursor must be at a link"))))
 
-(use-package pdf-tools
-  :ensure)
-
-(use-package auctex
-  :ensure
-  :custom
-  (TeX-view-program-selection '((output-pdf "PDF Tools")))
-  :config
-  (add-hook 'LaTeX-mode-hook #'visual-line-mode))
+(define-key my-anki-mode-map (kbd "C-c v p") #'my-tts-play-attached-mp3)
