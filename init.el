@@ -1,22 +1,5 @@
 ;; -*- lexical-binding: t; -*-
 
-(use-package slug
-  :ensure (:host nil :repo "https://git.sr.ht/~flandrew/slug")
-  :defer)
-
-(use-package unidecode
-  :ensure
-  :defer)
-
-(use-package htmlize
-  :ensure)
-
-(use-package transient
-  :ensure)
-
-(use-package pdf-tools
-  :ensure)
-
 (defun my-macos-p ()
   (eq system-type 'darwin))
 
@@ -25,6 +8,14 @@
 
 (defun my-windows-p ()
   (eq system-type 'windows-nt))
+
+(use-package slug
+  :ensure (:host nil :repo "https://git.sr.ht/~flandrew/slug")
+  :defer)
+
+(use-package unidecode
+  :ensure
+  :defer)
 
 (defun my-slugify (s)
   (require 'slug)
@@ -1026,6 +1017,9 @@
 
 (add-hook 'prog-mode-hook #'display-line-numbers-mode)
 
+(use-package transient
+  :ensure)
+
 (use-package magit
   :ensure
   :bind (:map global-map
@@ -1163,6 +1157,9 @@
   (use-package gnuplot
     :ensure))
 
+(use-package pdf-tools
+  :ensure)
+
 (use-package auctex
   :ensure
   :custom
@@ -1256,6 +1253,9 @@
 
 (with-eval-after-load 'gptel
   (define-key gptel-mode-map (kbd "C-c d h") #'my-gptel-erase-buffer))
+
+(use-package htmlize
+  :ensure)
 
 (use-package anki-editor
   :ensure

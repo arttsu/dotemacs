@@ -2,18 +2,12 @@
 #+PROPERTY: header-args:elisp :results silent :tangle init.el
 #+auto_tangle: t
 * Literate init.el
-** Table of contents  :TOC_4_gh:
+** Table of contents  :TOC_3_gh:
 :PROPERTIES:
 :VISIBILITY: all
 :END:
 - [[#literate-initel][Literate init.el]]
   - [[#file-header][File header]]
-  - [[#transitive-dependencies][Transitive dependencies]]
-    - [[#slug][Slug]]
-    - [[#unidecode][Unidecode]]
-    - [[#htmlize][HTMLize]]
-    - [[#transient][Transient]]
-    - [[#pdf-tools][PDF Tools]]
   - [[#utils][Utils]]
     - [[#system-type-predicates][System type predicates]]
     - [[#slugs][Slugs]]
@@ -22,8 +16,6 @@
     - [[#macos-exec-path-from-shell][macOS: Exec Path From Shell]]
   - [[#appearance][Appearance]]
     - [[#modus-themes][Modus Themes]]
-      - [[#load-the-default-theme-on-startup][Load the default theme on startup]]
-      - [[#command-to-toggle-theme][Command to toggle theme]]
     - [[#pulsar][Pulsar]]
   - [[#interface-and-input][Interface and input]]
     - [[#easier-binding-for-setting-0-prefix-argument][Easier binding for setting 0 prefix argument]]
@@ -35,8 +27,6 @@
     - [[#project][Project]]
     - [[#dired][Dired]]
     - [[#easysession][Easysession]]
-      - [[#command-to-switch-to-the-main-session][Command to switch to the main session]]
-      - [[#command-to-reset-the-current-session][Command to reset the current session]]
     - [[#ace-window][Ace Window]]
     - [[#transpose-frame][Transpose Frame]]
   - [[#movement][Movement]]
@@ -50,7 +40,6 @@
     - [[#corfu][Corfu]]
     - [[#consult][Consult]]
     - [[#ripgrep][ripgrep]]
-      - [[#search-specific-directories][Search specific directories]]
   - [[#editing][Editing]]
     - [[#dont-ask-for-confirmation-for-some-of-the-dangerous-commands][Don't ask for confirmation for some of the "dangerous" commands]]
     - [[#smartparens][Smartparens]]
@@ -62,33 +51,10 @@
     - [[#crux][Crux]]
   - [[#org][Org]]
     - [[#utils-1][Utils]]
-      - [[#require-the-cursor-to-be-at-a-heading][Require the cursor to be at a heading]]
-      - [[#check-whether-a-heading-has-at-least-one-tag-from-a-given-set-of-tags][Check whether a heading has at least one tag from a given set of tags]]
-      - [[#current-time-as-an-org-timestamp][Current time as an org timestamp]]
-      - [[#go-to-the-first-heading][Go to the first heading]]
     - [[#babel][Babel]]
-      - [[#command-to-copy-a-source-block][Command to copy a source block]]
-      - [[#auto-tangle][Auto Tangle]]
     - [[#attachments][Attachments]]
     - [[#capturing--task-management][Capturing & task management]]
-      - [[#special-tags][Special tags]]
-      - [[#storing-links][Storing links]]
-      - [[#utils-2][Utils]]
-      - [[#capture-templates][Capture templates]]
-      - [[#create-a-project][Create a project]]
-      - [[#archive-a-project][Archive a project]]
-      - [[#create-an-area][Create an area]]
-      - [[#create-a-notes-file][Create a notes file]]
-      - [[#refiling-settings][Refiling settings]]
-      - [[#refiling-a-note][Refiling a note]]
-      - [[#sorting-subtrees][Sorting subtrees]]
-      - [[#completing-a-task-as-wont-do][Completing a task as "won't do"]]
-      - [[#command-to-add-created_at-timestamp-to-a-heading][Command to add =CREATED_AT= timestamp to a heading]]
-      - [[#remove-task-priority-when-its-done][Remove task priority when it's done]]
     - [[#agenda][Agenda]]
-      - [[#display-agenda-in-a-side-window][Display agenda in a side-window]]
-      - [[#task-prefix-format-in-the-agenda][Task prefix format in the agenda]]
-      - [[#custom-agenda-commands][Custom agenda commands]]
     - [[#org-modern][Org Modern]]
     - [[#org-node][Org Node]]
     - [[#toc][TOC]]
@@ -98,17 +64,12 @@
     - [[#lsp][LSP]]
     - [[#emacs-lisp][Emacs Lisp]]
     - [[#clojure][Clojure]]
-      - [[#cider][CIDER]]
     - [[#scala][Scala]]
     - [[#python][Python]]
-      - [[#pet][Pet]]
-      - [[#pyright][Pyright]]
     - [[#fish][Fish]]
     - [[#envrc][envrc]]
     - [[#just][Just]]
     - [[#vterm][Vterm]]
-      - [[#unbind-conflicting-keys][Unbind conflicting keys]]
-      - [[#open-in-a-project][Open in a project]]
   - [[#documents-and-data][Documents and Data]]
     - [[#markdown-mode][Markdown Mode]]
     - [[#csv-mode][CSV mode]]
@@ -118,69 +79,11 @@
     - [[#emms][EMMS]]
     - [[#ledger][Ledger]]
     - [[#gptel][GPTel]]
-      - [[#mode][Mode]]
-      - [[#send-command-that-ensures-that-the-cursor-is-at-the-end-of-the-buffer][Send command that ensures that the cursor is at the end of the buffer]]
-      - [[#command-to-erase-the-buffer-but-keep-the-user-prompt-prefix][Command to erase the buffer, but keep the user prompt prefix]]
     - [[#anki-editor][Anki Editor]]
-      - [[#mode-1][Mode]]
-      - [[#tts][TTS]]
 
 ** File header
 #+begin_src elisp
   ;; -*- lexical-binding: t; -*-
-#+end_src
-** Transitive dependencies
-*** Slug
-:PROPERTIES:
-:ID:       ecacd171-9870-4e73-a2a7-4f939cac743a
-:END:
-[[https://flandrew.srht.site/listful/sw-emacs-slug.html]]
-
-#+begin_src elisp
-  (use-package slug
-    :ensure (:host nil :repo "https://git.sr.ht/~flandrew/slug")
-    :defer)
-#+end_src
-*** Unidecode
-:PROPERTIES:
-:ID:       61550b88-a58f-488e-809f-86358567e001
-:END:
-[[https://github.com/sindikat/unidecode]]
-
-#+begin_src elisp
-  (use-package unidecode
-    :ensure
-    :defer)
-#+end_src
-*** HTMLize
-:PROPERTIES:
-:ID:       4cb20a49-6dc5-42c9-9fa3-d5c9b83c9627
-:END:
-https://github.com/emacsorphanage/htmlize
-
-#+begin_src elisp
-  (use-package htmlize
-    :ensure)
-#+end_src
-*** Transient
-:PROPERTIES:
-:ID:       0cddb414-bbe8-48b5-90b1-bdae840ce074
-:END:
-https://github.com/magit/transient
-
-#+begin_src elisp
-  (use-package transient
-    :ensure)
-#+end_src
-*** PDF Tools
-:PROPERTIES:
-:ID:       b5119c33-c9ec-4572-8be9-0a0e13ccd84f
-:END:
-https://github.com/vedang/pdf-tools
-
-#+begin_src elisp
-  (use-package pdf-tools
-    :ensure)
 #+end_src
 ** Utils
 *** System type predicates
@@ -195,11 +98,19 @@ https://github.com/vedang/pdf-tools
     (eq system-type 'windows-nt))
 #+end_src
 *** Slugs
-Dependencies:
-- [[id:ecacd171-9870-4e73-a2a7-4f939cac743a][Slug]]
-- [[id:61550b88-a58f-488e-809f-86358567e001][Unidecode]]
+Depend on:
+- [[https://flandrew.srht.site/listful/sw-emacs-slug.html][Slug]]
+- [[https://github.com/sindikat/unidecode][Unidecode]]
 
 #+begin_src elisp
+  (use-package slug
+    :ensure (:host nil :repo "https://git.sr.ht/~flandrew/slug")
+    :defer)
+
+  (use-package unidecode
+    :ensure
+    :defer)
+
   (defun my-slugify (s)
     (require 'slug)
     (require 'unidecode)
@@ -216,9 +127,7 @@ Dependencies:
     (require 'slug)
     (thread-first s (truncate-string-to-width maxlen) slug-r-trim-dash))
 #+end_src
-
-Tests:
-
+**** Tests
 #+begin_src elisp :tangle no
   (ert-deftest test-slugs-slugify ()
     (should (equal (my-slugify "Привет Мир! 🙌") "privet-mir")))
@@ -1476,9 +1385,12 @@ https://github.com/snosov1/toc-org
 *** Magit
 https://magit.vc
 
-Depends on [[id:0cddb414-bbe8-48b5-90b1-bdae840ce074][Transient]]. I install it explicitly as I ran into version incompatibility when I was installing just Magit.
+I install [[https://github.com/magit/transient][Transient]] it explicitly as I ran into version incompatibility when I was installing just Magit.
 
 #+begin_src elisp
+  (use-package transient
+    :ensure)
+
   (use-package magit
     :ensure
     :bind (:map global-map
@@ -1681,9 +1593,12 @@ https://github.com/emacsmirror/csv-mode/blob/master/csv-mode.el
 *** AUCTeX
 https://www.gnu.org/software/auctex/
 
-Depends on [[id:b5119c33-c9ec-4572-8be9-0a0e13ccd84f][PDF Tools]] for previews.
+Depends on [[https://github.com/vedang/pdf-tools][PDF Tools]] for previews.
 
 #+begin_src elisp
+  (use-package pdf-tools
+    :ensure)
+
   (use-package auctex
     :ensure
     :custom
@@ -1800,9 +1715,12 @@ https://github.com/karthink/gptel
 *** Anki Editor
 https://github.com/louietan/anki-editor
 
-Depends on [[id:4cb20a49-6dc5-42c9-9fa3-d5c9b83c9627][HTMLize]] for exporting Anki notes containing source code.
+Depends on [[https://github.com/emacsorphanage/htmlize][HTMLize]] for exporting Anki notes containing source code.
 
 #+begin_src elisp
+  (use-package htmlize
+    :ensure)
+
   (use-package anki-editor
     :ensure
     :bind (:map anki-editor-mode-map
