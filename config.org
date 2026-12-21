@@ -54,11 +54,28 @@
     - [[#crux][Crux]]
   - [[#org][Org]]
     - [[#utils-1][Utils]]
+      - [[#require-the-cursor-to-be-at-a-heading][Require the cursor to be at a heading]]
+      - [[#check-whether-a-heading-has-at-least-one-tag-from-a-given-set-of-tags][Check whether a heading has at least one tag from a given set of tags]]
+      - [[#current-time-as-an-org-timestamp][Current time as an org timestamp]]
     - [[#misc-commands][Misc commands]]
       - [[#command-to-store-a-file-link-to-an-org-heading-instead-of-an-id-link][Command to store a file-link to an org heading (instead of an ID-link)]]
       - [[#command-to-copy-a-source-block][Command to copy a source block]]
     - [[#capturing--task-management][Capturing & task management]]
+      - [[#capture-templates][Capture templates]]
+      - [[#create-a-project][Create a project]]
+      - [[#archive-a-project][Archive a project]]
+      - [[#create-an-area][Create an area]]
+      - [[#create-a-notes-file][Create a notes file]]
+      - [[#refiling-settings][Refiling settings]]
+      - [[#refiling-a-note][Refiling a note]]
+      - [[#sorting-subtrees][Sorting subtrees]]
+      - [[#completing-a-task-as-wont-do][Completing a task as "won't do"]]
+      - [[#command-to-add-created_at-timestamp-to-a-heading][Command to add =CREATED_AT= timestamp to a heading]]
+      - [[#remove-task-priority-when-its-done][Remove task priority when it's done]]
     - [[#agenda][Agenda]]
+      - [[#agenda-files][Agenda files]]
+      - [[#task-prefix-format-in-the-agenda][Task prefix format in the agenda]]
+      - [[#custom-agenda-commands][Custom agenda commands]]
     - [[#org-modern][Org Modern]]
     - [[#org-node][Org Node]]
     - [[#org-auto-tangle][Org Auto Tangle]]
@@ -939,7 +956,6 @@ https://github.com/bbatsov/crux
     (org-attach-auto-tag nil)
     (org-attach-use-inheritance t)
     (org-agenda-hide-tags-regexp (rx (or "project" "area" "ATTACH")))
-
     :init
     (require 'org-capture)
     :config
@@ -967,15 +983,12 @@ https://github.com/bbatsov/crux
   	      ("C-c o C-i") . org-id-get-create))
 #+end_src
 *** Utils
-Require that a cursor is at a heading:
-
+**** Require the cursor to be at a heading
 #+begin_src elisp
   (defun my-org-require-at-heading ()
     (unless (org-at-heading-p) (user-error "The cursor must be at a heading")))
 #+end_src
-
-Check whether a heading has at least one tag from a given set of tags:
-
+**** Check whether a heading has at least one tag from a given set of tags
 #+begin_src elisp
   (defun my-org-has-tag-p (&rest tags)
     (let ((entry-tags (org-get-tags)))
@@ -987,9 +1000,7 @@ Check whether a heading has at least one tag from a given set of tags:
         (when parent-pos
           (apply 'my-org-has-tag-p tags)))))
 #+end_src
-
-Current time as an org timestamp:
-
+**** Current time as an org timestamp
 #+begin_src elisp
   (defun my-org-now-timestamp ()
     (format-time-string "[%Y-%m-%d %a %H:%M]"))
@@ -1022,8 +1033,7 @@ Current time as an org timestamp:
     (define-key org-mode-map [M-mouse-1] #'my-org-copy-src-block))
 #+end_src
 *** Capturing & task management
-Capture templates:
-
+**** Capture templates
 #+begin_src elisp
   (defun my-org-template (name)
     (expand-file-name (concat "templates/" name ".txt") user-emacs-directory))
@@ -1038,9 +1048,7 @@ Capture templates:
           ("l" "log" entry ,(my-org-inbox-target) (file ,(my-org-template "log")))
           ("L" "log (including year)" entry ,(my-org-inbox-target) (file ,(my-org-template "log-with-year")))))
 #+end_src
-
-Create a project:
-
+**** Create a project
 #+begin_src elisp
   (defun my-org-create-project ()
     (interactive)
@@ -1080,9 +1088,7 @@ Create a project:
 
   (define-key global-map (kbd "C-c o c p") #' my-org-create-project)
 #+end_src
-
-Archive a project:
-
+**** Archive a project
 #+begin_src elisp
   (defun my-org-archive-project ()
     (interactive)
@@ -1113,9 +1119,7 @@ Archive a project:
   (with-eval-after-load 'org
     (define-key org-mode-map (kbd "C-c o z") #'my-org-archive-project))
 #+end_src
-
-Create an area:
-
+**** Create an area
 #+begin_src elisp
   (defun my-org-create-area ()
     (interactive)
@@ -1148,9 +1152,7 @@ Create an area:
 
   (define-key global-map (kbd "C-c o c a") #'my-org-create-area)
 #+end_src
-
-Create a notes file:
-
+**** Create a notes file
 #+begin_src elisp
   (defun my-org-create-notes ()
     (interactive)
@@ -1183,17 +1185,13 @@ Create a notes file:
 
   (define-key global-map (kbd "C-c o c n") #'my-org-create-notes)
 #+end_src
-
-Refiling settings:
-
+**** Refiling settings
 #+begin_src elisp
   (setq org-refile-targets '((org-agenda-files :tag . "refile")))
   (setq (org-refile-use-outline-path t))
   (setq (org-outline-path-complete-in-steps nil))
 #+end_src
-
-Refiling a note:
-
+**** Refiling a note
 #+begin_src elisp
   (defun my-org-do-refile-note (refile-f)
     (let ((original-targets org-refile-targets))
@@ -1224,9 +1222,7 @@ Refiling a note:
   (with-eval-after-load 'org-capture
     (define-key org-capture-mode-map (kbd "C-c C-S-w") #'my-org-refile-capture-note))
 #+end_src
-
-Sorting task sub-trees:
-
+**** Sorting subtrees
 #+begin_src elisp
   (defconst my-org-default-timestamp "[1900-01-01 Mon 00:00]")
   
@@ -1259,9 +1255,7 @@ Sorting task sub-trees:
 
     (add-hook 'org-after-refile-insert-hook #'my-org-format-buffer))
 #+end_src
-
-Completing a task as "won't do":
-
+**** Completing a task as "won't do"
 #+begin_src elisp
   (defun my-org-complete-as-will-not-do ()
     (interactive)
@@ -1285,9 +1279,7 @@ Completing a task as "won't do":
     
     (add-hook 'org-after-todo-state-change-hook #'my-org-revert-will-not-do -10))
 #+end_src
-
-Command to add =CREATED_AT= timestamp to a heading:
-
+**** Command to add =CREATED_AT= timestamp to a heading
 #+begin_src elisp
   (defun my-org-touch-heading ()
     (interactive)
@@ -1296,9 +1288,7 @@ Command to add =CREATED_AT= timestamp to a heading:
   (with-eval-after-load 'org
     (define-key org-mode-map (kbd "C-c o t") #'my-org-touch-heading))
 #+end_src
-
-Remove task priority when it's done:
-
+**** Remove task priority when it's done
 #+begin_src elisp
   (defun my-org-remove-prio-when-done ()
     (ignore-errors
@@ -1308,17 +1298,14 @@ Remove task priority when it's done:
   (add-hook 'org-after-todo-state-change-hook #'my-org-remove-prio-when-done -10)
 #+end_src
 *** Agenda
-Files:
-
+**** Agenda files
 #+begin_src elisp
   (setq org-agenda-files
         (list (expand-file-name "agenda" my-org-dir)
               (expand-file-name "agenda/projects" my-org-dir)
               (expand-file-name "agenda/areas" my-org-dir)))
 #+end_src
-
-Task prefix format in the agenda:
-
+**** Task prefix format in the agenda
 #+begin_src elisp
   (defun my-org-goto-first-heading ()
     (goto-char (point-min))
@@ -1349,9 +1336,7 @@ Task prefix format in the agenda:
                                    (tags . " %i %-20(my-org-agenda-category) ")
                                    (search . " %i %-20(my-org-agenda-category) ")))
 #+end_src
-
-Custom agenda commands:
-
+**** Custom agenda commands
 #+begin_src elisp
   (defun my-org-day-agenda-task-prio-too-low-p ()
     (let ((priority (org-get-priority (thing-at-point 'line t))))

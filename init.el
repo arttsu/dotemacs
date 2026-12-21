@@ -558,7 +558,6 @@
   (org-attach-auto-tag nil)
   (org-attach-use-inheritance t)
   (org-agenda-hide-tags-regexp (rx (or "project" "area" "ATTACH")))
-
   :init
   (require 'org-capture)
   :config
