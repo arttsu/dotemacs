@@ -100,7 +100,7 @@ Functions used throughout the config.
     (eq system-type 'windows-nt))
 #+end_src
 *** Slugs
-Depend on:
+Dependencies:
 - [[https://flandrew.srht.site/listful/sw-emacs-slug.html][Slug]]
 - [[https://github.com/sindikat/unidecode][Unidecode]]
 
@@ -112,7 +112,9 @@ Depend on:
   (use-package unidecode
     :ensure
     :defer)
+#+end_src
 
+#+begin_src elisp
   (defun my-slugify (s)
     (require 'slug)
     (require 'unidecode)
