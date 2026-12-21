@@ -78,8 +78,8 @@
     - [[#attachments][Attachments]]
     - [[#links-and-ids][Links and IDs]]
     - [[#special-tags][Special tags]]
-    - [[#org-template-helper][Org template helper]]
     - [[#task-management][Task management]]
+    - [[#template-helper][Template helper]]
     - [[#capture-templates][Capture templates]]
     - [[#projects-areas-notes][Projects, areas, notes]]
     - [[#refiling][Refiling]]
@@ -1011,13 +1011,19 @@ In some cases I want a file-link instead of an ID-link though:
     (define-key org-mode-map (kbd "C-c L") #'my-org-store-file-link))
 #+end_src
 *** Special tags
+**** No inheritance
 #+begin_src elisp
   (setq org-tags-exclude-from-inheritance '("refile" "agenda" "project" "area" "sort" "commit"))
 #+end_src
-*** Org template helper
+**** Org Modern faces
 #+begin_src elisp
-  (defun my-org-template (name)
-    (expand-file-name (concat "templates/" name ".txt") user-emacs-directory))
+  (setq org-modern-tag-faces '(("refile" :inherit default :height 0.75 :slant normal)
+                               ("agenda" :inherit default :height 0.75 :slant normal)
+                               ("project" :inherit default :height 0.75 :slant normal)
+                               ("area" :inherit default :height 0.75 :slant normal)
+                               ("sort" :inherit default :height 0.75 :slant normal)
+                               ("log" :inherit default :height 0.75 :slant normal)
+                               ("commit" :inherit default :height 0.75 :slant normal)))
 #+end_src
 *** Task management
 **** Log done
@@ -1070,6 +1076,11 @@ In some cases I want a file-link instead of an ID-link though:
         (org-entry-put (point) "PRIORITY" nil))))
 
   (add-hook 'org-after-todo-state-change-hook #'my-org-remove-prio-when-done -10)
+#+end_src
+*** Template helper
+#+begin_src elisp
+  (defun my-org-template (name)
+    (expand-file-name (concat "templates/" name ".txt") user-emacs-directory))
 #+end_src
 *** Capture templates
 #+begin_src elisp
@@ -1298,7 +1309,6 @@ In some cases I want a file-link instead of an ID-link though:
     (add-hook 'org-after-refile-insert-hook #'my-org-format-buffer))
 #+end_src
 *** Agenda
-**** Binding
 #+begin_src elisp
   (define-key global-map (kbd "C-c a") #'org-agenda)
 #+end_src
@@ -1309,7 +1319,7 @@ In some cases I want a file-link instead of an ID-link though:
               (expand-file-name "agenda/projects" my-org-dir)
               (expand-file-name "agenda/areas" my-org-dir)))
 #+end_src
-**** Hide some tags
+**** Hidden tags
 #+begin_src elisp
   (setq org-agenda-hide-tags-regexp (rx (or "project" "area")))
 #+end_src
@@ -1409,13 +1419,6 @@ https://github.com/minad/org-modern
                                  (?C :background "SeaGreen" :foreground "White")
                                  (?D :background "MediumOrchid" :foreground "White")
                                  (?E :background "Seashell3" :foreground "Black")))
-    (org-modern-tag-faces '(("refile" :inherit default :height 0.75 :slant normal)
-                            ("agenda" :inherit default :height 0.75 :slant normal)
-                            ("project" :inherit default :height 0.75 :slant normal)
-                            ("area" :inherit default :height 0.75 :slant normal)
-                            ("sort" :inherit default :height 0.75 :slant normal)
-                            ("log" :inherit default :height 0.75 :slant normal)
-                            ("commit" :inherit default :height 0.75 :slant normal)))
     :custom-face
     (org-modern-tag ((t (:background "unspecified" :slant italic :height 0.85 :box (:line-width -1 :color "#5f5f87")))))
     :config

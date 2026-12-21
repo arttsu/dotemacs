@@ -629,8 +629,13 @@
 
 (setq org-tags-exclude-from-inheritance '("refile" "agenda" "project" "area" "sort" "commit"))
 
-(defun my-org-template (name)
-  (expand-file-name (concat "templates/" name ".txt") user-emacs-directory))
+(setq org-modern-tag-faces '(("refile" :inherit default :height 0.75 :slant normal)
+                             ("agenda" :inherit default :height 0.75 :slant normal)
+                             ("project" :inherit default :height 0.75 :slant normal)
+                             ("area" :inherit default :height 0.75 :slant normal)
+                             ("sort" :inherit default :height 0.75 :slant normal)
+                             ("log" :inherit default :height 0.75 :slant normal)
+                             ("commit" :inherit default :height 0.75 :slant normal)))
 
 (setq org-log-done 'time)
 
@@ -672,6 +677,9 @@
       (org-entry-put (point) "PRIORITY" nil))))
 
 (add-hook 'org-after-todo-state-change-hook #'my-org-remove-prio-when-done -10)
+
+(defun my-org-template (name)
+  (expand-file-name (concat "templates/" name ".txt") user-emacs-directory))
 
 (defun my-org-inbox-target ()
   (let ((file (expand-file-name "agenda/inbox.org" my-org-dir)))
@@ -974,13 +982,6 @@
                                (?C :background "SeaGreen" :foreground "White")
                                (?D :background "MediumOrchid" :foreground "White")
                                (?E :background "Seashell3" :foreground "Black")))
-  (org-modern-tag-faces '(("refile" :inherit default :height 0.75 :slant normal)
-                          ("agenda" :inherit default :height 0.75 :slant normal)
-                          ("project" :inherit default :height 0.75 :slant normal)
-                          ("area" :inherit default :height 0.75 :slant normal)
-                          ("sort" :inherit default :height 0.75 :slant normal)
-                          ("log" :inherit default :height 0.75 :slant normal)
-                          ("commit" :inherit default :height 0.75 :slant normal)))
   :custom-face
   (org-modern-tag ((t (:background "unspecified" :slant italic :height 0.85 :box (:line-width -1 :color "#5f5f87")))))
   :config
