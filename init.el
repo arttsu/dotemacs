@@ -1029,17 +1029,19 @@
               ([M-mouse-1] . lsp-find-definition)
               ([M-mouse-3] . xref-go-back)))
 
-(defun my-lsp/configure-corfu ()
+(defun my-lsp-configure-corfu ()
   (setq-local completion-styles '(orderless)
               completion-category-defaults nil))
 
 (with-eval-after-load 'lsp-mode
-  (add-hook 'lsp-mode-hook #'my-lsp/configure-corfu))
+  (add-hook 'lsp-mode-hook #'my-lsp-configure-corfu))
 
 (add-hook 'emacs-lisp-mode-hook #'flymake-mode)
 
 (use-package clojure-mode
-  :ensure)
+  :ensure
+  :hook
+  (clojure-mode . lsp))
 
 (with-eval-after-load 'clojure-mode
   (add-hook 'clojure-mode-hook #'lsp))
@@ -1086,14 +1088,11 @@
     :custom
     (vterm-max-scrollback 50000)
     (vterm-clear-scrollback-when-clearing t)
-    :config
-    (add-hook 'vterm-mode-hook #'my-vterm/unbind-conflicting-keys)
     :bind (:map global-map
                 ("C-x v" . vterm)
-                ("C-x 4 v" . vterm-other-window)
-                ("C-x p v" . my-vterm/project))))
+                ("C-x 4 v" . vterm-other-window))))
 
-(defun my-vterm/unbind-conflicting-keys ()
+(defun my-vterm-unbind-conflicting-keys ()
   (local-unset-key (kbd "<f1>"))
   (local-unset-key (kbd "<f2>"))
   (local-unset-key (kbd "<f3>"))
@@ -1108,12 +1107,14 @@
   (local-unset-key (kbd "<f12>"))
   (local-unset-key (kbd "M-s")))
 
-(defun my-vterm/switch-to-new-buffer (name dir)
+(add-hook 'vterm-mode-hook #'my-vterm-unbind-conflicting-keys)
+
+(defun my-vterm-switch-to-new-buffer (name dir)
   (let ((default-directory dir))
     (vterm name)
     (switch-to-buffer name)))
 
-(defun my-vterm/project (&optional prefix)
+(defun my-vterm-project (&optional prefix)
   (interactive "P")
   (if-let ((current-project (project-current)))
       (let ((root (project-root current-project))
@@ -1121,22 +1122,24 @@
         (if (get-buffer target-buffer-name)
             (if prefix
                 (let ((new-buffer-name (generate-new-buffer-name target-buffer-name)))
-                  (my-vterm/switch-to-new-buffer new-buffer-name root))
+                  (my-vterm-switch-to-new-buffer new-buffer-name root))
               (switch-to-buffer target-buffer-name))
-          (my-vterm/switch-to-new-buffer target-buffer-name root)))
+          (my-vterm-switch-to-new-buffer target-buffer-name root)))
     (message "Not in a project"))) ; TODO: Better to ask to select a project, similar to other project commands.
 
 (with-eval-after-load 'project
-  (add-to-list 'project-switch-commands '(my-vterm/project "Vterm" "V") t))
+  (add-to-list 'project-switch-commands '(my-vterm-project "Vterm" "V") t))
+
+(define-key global-map (kbd "C-x p v") #'my-vterm-project)
+
+(use-package markdown-mode
+  :ensure)
 
 (use-package csv-mode
   :ensure
   :config
   (add-hook 'csv-mode-hook 'csv-align-mode)
   (add-hook 'tsv-mode-hook 'csv-align-mode))
-
-(use-package markdown-mode
-  :ensure)
 
 (setq epg-pinentry-mode 'loopback)
 (setq epa-file-encrypt-to (list my-email))

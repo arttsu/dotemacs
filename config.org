@@ -82,15 +82,13 @@
     - [[#org-modern][Org Modern]]
     - [[#org-node][Org Node]]
     - [[#toc][TOC]]
-  - [[#programming][Programming]]
+  - [[#programming--computer-admin][Programming & computer admin]]
     - [[#rainbow-delimiters][Rainbow Delimiters]]
     - [[#lsp][LSP]]
     - [[#emacs-lisp][Emacs Lisp]]
     - [[#clojure][Clojure]]
-      - [[#clojure-mode][Clojure Mode]]
       - [[#cider][CIDER]]
     - [[#scala][Scala]]
-      - [[#tree-sitter-mode][Tree-Sitter Mode]]
     - [[#python][Python]]
       - [[#pet][Pet]]
       - [[#pyright][Pyright]]
@@ -100,8 +98,9 @@
     - [[#vterm][Vterm]]
       - [[#unbind-conflicting-keys][Unbind conflicting keys]]
       - [[#open-in-a-project][Open in a project]]
-    - [[#csv-mode][CSV mode]]
+  - [[#documents-and-data][Documents and Data]]
     - [[#markdown-mode][Markdown Mode]]
+    - [[#csv-mode][CSV mode]]
   - [[#integrations][Integrations]]
     - [[#epa][EPA]]
     - [[#magit][Magit]]
@@ -1483,9 +1482,7 @@ https://github.com/snosov1/toc-org
     (org-mode . toc-org-mode)
     (markdown-mode . toc-org-mode))
 #+end_src
-** Programming
-Show line numbers:
-
+** Programming & computer admin
 #+begin_src elisp
   (add-hook 'prog-mode-hook #'display-line-numbers-mode)
 #+end_src
@@ -1514,27 +1511,26 @@ https://github.com/emacs-lsp/lsp-mode
                 ([M-mouse-1] . lsp-find-definition)
                 ([M-mouse-3] . xref-go-back)))
 
-  (defun my-lsp/configure-corfu ()
+  (defun my-lsp-configure-corfu ()
     (setq-local completion-styles '(orderless)
                 completion-category-defaults nil))
 
   (with-eval-after-load 'lsp-mode
-    (add-hook 'lsp-mode-hook #'my-lsp/configure-corfu))
+    (add-hook 'lsp-mode-hook #'my-lsp-configure-corfu))
 #+end_src
 *** Emacs Lisp
 #+begin_src elisp
   (add-hook 'emacs-lisp-mode-hook #'flymake-mode)
 #+end_src
 *** Clojure
-**** Clojure Mode
 https://github.com/clojure-emacs/clojure-mode
-***** Use package
+
 #+begin_src elisp
   (use-package clojure-mode
-    :ensure)
-#+end_src
-***** Enable LSP mode
-#+begin_src elisp
+    :ensure
+    :hook
+    (clojure-mode . lsp))
+
   (with-eval-after-load 'clojure-mode
     (add-hook 'clojure-mode-hook #'lsp))
 #+end_src
@@ -1549,7 +1545,6 @@ https://github.com/clojure-emacs/cider
     (cider-save-file-on-load t))
 #+end_src
 *** Scala
-**** Tree-Sitter Mode
 https://github.com/KaranAhlawat/scala-ts-mode
 
 #+begin_src elisp
@@ -1616,16 +1611,13 @@ https://github.com/akermu/emacs-libvterm
       :custom
       (vterm-max-scrollback 50000)
       (vterm-clear-scrollback-when-clearing t)
-      :config
-      (add-hook 'vterm-mode-hook #'my-vterm/unbind-conflicting-keys)
       :bind (:map global-map
                   ("C-x v" . vterm)
-                  ("C-x 4 v" . vterm-other-window)
-                  ("C-x p v" . my-vterm/project))))
+                  ("C-x 4 v" . vterm-other-window))))
 #+end_src
 **** Unbind conflicting keys
 #+begin_src elisp
-  (defun my-vterm/unbind-conflicting-keys ()
+  (defun my-vterm-unbind-conflicting-keys ()
     (local-unset-key (kbd "<f1>"))
     (local-unset-key (kbd "<f2>"))
     (local-unset-key (kbd "<f3>"))
@@ -1639,15 +1631,17 @@ https://github.com/akermu/emacs-libvterm
     (local-unset-key (kbd "<f11>"))
     (local-unset-key (kbd "<f12>"))
     (local-unset-key (kbd "M-s")))
+
+  (add-hook 'vterm-mode-hook #'my-vterm-unbind-conflicting-keys)
 #+end_src
 **** Open in a project
 #+begin_src elisp
-  (defun my-vterm/switch-to-new-buffer (name dir)
+  (defun my-vterm-switch-to-new-buffer (name dir)
     (let ((default-directory dir))
       (vterm name)
       (switch-to-buffer name)))
 
-  (defun my-vterm/project (&optional prefix)
+  (defun my-vterm-project (&optional prefix)
     (interactive "P")
     (if-let ((current-project (project-current)))
         (let ((root (project-root current-project))
@@ -1655,13 +1649,23 @@ https://github.com/akermu/emacs-libvterm
           (if (get-buffer target-buffer-name)
               (if prefix
                   (let ((new-buffer-name (generate-new-buffer-name target-buffer-name)))
-                    (my-vterm/switch-to-new-buffer new-buffer-name root))
+                    (my-vterm-switch-to-new-buffer new-buffer-name root))
                 (switch-to-buffer target-buffer-name))
-            (my-vterm/switch-to-new-buffer target-buffer-name root)))
+            (my-vterm-switch-to-new-buffer target-buffer-name root)))
       (message "Not in a project"))) ; TODO: Better to ask to select a project, similar to other project commands.
 
   (with-eval-after-load 'project
-    (add-to-list 'project-switch-commands '(my-vterm/project "Vterm" "V") t))
+    (add-to-list 'project-switch-commands '(my-vterm-project "Vterm" "V") t))
+
+  (define-key global-map (kbd "C-x p v") #'my-vterm-project)
+#+end_src
+** Documents and Data
+*** Markdown Mode
+https://github.com/jrblevin/markdown-mode
+
+#+begin_src elisp
+  (use-package markdown-mode
+    :ensure)
 #+end_src
 *** CSV mode
 https://github.com/emacsmirror/csv-mode/blob/master/csv-mode.el
@@ -1672,13 +1676,6 @@ https://github.com/emacsmirror/csv-mode/blob/master/csv-mode.el
     :config
     (add-hook 'csv-mode-hook 'csv-align-mode)
     (add-hook 'tsv-mode-hook 'csv-align-mode))
-#+end_src
-*** Markdown Mode
-https://github.com/jrblevin/markdown-mode
-
-#+begin_src elisp
-  (use-package markdown-mode
-    :ensure)
 #+end_src
 ** Integrations
 *** EPA
