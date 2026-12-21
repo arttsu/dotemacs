@@ -321,6 +321,11 @@
 (use-package transpose-frame
   :ensure)
 
+(global-subword-mode +1)
+
+(define-key global-map (kbd "M-g w") #'forward-to-word)
+(define-key global-map (kbd "M-g W") #'backward-to-word)
+
 (defun my-pop-mark ()
   (interactive)
   (set-mark-command '(4)))
@@ -458,8 +463,6 @@
 
 (setq require-final-newline t)
 
-(global-subword-mode +1)    
-
 (delete-selection-mode +1)
 
 (define-key global-map (kbd "M-z") #'zap-up-to-char)
@@ -468,9 +471,6 @@
 (define-key global-map (kbd "C-M-; d") #'duplicate-dwim)
 
 (define-key global-map (kbd "C-c d h") #'erase-buffer)
-
-(define-key global-map (kbd "M-g w") #'forward-to-word)
-(define-key global-map (kbd "M-g W") #'backward-to-word)
 
 (put 'erase-buffer 'disabled nil)
 
@@ -583,6 +583,10 @@
 
 (defun my-org-now-timestamp ()
   (format-time-string "[%Y-%m-%d %a %H:%M]"))
+
+(defun my-org-goto-first-heading ()
+  (goto-char (point-min))
+  (unless (org-at-heading-p) (org-forward-heading-same-level 1)))
 
 (setq org-confirm-babel-evaluate nil)
 
@@ -719,8 +723,8 @@
         (cond ((string= (easysession-get-session-name) session-name) (when (yes-or-no-p "Delete the session and switch to 'main'?")
                                                                        (easysession-switch-to-and-restore-geometry "main")
                                                                        (easysession-delete session-name)))
-	      ((file-exists-p (easysession-get-session-file-path name)) (when (yes-or-no-p (format "Delete session '%s'?" session-name))
-									  (easysession-delete session-name))))))))
+	      ((file-exists-p (easysession-get-session-file-path session-name)) (when (yes-or-no-p (format "Delete session '%s'?" session-name))
+										  (easysession-delete session-name))))))))
 
 (with-eval-after-load 'org
   (define-key org-mode-map (kbd "C-c o z") #'my-org-archive-project))
@@ -906,10 +910,6 @@
                (window-width . 100)
                (dedicated . t)))
 
-(defun my-org-goto-first-heading ()
-  (goto-char (point-min))
-  (unless (org-at-heading-p) (org-forward-heading-same-level 1)))
-
 (defun my-org-get-first-heading ()
   (save-excursion
     (save-restriction
@@ -1058,9 +1058,7 @@
 (add-hook 'emacs-lisp-mode-hook #'flymake-mode)
 
 (use-package clojure-mode
-  :ensure
-  :hook
-  (clojure-mode . lsp))
+  :ensure)
 
 (with-eval-after-load 'clojure-mode
   (add-hook 'clojure-mode-hook #'lsp))
@@ -1146,10 +1144,11 @@
           (my-vterm-switch-to-new-buffer target-buffer-name root)))
     (message "Not in a project"))) ; TODO: Better to ask to select a project, similar to other project commands.
 
-(with-eval-after-load 'project
-  (add-to-list 'project-switch-commands '(my-vterm-project "Vterm" "V") t))
+(when my-enable-vterm
+  (with-eval-after-load 'project
+    (add-to-list 'project-switch-commands '(my-vterm-project "Vterm" "V") t))
 
-(define-key global-map (kbd "C-x p v") #'my-vterm-project)
+  (define-key global-map (kbd "C-x p v") #'my-vterm-project))
 
 (use-package markdown-mode
   :ensure)

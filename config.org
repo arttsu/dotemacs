@@ -59,13 +59,13 @@
     - [[#multiple-cursors][Multiple Cursors]]
     - [[#expand-region][Expand Region]]
     - [[#jinx][Jinx]]
-  - [[#misc][Misc]]
     - [[#crux][Crux]]
   - [[#org][Org]]
     - [[#utils-1][Utils]]
       - [[#require-the-cursor-to-be-at-a-heading][Require the cursor to be at a heading]]
       - [[#check-whether-a-heading-has-at-least-one-tag-from-a-given-set-of-tags][Check whether a heading has at least one tag from a given set of tags]]
       - [[#current-time-as-an-org-timestamp][Current time as an org timestamp]]
+      - [[#go-to-the-first-heading][Go to the first heading]]
     - [[#babel][Babel]]
       - [[#command-to-copy-a-source-block][Command to copy a source block]]
       - [[#auto-tangle][Auto Tangle]]
@@ -73,6 +73,7 @@
     - [[#capturing--task-management][Capturing & task management]]
       - [[#special-tags][Special tags]]
       - [[#storing-links][Storing links]]
+      - [[#utils-2][Utils]]
       - [[#capture-templates][Capture templates]]
       - [[#create-a-project][Create a project]]
       - [[#archive-a-project][Archive a project]]
@@ -596,8 +597,8 @@ https://github.com/abo-abo/ace-window
     ("M-o" . ace-window))
 #+end_src
 
-Cleanup notes:
-- remove [[id:181a2731-3ec1-40fb-9b8a-319ced3e7d79][Supersave]] trigger
+*If removing this feature*:
+- Also remove [[id:181a2731-3ec1-40fb-9b8a-319ced3e7d79][Supersave]] trigger
 *** Transpose Frame
 https://github.com/emacsorphanage/transpose-frame
 
@@ -606,6 +607,12 @@ https://github.com/emacsorphanage/transpose-frame
     :ensure)
 #+end_src
 ** Movement
+#+begin_src elisp
+  (global-subword-mode +1)
+
+  (define-key global-map (kbd "M-g w") #'forward-to-word)
+  (define-key global-map (kbd "M-g W") #'backward-to-word)
+#+end_src
 *** Easier binding for popping a mark
 #+begin_src elisp
   (defun my-pop-mark ()
@@ -745,8 +752,8 @@ https://github.com/minad/consult
                 ("M-l" . consult-line)))
 #+end_src
 
-Cleanup notes:
-- Remove from [[*Vertico][Vertico multiform categories]]
+*If removing this feature*:
+- Also remove from [[*Vertico][Vertico multiform categories]]
 *** ripgrep
 https://github.com/dajva/rg.el
 
@@ -788,8 +795,6 @@ TODO: Macro
 
   (setq require-final-newline t)
 
-  (global-subword-mode +1)    
-
   (delete-selection-mode +1)
 
   (define-key global-map (kbd "M-z") #'zap-up-to-char)
@@ -798,9 +803,6 @@ TODO: Macro
   (define-key global-map (kbd "C-M-; d") #'duplicate-dwim)
 
   (define-key global-map (kbd "C-c d h") #'erase-buffer)
-
-  (define-key global-map (kbd "M-g w") #'forward-to-word)
-  (define-key global-map (kbd "M-g W") #'backward-to-word)
 
 #+end_src
 *** Don't ask for confirmation for some of the "dangerous" commands
@@ -896,9 +898,8 @@ https://github.com/minad/jinx
                   ("C-M-$" . jinx-languages))))
 #+end_src
 
-Cleanup notes:
-- Remove from [[*Vertico][Vertico multiform categories]]
-** Misc
+*If removing this feature*:
+- Also remove from [[*Vertico][Vertico multiform categories]]
 *** Crux
 https://github.com/bbatsov/crux
 
@@ -957,6 +958,12 @@ https://github.com/bbatsov/crux
 #+begin_src elisp
   (defun my-org-now-timestamp ()
     (format-time-string "[%Y-%m-%d %a %H:%M]"))
+#+end_src
+**** Go to the first heading
+#+begin_src elisp
+  (defun my-org-goto-first-heading ()
+    (goto-char (point-min))
+    (unless (org-at-heading-p) (org-forward-heading-same-level 1)))
 #+end_src
 *** Babel
 #+begin_src elisp
@@ -1041,11 +1048,13 @@ In some cases I want a file-link instead of an ID-link though:
   (with-eval-after-load 'org
     (define-key org-mode-map (kbd "C-c L") #'my-org-store-file-link))
 #+end_src
-**** Capture templates
+**** Utils
 #+begin_src elisp
   (defun my-org-template (name)
     (expand-file-name (concat "templates/" name ".txt") user-emacs-directory))
-
+#+end_src
+**** Capture templates
+#+begin_src elisp
   (defun my-org-inbox-target ()
     (let ((file (expand-file-name "agenda/inbox.org" my-org-dir)))
       `(file+headline ,file "Items")))
@@ -1123,8 +1132,8 @@ In some cases I want a file-link instead of an ID-link though:
           (cond ((string= (easysession-get-session-name) session-name) (when (yes-or-no-p "Delete the session and switch to 'main'?")
                                                                          (easysession-switch-to-and-restore-geometry "main")
                                                                          (easysession-delete session-name)))
-  	      ((file-exists-p (easysession-get-session-file-path name)) (when (yes-or-no-p (format "Delete session '%s'?" session-name))
-  									  (easysession-delete session-name))))))))
+  	      ((file-exists-p (easysession-get-session-file-path session-name)) (when (yes-or-no-p (format "Delete session '%s'?" session-name))
+  										  (easysession-delete session-name))))))))
 
   (with-eval-after-load 'org
     (define-key org-mode-map (kbd "C-c o z") #'my-org-archive-project))
@@ -1332,10 +1341,6 @@ In some cases I want a file-link instead of an ID-link though:
 #+end_src
 **** Task prefix format in the agenda
 #+begin_src elisp
-  (defun my-org-goto-first-heading ()
-    (goto-char (point-min))
-    (unless (org-at-heading-p) (org-forward-heading-same-level 1)))
-
   (defun my-org-get-first-heading ()
     (save-excursion
       (save-restriction
@@ -1520,9 +1525,7 @@ https://github.com/clojure-emacs/clojure-mode
 
 #+begin_src elisp
   (use-package clojure-mode
-    :ensure
-    :hook
-    (clojure-mode . lsp))
+    :ensure)
 
   (with-eval-after-load 'clojure-mode
     (add-hook 'clojure-mode-hook #'lsp))
@@ -1645,10 +1648,11 @@ https://github.com/akermu/emacs-libvterm
             (my-vterm-switch-to-new-buffer target-buffer-name root)))
       (message "Not in a project"))) ; TODO: Better to ask to select a project, similar to other project commands.
 
-  (with-eval-after-load 'project
-    (add-to-list 'project-switch-commands '(my-vterm-project "Vterm" "V") t))
+  (when my-enable-vterm
+    (with-eval-after-load 'project
+      (add-to-list 'project-switch-commands '(my-vterm-project "Vterm" "V") t))
 
-  (define-key global-map (kbd "C-x p v") #'my-vterm-project)
+    (define-key global-map (kbd "C-x p v") #'my-vterm-project))
 #+end_src
 ** Documents and Data
 *** Markdown Mode
