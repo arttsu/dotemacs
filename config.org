@@ -983,9 +983,10 @@ https://github.com/bbatsov/crux
 
   (add-hook 'org-babel-after-execute-hook #'org-link-preview-refresh)
 
-  (org-babel-do-load-languages 'org-babel-load-languages
-                               '((shell . t)
-                                 (gnuplot . t)))
+  (with-eval-after-load 'org
+    (org-babel-do-load-languages 'org-babel-load-languages
+                                 '((shell . t)
+  				 (gnuplot . t))))
 #+end_src
 **** Command to copy a source block
 #+begin_src elisp

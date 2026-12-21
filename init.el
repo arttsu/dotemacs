@@ -574,9 +574,10 @@
 
 (add-hook 'org-babel-after-execute-hook #'org-link-preview-refresh)
 
-(org-babel-do-load-languages 'org-babel-load-languages
-                             '((shell . t)
-                               (gnuplot . t)))
+(with-eval-after-load 'org
+  (org-babel-do-load-languages 'org-babel-load-languages
+                               '((shell . t)
+				 (gnuplot . t))))
 
 (defun my-org-copy-src-block ()
   (interactive)
