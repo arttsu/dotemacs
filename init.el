@@ -33,6 +33,9 @@
   (require 'slug)
   (thread-first s (truncate-string-to-width maxlen) slug-r-trim-dash))
 
+(setq epg-pinentry-mode 'loopback)
+(setq epa-file-encrypt-to (list my-email))
+
 (setq custom-file my-custom-file)
 
 (setq create-lockfiles nil)
@@ -1012,6 +1015,14 @@
 
 (add-hook 'prog-mode-hook #'display-line-numbers-mode)
 
+(use-package transient
+  :ensure)
+
+(use-package magit
+  :ensure
+  :bind (:map global-map
+              ("C-c g" . magit-file-dispatch)))
+
 (use-package rainbow-delimiters
   :ensure
   :hook
@@ -1141,16 +1152,9 @@
   (add-hook 'csv-mode-hook 'csv-align-mode)
   (add-hook 'tsv-mode-hook 'csv-align-mode))
 
-(setq epg-pinentry-mode 'loopback)
-(setq epa-file-encrypt-to (list my-email))
-
-(use-package transient
-  :ensure)
-
-(use-package magit
-  :ensure
-  :bind (:map global-map
-              ("C-c g" . magit-file-dispatch)))
+(when (executable-find "gnuplot")
+  (use-package gnuplot
+    :ensure))
 
 (if (executable-find "mpv")
     (use-package emms
@@ -1236,15 +1240,6 @@
 
 (with-eval-after-load 'gptel
   (define-key gptel-mode-map (kbd "C-c d h") #'my-gptel/erase-buffer))
-
-(use-package agent-shell
-  :ensure
-  :config
-  (setq agent-shell-openai-authentication (agent-shell-openai-make-authentication :login t)))
-
-(unless (my-windows-p)
-  (use-package gnuplot
-    :ensure))
 
 (use-package htmlize
   :ensure t)

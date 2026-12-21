@@ -83,6 +83,7 @@
     - [[#org-node][Org Node]]
     - [[#toc][TOC]]
   - [[#programming--computer-admin][Programming & computer admin]]
+    - [[#magit][Magit]]
     - [[#rainbow-delimiters][Rainbow Delimiters]]
     - [[#lsp][LSP]]
     - [[#emacs-lisp][Emacs Lisp]]
@@ -101,17 +102,14 @@
   - [[#documents-and-data][Documents and Data]]
     - [[#markdown-mode][Markdown Mode]]
     - [[#csv-mode][CSV mode]]
-  - [[#integrations][Integrations]]
-    - [[#epa][EPA]]
-    - [[#magit][Magit]]
+    - [[#gnuplot][Gnuplot]]
+  - [[#applications][Applications]]
     - [[#emms][EMMS]]
     - [[#ledger][Ledger]]
     - [[#gptel][GPTel]]
       - [[#mode][Mode]]
       - [[#send-at-end][Send at end]]
       - [[#erase-buffer][Erase buffer]]
-    - [[#agent-shell][Agent Shell]]
-    - [[#gnuplot][Gnuplot]]
     - [[#anki-editor][Anki Editor]]
       - [[#mode-1][Mode]]
       - [[#tts][TTS]]
@@ -202,6 +200,11 @@ Dependencies:
   (ert-run-tests-interactively "^test-slugs-")
 #+end_src
 ** System
+#+begin_src elisp
+  (setq epg-pinentry-mode 'loopback)
+  (setq epa-file-encrypt-to (list my-email))
+#+end_src
+
 Set custom file:
 
 #+begin_src elisp
@@ -1486,6 +1489,21 @@ https://github.com/snosov1/toc-org
 #+begin_src elisp
   (add-hook 'prog-mode-hook #'display-line-numbers-mode)
 #+end_src
+*** Magit
+https://magit.vc
+https://github.com/magit/transient
+
+Transient is a dependency of Magit. I install it explicitly as I ran into version incompatibility when I was installing just Magit.
+
+#+begin_src elisp
+  (use-package transient
+    :ensure)
+  
+  (use-package magit
+    :ensure
+    :bind (:map global-map
+                ("C-c g" . magit-file-dispatch)))
+#+end_src
 *** Rainbow Delimiters
 https://github.com/Fanael/rainbow-delimiters
 
@@ -1677,27 +1695,13 @@ https://github.com/emacsmirror/csv-mode/blob/master/csv-mode.el
     (add-hook 'csv-mode-hook 'csv-align-mode)
     (add-hook 'tsv-mode-hook 'csv-align-mode))
 #+end_src
-** Integrations
-*** EPA
+*** Gnuplot
 #+begin_src elisp
-  (setq epg-pinentry-mode 'loopback)
-  (setq epa-file-encrypt-to (list my-email))
+  (when (executable-find "gnuplot")
+    (use-package gnuplot
+      :ensure))
 #+end_src
-*** Magit
-https://magit.vc
-https://github.com/magit/transient
-
-Transient is a dependency of Magit. I install it explicitly as I ran into version incompatibility when I was installing just Magit.
-
-#+begin_src elisp
-  (use-package transient
-    :ensure)
-  
-  (use-package magit
-    :ensure
-    :bind (:map global-map
-                ("C-c g" . magit-file-dispatch)))
-#+end_src
+** Applications
 *** EMMS
 https://www.gnu.org/software/emms/manual/
 
@@ -1800,21 +1804,6 @@ https://github.com/karthink/gptel
 
   (with-eval-after-load 'gptel
     (define-key gptel-mode-map (kbd "C-c d h") #'my-gptel/erase-buffer))
-#+end_src
-*** Agent Shell
-https://github.com/xenodium/agent-shell
-
-#+BEGIN_SRC elisp
-  (use-package agent-shell
-    :ensure
-    :config
-    (setq agent-shell-openai-authentication (agent-shell-openai-make-authentication :login t)))
-#+END_SRC
-*** Gnuplot
-#+begin_src elisp
-  (unless (my-windows-p)
-    (use-package gnuplot
-      :ensure))
 #+end_src
 *** Anki Editor
 https://github.com/louietan/anki-editor
