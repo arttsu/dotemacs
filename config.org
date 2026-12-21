@@ -76,7 +76,14 @@
     - [[#utils-1][Utils]]
     - [[#babel][Babel]]
     - [[#attachments][Attachments]]
-    - [[#capturing--task-management][Capturing & task management]]
+    - [[#links-and-ids][Links and IDs]]
+    - [[#special-tags][Special tags]]
+    - [[#org-template-helper][Org template helper]]
+    - [[#task-management][Task management]]
+    - [[#capture-templates][Capture templates]]
+    - [[#projects-areas-notes][Projects, areas, notes]]
+    - [[#refiling][Refiling]]
+    - [[#sorting-subtrees][Sorting subtrees]]
     - [[#agenda][Agenda]]
     - [[#org-modern][Org Modern]]
     - [[#org-node][Org Node]]
@@ -898,12 +905,12 @@ https://github.com/bbatsov/crux
     (org-mode . visual-line-mode))
 #+end_src
 *** Utils
-**** Require the cursor to be at a heading
+**** Require at heading
 #+begin_src elisp
   (defun my-org-require-at-heading ()
     (unless (org-at-heading-p) (user-error "The cursor must be at a heading")))
 #+end_src
-**** Check whether a heading has at least one tag from a given set of tags
+**** Has tag
 #+begin_src elisp
   (defun my-org-has-tag-p (&rest tags)
     (let ((entry-tags (org-get-tags)))
@@ -915,12 +922,12 @@ https://github.com/bbatsov/crux
         (when parent-pos
           (apply 'my-org-has-tag-p tags)))))
 #+end_src
-**** Current time as an org timestamp
+**** Now timestamp
 #+begin_src elisp
   (defun my-org-now-timestamp ()
     (format-time-string "[%Y-%m-%d %a %H:%M]"))
 #+end_src
-**** Go to the first heading
+**** Go to first heading
 #+begin_src elisp
   (defun my-org-goto-first-heading ()
     (goto-char (point-min))
@@ -937,7 +944,7 @@ https://github.com/bbatsov/crux
                                  '((shell . t)
   				 (gnuplot . t))))
 #+end_src
-**** Command to copy a source block
+**** Copy source block
 #+begin_src elisp
   (defun my-org-copy-src-block ()
     (interactive)
@@ -971,23 +978,17 @@ https://github.com/yilkalargaw/org-auto-tangle
   (setq org-attach-auto-tag nil)
   (setq org-attach-use-inheritance t)
 #+end_src
-*** Capturing & task management
+*** Links and IDs
+**** Org ID
 #+begin_src elisp
   (with-eval-after-load 'org
     (require 'org-id))
-
-  (setq org-log-done 'time)
-
-  (setq org-priority-lowest 69)
-  (setq org-priority-default 68)
-
+#+end_src
+**** ID get/create
+#+begin_src elisp
   (define-key global-map (kbd "C-c o C-i") #'org-id-get-create)
 #+end_src
-**** Special tags
-#+begin_src elisp
-  (setq org-tags-exclude-from-inheritance '("refile" "agenda" "project" "area" "sort" "commit"))
-#+end_src
-**** Storing links
+**** Store link
 #+begin_src elisp
   (define-key global-map (kbd "C-c l") #'org-store-link)
 #+end_src
@@ -1009,12 +1010,68 @@ In some cases I want a file-link instead of an ID-link though:
   (with-eval-after-load 'org
     (define-key org-mode-map (kbd "C-c L") #'my-org-store-file-link))
 #+end_src
-**** Utils
+*** Special tags
+#+begin_src elisp
+  (setq org-tags-exclude-from-inheritance '("refile" "agenda" "project" "area" "sort" "commit"))
+#+end_src
+*** Org template helper
 #+begin_src elisp
   (defun my-org-template (name)
     (expand-file-name (concat "templates/" name ".txt") user-emacs-directory))
 #+end_src
-**** Capture templates
+*** Task management
+**** Log done
+#+begin_src elisp
+  (setq org-log-done 'time)
+#+end_src
+**** Priority
+#+begin_src elisp
+  (setq org-priority-lowest 69)
+  (setq org-priority-default 68)
+#+end_src
+**** Complete as "won't do"
+#+begin_src elisp
+  (defun my-org-complete-as-will-not-do ()
+    (interactive)
+    (my-org-require-at-heading)
+    (when (not (string= (org-get-todo-state) "DONE"))
+      (let ((heading (org-get-heading t t t t)))
+        (org-todo 'done)
+        (org-edit-headline (format "+%s+" heading)))))
+
+  (defun my-org-revert-will-not-do ()
+    (ignore-errors
+      (when (not (string= org-state "DONE"))
+        (let ((heading (org-get-heading t t t t)))
+          (when-let ((heading-clean (when (string-match (rx string-start "+" (group (1+ anychar)) "+" string-end) heading)
+                                      (match-string 1 heading))))
+            (org-edit-headline heading-clean))))))
+
+
+  (with-eval-after-load 'org
+    (define-key org-mode-map (kbd "C-c o x") #'my-org-complete-as-will-not-do)
+    
+    (add-hook 'org-after-todo-state-change-hook #'my-org-revert-will-not-do -10))
+#+end_src
+**** Touch heading
+#+begin_src elisp
+  (defun my-org-touch-heading ()
+    (interactive)
+    (org-set-property "CREATED_AT" (my-org-now-timestamp)))
+
+  (with-eval-after-load 'org
+    (define-key org-mode-map (kbd "C-c o t") #'my-org-touch-heading))
+#+end_src
+**** Remove priority when done
+#+begin_src elisp
+  (defun my-org-remove-prio-when-done ()
+    (ignore-errors
+      (when (string= org-state "DONE")
+        (org-entry-put (point) "PRIORITY" nil))))
+
+  (add-hook 'org-after-todo-state-change-hook #'my-org-remove-prio-when-done -10)
+#+end_src
+*** Capture templates
 #+begin_src elisp
   (defun my-org-inbox-target ()
     (let ((file (expand-file-name "agenda/inbox.org" my-org-dir)))
@@ -1028,7 +1085,8 @@ In some cases I want a file-link instead of an ID-link though:
 
   (define-key global-map (kbd "<f6>") #'org-capture)
 #+end_src
-**** Create a project
+*** Projects, areas, notes
+**** Create project
 #+begin_src elisp
   (defun my-org-create-project ()
     (interactive)
@@ -1068,7 +1126,7 @@ In some cases I want a file-link instead of an ID-link though:
 
   (define-key global-map (kbd "C-c o c p") #' my-org-create-project)
 #+end_src
-**** Archive a project
+**** Archive project
 #+begin_src elisp
   (defun my-org-archive-project ()
     (interactive)
@@ -1099,7 +1157,7 @@ In some cases I want a file-link instead of an ID-link though:
   (with-eval-after-load 'org
     (define-key org-mode-map (kbd "C-c o z") #'my-org-archive-project))
 #+end_src
-**** Create an area
+**** Create area
 #+begin_src elisp
   (defun my-org-create-area ()
     (interactive)
@@ -1132,7 +1190,7 @@ In some cases I want a file-link instead of an ID-link though:
 
   (define-key global-map (kbd "C-c o c a") #'my-org-create-area)
 #+end_src
-**** Create a notes file
+**** Create notes file
 #+begin_src elisp
   (defun my-org-create-notes ()
     (interactive)
@@ -1165,9 +1223,13 @@ In some cases I want a file-link instead of an ID-link though:
 
   (define-key global-map (kbd "C-c o c n") #'my-org-create-notes)
 #+end_src
-**** Refiling settings
+*** Refiling
+**** Targets
 #+begin_src elisp
   (setq org-refile-targets '((org-agenda-files :tag . "refile")))
+#+end_src
+**** Paths
+#+begin_src elisp
   (setq org-refile-use-outline-path t)
   (setq org-outline-path-complete-in-steps nil)
 #+end_src
@@ -1202,7 +1264,7 @@ In some cases I want a file-link instead of an ID-link though:
   (with-eval-after-load 'org-capture
     (define-key org-capture-mode-map (kbd "C-c C-S-w") #'my-org-refile-capture-note))
 #+end_src
-**** Sorting subtrees
+*** Sorting subtrees
 #+begin_src elisp
   (defconst my-org-default-timestamp "[1900-01-01 Mon 00:00]")
   
@@ -1235,61 +1297,23 @@ In some cases I want a file-link instead of an ID-link though:
 
     (add-hook 'org-after-refile-insert-hook #'my-org-format-buffer))
 #+end_src
-**** Completing a task as "won't do"
-#+begin_src elisp
-  (defun my-org-complete-as-will-not-do ()
-    (interactive)
-    (my-org-require-at-heading)
-    (when (not (string= (org-get-todo-state) "DONE"))
-      (let ((heading (org-get-heading t t t t)))
-        (org-todo 'done)
-        (org-edit-headline (format "+%s+" heading)))))
-
-  (defun my-org-revert-will-not-do ()
-    (ignore-errors
-      (when (not (string= org-state "DONE"))
-        (let ((heading (org-get-heading t t t t)))
-          (when-let ((heading-clean (when (string-match (rx string-start "+" (group (1+ anychar)) "+" string-end) heading)
-                                      (match-string 1 heading))))
-            (org-edit-headline heading-clean))))))
-
-
-  (with-eval-after-load 'org
-    (define-key org-mode-map (kbd "C-c o x") #'my-org-complete-as-will-not-do)
-    
-    (add-hook 'org-after-todo-state-change-hook #'my-org-revert-will-not-do -10))
-#+end_src
-**** Command to add =CREATED_AT= timestamp to a heading
-#+begin_src elisp
-  (defun my-org-touch-heading ()
-    (interactive)
-    (org-set-property "CREATED_AT" (my-org-now-timestamp)))
-
-  (with-eval-after-load 'org
-    (define-key org-mode-map (kbd "C-c o t") #'my-org-touch-heading))
-#+end_src
-**** Remove task priority when it's done
-#+begin_src elisp
-  (defun my-org-remove-prio-when-done ()
-    (ignore-errors
-      (when (string= org-state "DONE")
-        (org-entry-put (point) "PRIORITY" nil))))
-
-  (add-hook 'org-after-todo-state-change-hook #'my-org-remove-prio-when-done -10)
-#+end_src
 *** Agenda
+**** Binding
+#+begin_src elisp
+  (define-key global-map (kbd "C-c a") #'org-agenda)
+#+end_src
+**** Files
 #+begin_src elisp
   (setq org-agenda-files
         (list (expand-file-name "agenda" my-org-dir)
               (expand-file-name "agenda/projects" my-org-dir)
               (expand-file-name "agenda/areas" my-org-dir)))
-
-
-  (setq org-agenda-hide-tags-regexp (rx (or "project" "area")))
-
-  (define-key global-map (kbd "C-c a") #'org-agenda)
 #+end_src
-**** Display agenda in a side-window
+**** Hide some tags
+#+begin_src elisp
+  (setq org-agenda-hide-tags-regexp (rx (or "project" "area")))
+#+end_src
+**** Side-window
 #+begin_src elisp
   (add-to-list 'display-buffer-alist
                `(,(rx (or "*Org Agenda*" "*Agenda Commands*"))
@@ -1300,34 +1324,7 @@ In some cases I want a file-link instead of an ID-link though:
                  (window-width . 100)
                  (dedicated . t)))
 #+end_src
-**** Task prefix format in the agenda
-#+begin_src elisp
-  (defun my-org-get-first-heading ()
-    (save-excursion
-      (save-restriction
-        (widen)
-        (my-org-goto-first-heading)
-        (when (org-at-heading-p)
-          (org-get-heading t t t t)))))
-
-  (defun my-org-agenda-category ()
-    (if (derived-mode-p 'org-mode)
-        (if (my-org-has-tag-p "project")
-            ""
-          (if-let ((top-level-heading (my-org-get-first-heading)))
-              (if (> (length top-level-heading) 19)
-                  (concat (substring top-level-heading 0 18) "…")
-                top-level-heading)
-            (buffer-file-name)))
-      ""))
-
-
-  (setq org-agenda-prefix-format '((agenda . " %i %-20(my-org-agenda-category) %?-12t% s")
-                                   (todo . " %i %-20(my-org-agenda-category) ")
-                                   (tags . " %i %-20(my-org-agenda-category) ")
-                                   (search . " %i %-20(my-org-agenda-category) ")))
-#+end_src
-**** Custom agenda commands
+**** Custom commands
 #+begin_src elisp
   (defun my-org-day-agenda-task-prio-too-low-p ()
     (let ((priority (org-get-priority (thing-at-point 'line t))))
@@ -1365,6 +1362,33 @@ In some cases I want a file-link instead of an ID-link though:
                                        (org-agenda-skip-function 'my-org-day-agenda-skip-project)))
                       (todo "TODO" ((org-agenda-overriding-header "Commitments")
                                     (org-agenda-skip-function 'my-org-day-agenda-skip-commitment)))))))
+#+end_src
+**** Task prefix
+#+begin_src elisp
+  (defun my-org-get-first-heading ()
+    (save-excursion
+      (save-restriction
+        (widen)
+        (my-org-goto-first-heading)
+        (when (org-at-heading-p)
+          (org-get-heading t t t t)))))
+
+  (defun my-org-agenda-category ()
+    (if (derived-mode-p 'org-mode)
+        (if (my-org-has-tag-p "project")
+            ""
+          (if-let ((top-level-heading (my-org-get-first-heading)))
+              (if (> (length top-level-heading) 19)
+                  (concat (substring top-level-heading 0 18) "…")
+                top-level-heading)
+            (buffer-file-name)))
+      ""))
+
+
+  (setq org-agenda-prefix-format '((agenda . " %i %-20(my-org-agenda-category) %?-12t% s")
+                                   (todo . " %i %-20(my-org-agenda-category) ")
+                                   (tags . " %i %-20(my-org-agenda-category) ")
+                                   (search . " %i %-20(my-org-agenda-category) ")))
 #+end_src
 *** Org Modern
 https://github.com/minad/org-modern
@@ -1742,7 +1766,7 @@ https://github.com/karthink/gptel
 
   (add-hook 'my-gptel-mode-hook #'my-gptel-init)
 #+end_src
-**** Send command that ensures that the cursor is at the end of the buffer
+**** Send at end
 #+begin_src elisp
   (defun my-gptel-send-at-end ()
     (interactive)
@@ -1754,7 +1778,7 @@ https://github.com/karthink/gptel
   (with-eval-after-load 'gptel
     (define-key gptel-mode-map (kbd "C-c C-c") #'my-gptel-send-at-end))
 #+end_src
-**** Command to erase the buffer, but keep the user prompt prefix
+**** Erase buffer
 #+begin_src elisp
   (defun my-gptel-erase-buffer ()
     (interactive)

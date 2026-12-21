@@ -613,14 +613,7 @@
 (with-eval-after-load 'org
   (require 'org-id))
 
-(setq org-log-done 'time)
-
-(setq org-priority-lowest 69)
-(setq org-priority-default 68)
-
 (define-key global-map (kbd "C-c o C-i") #'org-id-get-create)
-
-(setq org-tags-exclude-from-inheritance '("refile" "agenda" "project" "area" "sort" "commit"))
 
 (define-key global-map (kbd "C-c l") #'org-store-link)
 
@@ -634,8 +627,51 @@
 (with-eval-after-load 'org
   (define-key org-mode-map (kbd "C-c L") #'my-org-store-file-link))
 
+(setq org-tags-exclude-from-inheritance '("refile" "agenda" "project" "area" "sort" "commit"))
+
 (defun my-org-template (name)
   (expand-file-name (concat "templates/" name ".txt") user-emacs-directory))
+
+(setq org-log-done 'time)
+
+(setq org-priority-lowest 69)
+(setq org-priority-default 68)
+
+(defun my-org-complete-as-will-not-do ()
+  (interactive)
+  (my-org-require-at-heading)
+  (when (not (string= (org-get-todo-state) "DONE"))
+    (let ((heading (org-get-heading t t t t)))
+      (org-todo 'done)
+      (org-edit-headline (format "+%s+" heading)))))
+
+(defun my-org-revert-will-not-do ()
+  (ignore-errors
+    (when (not (string= org-state "DONE"))
+      (let ((heading (org-get-heading t t t t)))
+        (when-let ((heading-clean (when (string-match (rx string-start "+" (group (1+ anychar)) "+" string-end) heading)
+                                    (match-string 1 heading))))
+          (org-edit-headline heading-clean))))))
+
+
+(with-eval-after-load 'org
+  (define-key org-mode-map (kbd "C-c o x") #'my-org-complete-as-will-not-do)
+  
+  (add-hook 'org-after-todo-state-change-hook #'my-org-revert-will-not-do -10))
+
+(defun my-org-touch-heading ()
+  (interactive)
+  (org-set-property "CREATED_AT" (my-org-now-timestamp)))
+
+(with-eval-after-load 'org
+  (define-key org-mode-map (kbd "C-c o t") #'my-org-touch-heading))
+
+(defun my-org-remove-prio-when-done ()
+  (ignore-errors
+    (when (string= org-state "DONE")
+      (org-entry-put (point) "PRIORITY" nil))))
+
+(add-hook 'org-after-todo-state-change-hook #'my-org-remove-prio-when-done -10)
 
 (defun my-org-inbox-target ()
   (let ((file (expand-file-name "agenda/inbox.org" my-org-dir)))
@@ -779,6 +815,7 @@
 (define-key global-map (kbd "C-c o c n") #'my-org-create-notes)
 
 (setq org-refile-targets '((org-agenda-files :tag . "refile")))
+
 (setq org-refile-use-outline-path t)
 (setq org-outline-path-complete-in-steps nil)
 
@@ -842,51 +879,14 @@
 
   (add-hook 'org-after-refile-insert-hook #'my-org-format-buffer))
 
-(defun my-org-complete-as-will-not-do ()
-  (interactive)
-  (my-org-require-at-heading)
-  (when (not (string= (org-get-todo-state) "DONE"))
-    (let ((heading (org-get-heading t t t t)))
-      (org-todo 'done)
-      (org-edit-headline (format "+%s+" heading)))))
-
-(defun my-org-revert-will-not-do ()
-  (ignore-errors
-    (when (not (string= org-state "DONE"))
-      (let ((heading (org-get-heading t t t t)))
-        (when-let ((heading-clean (when (string-match (rx string-start "+" (group (1+ anychar)) "+" string-end) heading)
-                                    (match-string 1 heading))))
-          (org-edit-headline heading-clean))))))
-
-
-(with-eval-after-load 'org
-  (define-key org-mode-map (kbd "C-c o x") #'my-org-complete-as-will-not-do)
-  
-  (add-hook 'org-after-todo-state-change-hook #'my-org-revert-will-not-do -10))
-
-(defun my-org-touch-heading ()
-  (interactive)
-  (org-set-property "CREATED_AT" (my-org-now-timestamp)))
-
-(with-eval-after-load 'org
-  (define-key org-mode-map (kbd "C-c o t") #'my-org-touch-heading))
-
-(defun my-org-remove-prio-when-done ()
-  (ignore-errors
-    (when (string= org-state "DONE")
-      (org-entry-put (point) "PRIORITY" nil))))
-
-(add-hook 'org-after-todo-state-change-hook #'my-org-remove-prio-when-done -10)
+(define-key global-map (kbd "C-c a") #'org-agenda)
 
 (setq org-agenda-files
       (list (expand-file-name "agenda" my-org-dir)
             (expand-file-name "agenda/projects" my-org-dir)
             (expand-file-name "agenda/areas" my-org-dir)))
 
-
 (setq org-agenda-hide-tags-regexp (rx (or "project" "area")))
-
-(define-key global-map (kbd "C-c a") #'org-agenda)
 
 (add-to-list 'display-buffer-alist
              `(,(rx (or "*Org Agenda*" "*Agenda Commands*"))
@@ -896,31 +896,6 @@
                (window-parameters . ((no-delete-other-windows . t)))
                (window-width . 100)
                (dedicated . t)))
-
-(defun my-org-get-first-heading ()
-  (save-excursion
-    (save-restriction
-      (widen)
-      (my-org-goto-first-heading)
-      (when (org-at-heading-p)
-        (org-get-heading t t t t)))))
-
-(defun my-org-agenda-category ()
-  (if (derived-mode-p 'org-mode)
-      (if (my-org-has-tag-p "project")
-          ""
-        (if-let ((top-level-heading (my-org-get-first-heading)))
-            (if (> (length top-level-heading) 19)
-                (concat (substring top-level-heading 0 18) "…")
-              top-level-heading)
-          (buffer-file-name)))
-    ""))
-
-
-(setq org-agenda-prefix-format '((agenda . " %i %-20(my-org-agenda-category) %?-12t% s")
-                                 (todo . " %i %-20(my-org-agenda-category) ")
-                                 (tags . " %i %-20(my-org-agenda-category) ")
-                                 (search . " %i %-20(my-org-agenda-category) ")))
 
 (defun my-org-day-agenda-task-prio-too-low-p ()
   (let ((priority (org-get-priority (thing-at-point 'line t))))
@@ -958,6 +933,31 @@
                                      (org-agenda-skip-function 'my-org-day-agenda-skip-project)))
                     (todo "TODO" ((org-agenda-overriding-header "Commitments")
                                   (org-agenda-skip-function 'my-org-day-agenda-skip-commitment)))))))
+
+(defun my-org-get-first-heading ()
+  (save-excursion
+    (save-restriction
+      (widen)
+      (my-org-goto-first-heading)
+      (when (org-at-heading-p)
+        (org-get-heading t t t t)))))
+
+(defun my-org-agenda-category ()
+  (if (derived-mode-p 'org-mode)
+      (if (my-org-has-tag-p "project")
+          ""
+        (if-let ((top-level-heading (my-org-get-first-heading)))
+            (if (> (length top-level-heading) 19)
+                (concat (substring top-level-heading 0 18) "…")
+              top-level-heading)
+          (buffer-file-name)))
+    ""))
+
+
+(setq org-agenda-prefix-format '((agenda . " %i %-20(my-org-agenda-category) %?-12t% s")
+                                 (todo . " %i %-20(my-org-agenda-category) ")
+                                 (tags . " %i %-20(my-org-agenda-category) ")
+                                 (search . " %i %-20(my-org-agenda-category) ")))
 
 (use-package org-modern
   :ensure
