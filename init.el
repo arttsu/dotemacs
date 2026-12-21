@@ -537,8 +537,6 @@
               ("C-M-; D" . crux-duplicate-and-comment-current-line-or-region)
               ("C-x 4 !" . crux-delete-file-and-buffer)))
 
-(defconst my-org/default-timestamp "[1900-01-01 Mon 00:00]")
-
 (use-package org
   :ensure
   :custom
@@ -555,9 +553,6 @@
   (org-log-done 'time)
   (org-priority-lowest 69)
   (org-priority-default 68)
-  (org-refile-use-outline-path t)
-  (org-outline-path-complete-in-steps nil)
-  (org-refile-targets '((org-agenda-files :tag . "refile")))
   (org-tags-exclude-from-inheritance '("refile" "agenda" "project" "area" "sort" "commit"))
   (org-attach-id-dir (expand-file-name "attachments" my-org-dir))
   (org-attach-auto-tag nil)
@@ -586,10 +581,9 @@
   :bind (:map global-map
               ("<f6>" . org-capture)
               ("C-c a" . org-agenda)
-              ("C-c l" . org-store-link)
-              ("C-c o c p" . my-org-create-project)
-              ("C-c o c a" . my-org-create-area)
-              ("C-c o c n" . my-org-create-notes)))
+              ("C-c l" . org-store-link))
+  :bind (:map org-mode-map
+	      ("C-c o C-i") . org-id-get-create))
 
 (defun my-org-require-at-heading ()
   (unless (org-at-heading-p) (user-error "The cursor must be at a heading")))
@@ -607,6 +601,28 @@
 (defun my-org-now-timestamp ()
   (format-time-string "[%Y-%m-%d %a %H:%M]"))
 
+(defun my-org-store-file-link ()
+  (interactive)
+  (let ((org-id-link-to-org-use-id nil))
+    (call-interactively #'org-store-link)))
+
+(with-eval-after-load 'org
+  (define-key org-mode-map (kbd "C-c L") #'my-org-store-file-link))
+
+(defun my-org-copy-src-block ()
+  (interactive)
+  (let ((element (org-element-context)))
+    (if (org-element-type-p element 'src-block)
+        (let ((info (org-babel-get-src-block-info)))
+          (kill-new (nth 1 info))
+          (message "Source block copied"))
+      (user-error "The cursor must be at a source block"))))
+
+(with-eval-after-load 'org
+  (define-key org-mode-map (kbd "C-c Y") #'my-org-copy-src-block)
+  (define-key org-mode-map [M-down-mouse-1] #'mouse-set-point)
+  (define-key org-mode-map [M-mouse-1] #'my-org-copy-src-block))
+
 (defun my-org-template (name)
   (expand-file-name (concat "templates/" name ".txt") user-emacs-directory))
 
@@ -619,6 +635,235 @@
         ("n" "note" entry ,(my-org-inbox-target) (file ,(my-org-template "note")))
         ("l" "log" entry ,(my-org-inbox-target) (file ,(my-org-template "log")))
         ("L" "log (including year)" entry ,(my-org-inbox-target) (file ,(my-org-template "log-with-year")))))
+
+(defun my-org-create-project ()
+  (interactive)
+  (require 'org)
+  (let ((title (read-string "Title: ")))
+    (when (string-empty-p title)
+      (user-error "Title cannot be empty"))
+    (let ((dir (expand-file-name "agenda/projects" my-org-dir)))
+      (let* ((prio-char (read-char "Priority [A-E] (or RET for default '#D'): "))
+             (clean-prio-char (cond ((memq prio-char '(?\r ?\n)) ?D)
+                                    ((and (>= prio-char ?a) (<= prio-char ?e)) (upcase prio-char))
+                                    ((and (>= prio-char ?A) (<= prio-char ?E)) prio-char)
+                                    (t ?D)))
+             (prio-cookie (format "[#%c]" clean-prio-char))
+             (filename (concat (thread-first title my-slugify my-slug-prepend-ts) ".org"))
+             (path (expand-file-name filename dir))
+             (id (org-id-new))
+             (template (with-temp-buffer
+                         (insert-file-contents (my-org-template "project"))
+                         (buffer-string)))
+             (timestamp (my-org-now-timestamp))
+             (content (format template prio-cookie title id timestamp)))
+        (with-temp-buffer
+          (insert content)
+          (write-file path))
+        (let ((choice (read-char-choice
+                       "Open project in [c]urrent window, [o]ther window, new [t]ab, new [s]ession, [d]on't open: "
+                       '(?c ?o ?t ?s ?d))))
+          (cond ((eq choice ?c) (find-file path))
+                ((eq choice ?o) (find-file-other-window path))
+                ((eq choice ?t) (find-file-other-tab path))
+                ((eq choice ?s) (let ((name (my-slug-strip-ts (file-name-sans-extension (file-name-nondirectory path)))))
+                                  (easysession-switch-to-and-restore-geometry name)
+                                  (find-file path)))
+                ((eq choice ?d) nil)))
+        (message "Project created: %s" path)))))
+
+(define-key global-map (kbd "C-c o c p") #' my-org-create-project)
+
+(defun my-org-archive-project ()
+  (interactive)
+  (when (yes-or-no-p "Archive this project?")
+    (my-org-goto-first-heading)
+    (unless (and (org-at-heading-p) (my-org-has-tag-p "project"))
+      (user-error "Not in a project buffer"))
+    (let* ((file-path (buffer-file-name))
+           (projects-dir (file-name-directory file-path))
+           (archive-dir (expand-file-name "archive" projects-dir))
+           (file-name (file-name-nondirectory file-path))
+           (archive-path (expand-file-name file-name archive-dir)))
+      (unless (file-directory-p archive-dir) (make-directory archive-dir))
+      (org-entry-put (point) "ARCHIVED" (my-org-now-timestamp))
+      (org-entry-put (point) "ROAM_EXCLUDE" "t")
+      (save-buffer)
+      (rename-file file-path archive-path)
+      (set-visited-file-name archive-path)
+      (set-buffer-modified-p nil)
+      (message "Project archived to %s" archive-path)
+      (let ((session-name (thread-first file-name file-name-sans-extension my-slug-strip-ts)))
+        (cond ((string= (easysession-get-session-name) session-name) (when (yes-or-no-p "Delete the session and switch to 'main'?")
+                                                                       (easysession-switch-to-and-restore-geometry "main")
+                                                                       (easysession-delete session-name)))
+	      ((file-exists-p (easysession-get-session-file-path name)) (when (yes-or-no-p (format "Delete session '%s'?" session-name))
+									  (easysession-delete session-name))))))))
+
+(with-eval-after-load 'org
+  (define-key org-mode-map (kbd "C-c o z") #'my-org-archive-project))
+
+(defun my-org-create-area ()
+  (interactive)
+  (require 'org)
+  (let ((title (read-string "Title: ")))
+    (when (string-empty-p title)
+      (user-error "Title cannot be empty"))
+    (let ((dir (expand-file-name "agenda/areas" my-org-dir)))
+      (let* ((filename (concat (my-slugify title) ".org"))
+             (path (expand-file-name filename dir))
+             (id (org-id-new))
+             (template (with-temp-buffer
+                         (insert-file-contents (my-org-template "area"))
+                         (buffer-string)))
+             (timestamp (my-org-now-timestamp))
+             (content (format template title id timestamp)))
+        (when (file-exists-p path)
+          (user-error "File already exists: %s" path))
+        (with-temp-buffer
+          (insert content)
+          (write-file path))
+        (let ((choice (read-char-choice
+                       "Open area in [c]urrent window, [o]ther window, new [t]ab, [d]on't open: "
+                       '(?c ?o ?t ?d))))
+          (cond ((eq choice ?c) (find-file path))
+                ((eq choice ?o) (find-file-other-window path))
+                ((eq choice ?t) (find-file-other-tab path))
+                ((eq choice ?d) nil)))
+        (message "Area created: %s" path)))))
+
+(define-key global-map (kbd "C-c o c a") #'my-org-create-area)
+
+(defun my-org-create-notes ()
+  (interactive)
+  (require 'org)
+  (let ((title (read-string "Title: ")))
+    (when (string-empty-p title)
+      (user-error "Title cannot be empty"))
+    (let* ((dir (expand-file-name "notes" my-org-dir))
+           (filename (concat (my-slugify title) ".org"))
+           (path (expand-file-name filename dir))
+           (id (org-id-new))
+           (timestamp (my-org-now-timestamp))
+           (template (with-temp-buffer
+                       (insert-file-contents (my-org-template "notes"))
+                       (buffer-string)))
+           (content (format template title id timestamp)))
+      (when (file-exists-p path)
+        (user-error "File already exists: %s" path))
+      (with-temp-buffer
+        (insert content)
+        (write-file path))
+      (let ((choice (read-char-choice
+                     "Open notes in [c]urrent window, [o]ther window, new [t]ab, [d]on't open: "
+                     '(?c ?o ?t ?d))))
+        (cond ((eq choice ?c) (find-file path))
+              ((eq choice ?o) (find-file-other-window path))
+              ((eq choice ?t) (find-file-other-tab path))
+              ((eq choice ?d) nil)))
+      (message "Notes created: %s" path))))
+
+(define-key global-map (kbd "C-c o c n") #'my-org-create-notes)
+
+(setq org-refile-targets '((org-agenda-files :tag . "refile")))
+(setq (org-refile-use-outline-path t))
+(setq (org-outline-path-complete-in-steps nil))
+
+(defun my-org-do-refile-note (refile-f)
+  (let ((original-targets org-refile-targets))
+    (unwind-protect
+        (let* ((org-file-regex (rx ".org" string-end))
+               (targets (directory-files-recursively (expand-file-name "notes" my-org-dir) org-file-regex)))
+          (setq org-refile-targets `((,targets :tag . "refile")))
+          (apply refile-f ()))
+      (setq org-refile-targets original-targets))))
+
+(defun my-org-refile-note ()
+  (interactive)
+  (my-org-do-refile-note 'org-refile))
+
+(defun my-org-refile-capture-note ()
+  (interactive)
+  (my-org-do-refile-note 'org-refile)
+  (org-capture-finalize))
+
+(defun my-org-refile-copy-note ()
+  (interactive)
+  (my-org-do-refile-note 'org-refile-copy))
+
+(with-eval-after-load 'org
+  (define-key org-mode-map (kbd "C-c C-S-w") #'my-org-refile-note)
+  (define-key org-mode-map (kbd "C-c M-W") #'my-org-refile-copy-note))
+
+(with-eval-after-load 'org-capture
+  (define-key org-capture-mode-map (kbd "C-c C-S-w") #'my-org-refile-capture-note))
+
+(defconst my-org-default-timestamp "[1900-01-01 Mon 00:00]")
+
+(defun my-org-extract-created-timestamp ()
+  (or (org-entry-get nil "CREATED_AT") my-org-default-timestamp))
+
+(defun my-org-extract-closed-timestamp ()
+  (or (org-entry-get nil "CLOSED") my-org-default-timestamp))
+
+(defun my-org-sort-entries ()
+  (interactive)
+  (my-org-require-at-heading)
+  (let ((log (my-org-has-tag-p "log")))
+    (let ((compare-func (if log 'org-string> 'org-string<))) ; Sort logs in reverse chronological order.
+      (org-sort-entries nil ?f 'my-org-extract-created-timestamp compare-func)
+      (org-sort-entries nil ?f 'my-org-extract-closed-timestamp compare-func))
+    ;; By priority.
+    (unless log (org-sort-entries nil ?p))
+    ;; By to-do state.
+    (unless log (org-sort-entries nil ?o))))
+
+(defun my-org-format-buffer ()
+  (interactive)
+  (org-map-entries (lambda () (ignore-errors (my-org-sort-entries))) "sort" 'file)
+  (org-cycle-set-startup-visibility))
+
+(with-eval-after-load 'org
+  (define-key org-mode-map (kbd "C-c o s") #'my-org-sort-entries)
+  (define-key org-mode-map (kbd "C-c o f") #'my-org-format-buffer)
+
+  (add-hook 'org-after-refile-insert-hook #'my-org-format-buffer))
+
+(defun my-org-complete-as-will-not-do ()
+  (interactive)
+  (my-org-require-at-heading)
+  (when (not (string= (org-get-todo-state) "DONE"))
+    (let ((heading (org-get-heading t t t t)))
+      (org-todo 'done)
+      (org-edit-headline (format "+%s+" heading)))))
+
+(defun my-org-revert-will-not-do ()
+  (ignore-errors
+    (when (not (string= org-state "DONE"))
+      (let ((heading (org-get-heading t t t t)))
+        (when-let ((heading-clean (when (string-match (rx string-start "+" (group (1+ anychar)) "+" string-end) heading)
+                                    (match-string 1 heading))))
+          (org-edit-headline heading-clean))))))
+
+
+(with-eval-after-load 'org
+  (define-key org-mode-map (kbd "C-c o x") #'my-org-complete-as-will-not-do)
+  
+  (add-hook 'org-after-todo-state-change-hook #'my-org-revert-will-not-do -10))
+
+(defun my-org-touch-heading ()
+  (interactive)
+  (org-set-property "CREATED_AT" (my-org-now-timestamp)))
+
+(with-eval-after-load 'org
+  (define-key org-mode-map (kbd "C-c o t") #'my-org-touch-heading))
+
+(defun my-org-remove-prio-when-done ()
+  (ignore-errors
+    (when (string= org-state "DONE")
+      (org-entry-put (point) "PRIORITY" nil))))
+
+(add-hook 'org-after-todo-state-change-hook #'my-org-remove-prio-when-done -10)
 
 (setq org-agenda-files
       (list (expand-file-name "agenda" my-org-dir)
@@ -654,28 +899,28 @@
                                  (tags . " %i %-20(my-org-agenda-category) ")
                                  (search . " %i %-20(my-org-agenda-category) ")))
 
-(defun my-org/day-agenda-task-prio-too-low-p ()
+(defun my-org-day-agenda-task-prio-too-low-p ()
   (let ((priority (org-get-priority (thing-at-point 'line t))))
     (or (= priority 0)
         (and (<= priority 2000) (not (my-org-direct-parent-has-tag-p "agenda"))))))
 
-(defun my-org/day-agenda-skip-task ()
+(defun my-org-day-agenda-skip-task ()
   (let ((subtree-end (save-excursion (org-end-of-subtree t))))
     (when (or (or (org-get-scheduled-time (point)) (org-get-deadline-time (point)))
-              (my-org/day-agenda-task-prio-too-low-p)
+              (my-org-day-agenda-task-prio-too-low-p)
               (my-org-direct-parent-has-tag-p "commit"))
       subtree-end)))
 
-(defun my-org/day-agenda-skip-project ()
+(defun my-org-day-agenda-skip-project ()
   (let ((subtree-end (save-excursion (org-end-of-subtree t)))
         (priority (org-get-priority (thing-at-point 'line t))))
     (when (= priority 0)
       subtree-end)))
 
-(defun my-org/day-agenda-skip-commitment ()
+(defun my-org-day-agenda-skip-commitment ()
   (let ((subtree-end (save-excursion (org-end-of-subtree t))))
     (when (or (not (my-org-direct-parent-has-tag-p "commit"))
-              (my-org/day-agenda-task-prio-too-low-p))
+              (my-org-day-agenda-task-prio-too-low-p))
       subtree-end)))
 
 (setq org-agenda-custom-commands
@@ -684,251 +929,12 @@
                                 (org-agenda-skip-deadline-if-done t)
                                 (org-agenda-skip-timestamp-if-done t)))
                     (todo "TODO" ((org-agenda-overriding-header "Tasks")
-                                  (org-agenda-skip-function 'my-org/day-agenda-skip-task)))
+                                  (org-agenda-skip-function 'my-org-day-agenda-skip-task)))
                     (tags "project" ((org-agenda-overriding-header "Projects")
                                      (org-agenda-sorting-strategy '(priority-down))
-                                     (org-agenda-skip-function 'my-org/day-agenda-skip-project)))
+                                     (org-agenda-skip-function 'my-org-day-agenda-skip-project)))
                     (todo "TODO" ((org-agenda-overriding-header "Commitments")
-                                  (org-agenda-skip-function 'my-org/day-agenda-skip-commitment)))))))
-
-(defun my-org-create-project ()
-  (interactive)
-  (let ((title (read-string "Title: ")))
-    (when (string-empty-p title)
-      (user-error "Title cannot be empty"))
-    (let ((dir (expand-file-name "agenda/projects" my-org-dir)))
-      (let* ((prio-char (read-char "Priority [A-E] (or RET for default '#D'): "))
-             (clean-prio-char (cond ((memq prio-char '(?\r ?\n)) ?D)
-                                    ((and (>= prio-char ?a) (<= prio-char ?e)) (upcase prio-char))
-                                    ((and (>= prio-char ?A) (<= prio-char ?E)) prio-char)
-                                    (t ?D)))
-             (prio-cookie (format "[#%c]" clean-prio-char))
-             (filename (concat (thread-first title my-slugify my-slug-prepend-ts) ".org"))
-             (path (expand-file-name filename dir))
-             (id (org-id-new))
-             (template (with-temp-buffer
-                         (insert-file-contents (my-org-template "project"))
-                         (buffer-string)))
-             (timestamp (my-org-now-timestamp))
-             (content (format template prio-cookie title id timestamp)))
-        (with-temp-buffer
-          (insert content)
-          (write-file path))
-        (let ((choice (read-char-choice
-                       "Open project in [c]urrent window, [o]ther window, new [t]ab, new [s]ession, [d]on't open: "
-                       '(?c ?o ?t ?s ?d))))
-          (cond ((eq choice ?c) (find-file path))
-                ((eq choice ?o) (find-file-other-window path))
-                ((eq choice ?t) (find-file-other-tab path))
-                ((eq choice ?s) (let ((name (my-slug-strip-ts (file-name-sans-extension (file-name-nondirectory path)))))
-                                  (easysession-switch-to-and-restore-geometry name)
-                                  (find-file path)))
-                ((eq choice ?d) nil)))
-        (message "Project created: %s" path)))))
-
-(defun my-org-archive-project ()
-  (interactive)
-  (when (yes-or-no-p "Archive this project?")
-    (my-org-goto-first-heading)
-    (unless (and (org-at-heading-p) (my-org-has-tag-p "project"))
-      (user-error "Not in a project buffer"))
-    (let* ((file-path (buffer-file-name))
-           (projects-dir (file-name-directory file-path))
-           (archive-dir (expand-file-name "archive" projects-dir))
-           (file-name (file-name-nondirectory file-path))
-           (archive-path (expand-file-name file-name archive-dir)))
-      (unless (file-directory-p archive-dir) (make-directory archive-dir))
-      (org-entry-put (point) "ARCHIVED" (my-org-now-timestamp))
-      (org-entry-put (point) "ROAM_EXCLUDE" "t")
-      (save-buffer)
-      (rename-file file-path archive-path)
-      (set-visited-file-name archive-path)
-      (set-buffer-modified-p nil)
-      (message "Project archived to %s" archive-path)
-      (let ((session-name (thread-first file-name file-name-sans-extension my-slug-strip-ts)))
-        (cond ((string= (easysession-get-session-name) session-name) (when (yes-or-no-p "Delete the session and switch to 'main'?")
-                                                                       (easysession-switch-to-and-restore-geometry "main")
-                                                                       (easysession-delete session-name)))
-	      ((file-exists-p (easysession-get-session-file-path name)) (when (yes-or-no-p (format "Delete session '%s'?" session-name))
-									  (easysession-delete session-name))))))))
-
-(with-eval-after-load 'org
-  (define-key org-mode-map (kbd "C-c o z") #'my-org-archive-project))
-
-(defun my-org-create-area ()
-  (interactive)
-  (let ((title (read-string "Title: ")))
-    (when (string-empty-p title)
-      (user-error "Title cannot be empty"))
-    (let ((dir (expand-file-name "agenda/areas" my-org-dir)))
-      (let* ((filename (concat (my-slugify title) ".org"))
-             (path (expand-file-name filename dir))
-             (id (org-id-new))
-             (template (with-temp-buffer
-                         (insert-file-contents (my-org-template "area"))
-                         (buffer-string)))
-             (timestamp (my-org-now-timestamp))
-             (content (format template title id timestamp)))
-        (when (file-exists-p path)
-          (user-error "File already exists: %s" path))
-        (with-temp-buffer
-          (insert content)
-          (write-file path))
-        (let ((choice (read-char-choice
-                       "Open area in [c]urrent window, [o]ther window, new [t]ab, [d]on't open: "
-                       '(?c ?o ?t ?d))))
-          (cond ((eq choice ?c) (find-file path))
-                ((eq choice ?o) (find-file-other-window path))
-                ((eq choice ?t) (find-file-other-tab path))
-                ((eq choice ?d) nil)))
-        (message "Area created: %s" path)))))
-
-(defun my-org-create-notes ()
-  (interactive)
-  (let ((title (read-string "Title: ")))
-    (when (string-empty-p title)
-      (user-error "Title cannot be empty"))
-    (let* ((dir (expand-file-name "notes" my-org-dir))
-           (filename (concat (my-slugify title) ".org"))
-           (path (expand-file-name filename dir))
-           (id (org-id-new))
-           (timestamp (my-org-now-timestamp))
-           (template (with-temp-buffer
-                       (insert-file-contents (my-org-template "notes"))
-                       (buffer-string)))
-           (content (format template title id timestamp)))
-      (when (file-exists-p path)
-        (user-error "File already exists: %s" path))
-      (with-temp-buffer
-        (insert content)
-        (write-file path))
-      (let ((choice (read-char-choice
-                     "Open notes in [c]urrent window, [o]ther window, new [t]ab, [d]on't open: "
-                     '(?c ?o ?t ?d))))
-        (cond ((eq choice ?c) (find-file path))
-              ((eq choice ?o) (find-file-other-window path))
-              ((eq choice ?t) (find-file-other-tab path))
-              ((eq choice ?d) nil)))
-      (message "Notes created: %s" path))))
-
-(defun my-org-do-refile-note (refile-f)
-  (let ((original-targets org-refile-targets))
-    (unwind-protect
-        (let* ((org-file-regex (rx ".org" string-end))
-               (targets (directory-files-recursively (expand-file-name "notes" my-org-dir) org-file-regex)))
-          (setq org-refile-targets `((,targets :tag . "refile")))
-          (apply refile-f ()))
-      (setq org-refile-targets original-targets))))
-
-(defun my-org-refile-note ()
-  (interactive)
-  (my-org-do-refile-note 'org-refile))
-
-(defun my-org-refile-capture-note ()
-  (interactive)
-  (my-org-do-refile-note 'org-refile)
-  (org-capture-finalize))
-
-(defun my-org-refile-copy-note ()
-  (interactive)
-  (my-org-do-refile-note 'org-refile-copy))
-
-(with-eval-after-load 'org
-  (define-key org-mode-map (kbd "C-c C-S-w") #'my-org-refile-note)
-  (define-key org-mode-map (kbd "C-c M-W") #'my-org-refile-copy-note))
-
-(with-eval-after-load 'org-capture
-  (define-key org-capture-mode-map (kbd "C-c C-S-w") #'my-org-refile-capture-note))
-
-(defun my-org-store-file-link ()
-  (interactive)
-  (let ((org-id-link-to-org-use-id nil))
-    (call-interactively #'org-store-link)))
-
-(with-eval-after-load 'org
-  (define-key org-mode-map (kbd "C-c L") #'my-org-store-file-link))
-
-(defun my-org-extract-created-timestamp ()
-  (or (org-entry-get nil "CREATED_AT") my-org/default-timestamp))
-
-(defun my-org-extract-closed-timestamp ()
-  (or (org-entry-get nil "CLOSED") my-org/default-timestamp))
-
-(defun my-org-sort-entries ()
-  (interactive)
-  (my-org-require-at-heading)
-  (let ((log (my-org-has-tag-p "log")))
-    (let ((compare-func (if log 'org-string> 'org-string<)))
-      (org-sort-entries nil ?f 'my-org-extract-created-timestamp compare-func)
-      (org-sort-entries nil ?f 'my-org-extract-closed-timestamp compare-func))
-    ;; By priority.
-    (unless log (org-sort-entries nil ?p))
-    ;; By to-do state.
-    (unless log (org-sort-entries nil ?o))))
-
-(defun my-org-format-buffer ()
-  (interactive)
-  (org-map-entries (lambda () (ignore-errors (my-org-sort-entries))) "sort" 'file)
-  (org-cycle-set-startup-visibility))
-
-(with-eval-after-load 'org
-  (define-key org-mode-map (kbd "C-c o s") #'my-org-sort-entries)
-  (define-key org-mode-map (kbd "C-c o f") #'my-org-format-buffer)
-
-  (add-hook 'org-after-refile-insert-hook #'my-org-format-buffer))
-
-(with-eval-after-load 'org
-  (define-key org-mode-map (kbd "C-c o C-i") #'org-id-get-create))
-
-(defun my-org-complete-as-wont-do ()
-  (interactive)
-  (my-org-require-at-heading)
-  (when (not (string= (org-get-todo-state) "DONE"))
-    (let ((heading (org-get-heading t t t t)))
-      (org-todo 'done)
-      (org-edit-headline (format "+%s+" heading)))))
-
-(defun my-org-revert-wont-do ()
-  (ignore-errors
-    (when (not (string= org-state "DONE"))
-      (let ((heading (org-get-heading t t t t)))
-        (when-let ((heading-clean (when (string-match (rx string-start "+" (group (1+ anychar)) "+" string-end) heading)
-                                    (match-string 1 heading))))
-          (org-edit-headline heading-clean))))))
-
-
-(with-eval-after-load 'org
-  (define-key org-mode-map (kbd "C-c o x") #'my-org-complete-as-wont-do)
-  
-  (add-hook 'org-after-todo-state-change-hook #'my-org-revert-wont-do -10))
-
-(defun my-org-touch-heading ()
-  (interactive)
-  (org-set-property "CREATED_AT" (my-org-now-timestamp)))
-
-(with-eval-after-load 'org
-  (define-key org-mode-map (kbd "C-c o t") #'my-org-touch-heading))
-
-(defun my-org-remove-prio-when-done ()
-  (ignore-errors
-    (when (string= org-state "DONE")
-      (org-entry-put (point) "PRIORITY" nil))))
-
-(add-hook 'org-after-todo-state-change-hook #'my-org-remove-prio-when-done -10)
-
-(defun my-org-copy-src-block ()
-  (interactive)
-  (let ((element (org-element-context)))
-    (if (org-element-type-p element 'src-block)
-        (let ((info (org-babel-get-src-block-info)))
-          (kill-new (nth 1 info))
-          (message "Source block copied"))
-      (user-error "The cursor must be at a source block"))))
-
-(with-eval-after-load 'org
-  (define-key org-mode-map (kbd "C-c Y") #'my-org-copy-src-block)
-  (define-key org-mode-map [M-down-mouse-1] #'mouse-set-point)
-  (define-key org-mode-map [M-mouse-1] #'my-org-copy-src-block))
+                                  (org-agenda-skip-function 'my-org-day-agenda-skip-commitment)))))))
 
 (use-package org-modern
   :ensure

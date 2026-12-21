@@ -1,8 +1,8 @@
-#+STARTUP: show2levels
+#+STARTUP: showall
 #+PROPERTY: header-args:elisp :results silent :tangle init.el
 #+auto_tangle: t
 * Literate init.el
-** Table of contents  :TOC_3_gh:
+** Table of contents  :TOC_4_gh:
 :PROPERTIES:
 :VISIBILITY: all
 :END:
@@ -14,6 +14,7 @@
   - [[#utils][Utils]]
     - [[#system-type-predicates][System type predicates]]
     - [[#slugs][Slugs]]
+      - [[#tests][Tests]]
   - [[#system][System]]
     - [[#supersave][Supersave]]
     - [[#macos-exec-path-from-shell][macOS: Exec Path From Shell]]
@@ -41,6 +42,7 @@
     - [[#corfu][Corfu]]
     - [[#consult][Consult]]
     - [[#ripgrep][ripgrep]]
+      - [[#ripgrep-specific-directories][Ripgrep specific directories]]
   - [[#editing][Editing]]
     - [[#smartparens][Smartparens]]
     - [[#yasnippet][Yasnippet]]
@@ -52,14 +54,11 @@
     - [[#crux][Crux]]
   - [[#org][Org]]
     - [[#utils-1][Utils]]
-    - [[#capturing][Capturing]]
+    - [[#misc-commands][Misc commands]]
+      - [[#command-to-store-a-file-link-to-an-org-heading-instead-of-an-id-link][Command to store a file-link to an org heading (instead of an ID-link)]]
+      - [[#command-to-copy-a-source-block][Command to copy a source block]]
+    - [[#capturing--task-management][Capturing & task management]]
     - [[#agenda][Agenda]]
-    - [[#projects-areas-notes][Projects, areas, notes]]
-    - [[#refile-note][Refile note]]
-    - [[#store-file-link][Store file link]]
-    - [[#sort-entries--format-buffer][Sort entries & format buffer]]
-    - [[#operations-on-headings][Operations on headings]]
-    - [[#copy-src-block][Copy src block]]
     - [[#org-modern][Org Modern]]
     - [[#org-node][Org Node]]
     - [[#org-auto-tangle][Org Auto Tangle]]
@@ -69,12 +68,19 @@
     - [[#lsp][LSP]]
     - [[#emacs-lisp][Emacs Lisp]]
     - [[#clojure][Clojure]]
+      - [[#clojure-mode][Clojure Mode]]
+      - [[#cider][CIDER]]
     - [[#scala][Scala]]
+      - [[#tree-sitter-mode][Tree-Sitter Mode]]
     - [[#python][Python]]
+      - [[#pet][Pet]]
+      - [[#pyright][Pyright]]
     - [[#fish][Fish]]
     - [[#envrc][envrc]]
     - [[#just][Just]]
     - [[#vterm][Vterm]]
+      - [[#unbind-conflicting-keys][Unbind conflicting keys]]
+      - [[#open-in-a-project][Open in a project]]
     - [[#csv-mode][CSV mode]]
     - [[#markdown-mode][Markdown Mode]]
   - [[#integrations][Integrations]]
@@ -83,9 +89,14 @@
     - [[#emms][EMMS]]
     - [[#ledger][Ledger]]
     - [[#gptel][GPTel]]
+      - [[#mode][Mode]]
+      - [[#send-at-end][Send at end]]
+      - [[#erase-buffer][Erase buffer]]
     - [[#agent-shell][Agent Shell]]
     - [[#gnuplot][Gnuplot]]
     - [[#anki-editor][Anki Editor]]
+      - [[#mode-1][Mode]]
+      - [[#tts][TTS]]
     - [[#auctex][AUCTeX]]
 
 ** File header
@@ -907,8 +918,6 @@ https://github.com/bbatsov/crux
 #+end_src
 ** Org
 #+begin_src elisp
-  (defconst my-org/default-timestamp "[1900-01-01 Mon 00:00]")
-  
   (use-package org
     :ensure
     :custom
@@ -925,9 +934,6 @@ https://github.com/bbatsov/crux
     (org-log-done 'time)
     (org-priority-lowest 69)
     (org-priority-default 68)
-    (org-refile-use-outline-path t)
-    (org-outline-path-complete-in-steps nil)
-    (org-refile-targets '((org-agenda-files :tag . "refile")))
     (org-tags-exclude-from-inheritance '("refile" "agenda" "project" "area" "sort" "commit"))
     (org-attach-id-dir (expand-file-name "attachments" my-org-dir))
     (org-attach-auto-tag nil)
@@ -956,18 +962,20 @@ https://github.com/bbatsov/crux
     :bind (:map global-map
                 ("<f6>" . org-capture)
                 ("C-c a" . org-agenda)
-                ("C-c l" . org-store-link)
-                ("C-c o c p" . my-org-create-project)
-                ("C-c o c a" . my-org-create-area)
-                ("C-c o c n" . my-org-create-notes)))
+                ("C-c l" . org-store-link))
+    :bind (:map org-mode-map
+  	      ("C-c o C-i") . org-id-get-create))
 #+end_src
 *** Utils
-**** Require at heading
+Require that a cursor is at a heading:
+
 #+begin_src elisp
   (defun my-org-require-at-heading ()
     (unless (org-at-heading-p) (user-error "The cursor must be at a heading")))
 #+end_src
-**** Has tag predicate
+
+Check whether a heading has at least one tag from a given set of tags:
+
 #+begin_src elisp
   (defun my-org-has-tag-p (&rest tags)
     (let ((entry-tags (org-get-tags)))
@@ -979,13 +987,43 @@ https://github.com/bbatsov/crux
         (when parent-pos
           (apply 'my-org-has-tag-p tags)))))
 #+end_src
-**** Now timestamp
+
+Current time as an org timestamp:
+
 #+begin_src elisp
   (defun my-org-now-timestamp ()
     (format-time-string "[%Y-%m-%d %a %H:%M]"))
 #+end_src
-*** Capturing
-**** Utils
+*** Misc commands
+**** Command to store a file-link to an org heading (instead of an ID-link)
+#+begin_src elisp
+  (defun my-org-store-file-link ()
+    (interactive)
+    (let ((org-id-link-to-org-use-id nil))
+      (call-interactively #'org-store-link)))
+
+  (with-eval-after-load 'org
+    (define-key org-mode-map (kbd "C-c L") #'my-org-store-file-link))
+#+end_src
+**** Command to copy a source block
+#+begin_src elisp
+  (defun my-org-copy-src-block ()
+    (interactive)
+    (let ((element (org-element-context)))
+      (if (org-element-type-p element 'src-block)
+          (let ((info (org-babel-get-src-block-info)))
+            (kill-new (nth 1 info))
+            (message "Source block copied"))
+        (user-error "The cursor must be at a source block"))))
+
+  (with-eval-after-load 'org
+    (define-key org-mode-map (kbd "C-c Y") #'my-org-copy-src-block)
+    (define-key org-mode-map [M-down-mouse-1] #'mouse-set-point)
+    (define-key org-mode-map [M-mouse-1] #'my-org-copy-src-block))
+#+end_src
+*** Capturing & task management
+Capture templates:
+
 #+begin_src elisp
   (defun my-org-template (name)
     (expand-file-name (concat "templates/" name ".txt") user-emacs-directory))
@@ -993,98 +1031,20 @@ https://github.com/bbatsov/crux
   (defun my-org-inbox-target ()
     (let ((file (expand-file-name "agenda/inbox.org" my-org-dir)))
       `(file+headline ,file "Items")))
-#+end_src
-**** Capture Templates
-#+begin_src elisp
+
   (setq org-capture-templates
         `(("t" "to-do" entry ,(my-org-inbox-target) (file ,(my-org-template "todo")))
           ("n" "note" entry ,(my-org-inbox-target) (file ,(my-org-template "note")))
           ("l" "log" entry ,(my-org-inbox-target) (file ,(my-org-template "log")))
           ("L" "log (including year)" entry ,(my-org-inbox-target) (file ,(my-org-template "log-with-year")))))
 #+end_src
-*** Agenda
-**** Files
-#+begin_src elisp
-  (setq org-agenda-files
-        (list (expand-file-name "agenda" my-org-dir)
-              (expand-file-name "agenda/projects" my-org-dir)
-              (expand-file-name "agenda/areas" my-org-dir)))
-#+end_src
-**** Prefix format
-#+begin_src elisp
-  (defun my-org-goto-first-heading ()
-    (goto-char (point-min))
-    (unless (org-at-heading-p) (org-forward-heading-same-level 1)))
 
-  (defun my-org-get-first-heading ()
-    (save-excursion
-      (save-restriction
-        (widen)
-        (my-org-goto-first-heading)
-        (when (org-at-heading-p)
-          (org-get-heading t t t t)))))
+Create a project:
 
-  (defun my-org-agenda-category ()
-    (if (derived-mode-p 'org-mode)
-        (if (my-org-has-tag-p "project")
-            ""
-          (if-let ((top-level-heading (my-org-get-first-heading)))
-              (if (> (length top-level-heading) 19)
-                  (concat (substring top-level-heading 0 18) "…")
-                top-level-heading)
-            (buffer-file-name)))
-      ""))
-
-
-  (setq org-agenda-prefix-format '((agenda . " %i %-20(my-org-agenda-category) %?-12t% s")
-                                   (todo . " %i %-20(my-org-agenda-category) ")
-                                   (tags . " %i %-20(my-org-agenda-category) ")
-                                   (search . " %i %-20(my-org-agenda-category) ")))
-#+end_src
-**** Custom commands
-#+begin_src elisp
-  (defun my-org/day-agenda-task-prio-too-low-p ()
-    (let ((priority (org-get-priority (thing-at-point 'line t))))
-      (or (= priority 0)
-          (and (<= priority 2000) (not (my-org-direct-parent-has-tag-p "agenda"))))))
-
-  (defun my-org/day-agenda-skip-task ()
-    (let ((subtree-end (save-excursion (org-end-of-subtree t))))
-      (when (or (or (org-get-scheduled-time (point)) (org-get-deadline-time (point)))
-                (my-org/day-agenda-task-prio-too-low-p)
-                (my-org-direct-parent-has-tag-p "commit"))
-        subtree-end)))
-
-  (defun my-org/day-agenda-skip-project ()
-    (let ((subtree-end (save-excursion (org-end-of-subtree t)))
-          (priority (org-get-priority (thing-at-point 'line t))))
-      (when (= priority 0)
-        subtree-end)))
-
-  (defun my-org/day-agenda-skip-commitment ()
-    (let ((subtree-end (save-excursion (org-end-of-subtree t))))
-      (when (or (not (my-org-direct-parent-has-tag-p "commit"))
-                (my-org/day-agenda-task-prio-too-low-p))
-        subtree-end)))
-
-  (setq org-agenda-custom-commands
-        '(("d" "Day" ((agenda "" ((org-agenda-span 1)
-                                  (org-agenda-skip-scheduled-if-done t)
-                                  (org-agenda-skip-deadline-if-done t)
-                                  (org-agenda-skip-timestamp-if-done t)))
-                      (todo "TODO" ((org-agenda-overriding-header "Tasks")
-                                    (org-agenda-skip-function 'my-org/day-agenda-skip-task)))
-                      (tags "project" ((org-agenda-overriding-header "Projects")
-                                       (org-agenda-sorting-strategy '(priority-down))
-                                       (org-agenda-skip-function 'my-org/day-agenda-skip-project)))
-                      (todo "TODO" ((org-agenda-overriding-header "Commitments")
-                                    (org-agenda-skip-function 'my-org/day-agenda-skip-commitment)))))))
-#+end_src
-*** Projects, areas, notes
-**** Create project
 #+begin_src elisp
   (defun my-org-create-project ()
     (interactive)
+    (require 'org)
     (let ((title (read-string "Title: ")))
       (when (string-empty-p title)
         (user-error "Title cannot be empty"))
@@ -1117,8 +1077,12 @@ https://github.com/bbatsov/crux
                                     (find-file path)))
                   ((eq choice ?d) nil)))
           (message "Project created: %s" path)))))
+
+  (define-key global-map (kbd "C-c o c p") #' my-org-create-project)
 #+end_src
-**** Archive project
+
+Archive a project:
+
 #+begin_src elisp
   (defun my-org-archive-project ()
     (interactive)
@@ -1149,10 +1113,13 @@ https://github.com/bbatsov/crux
   (with-eval-after-load 'org
     (define-key org-mode-map (kbd "C-c o z") #'my-org-archive-project))
 #+end_src
-**** Create area
+
+Create an area:
+
 #+begin_src elisp
   (defun my-org-create-area ()
     (interactive)
+    (require 'org)
     (let ((title (read-string "Title: ")))
       (when (string-empty-p title)
         (user-error "Title cannot be empty"))
@@ -1178,11 +1145,16 @@ https://github.com/bbatsov/crux
                   ((eq choice ?t) (find-file-other-tab path))
                   ((eq choice ?d) nil)))
           (message "Area created: %s" path)))))
+
+  (define-key global-map (kbd "C-c o c a") #'my-org-create-area)
 #+end_src
-**** Create notes
+
+Create a notes file:
+
 #+begin_src elisp
   (defun my-org-create-notes ()
     (interactive)
+    (require 'org)
     (let ((title (read-string "Title: ")))
       (when (string-empty-p title)
         (user-error "Title cannot be empty"))
@@ -1208,8 +1180,20 @@ https://github.com/bbatsov/crux
                 ((eq choice ?t) (find-file-other-tab path))
                 ((eq choice ?d) nil)))
         (message "Notes created: %s" path))))
+
+  (define-key global-map (kbd "C-c o c n") #'my-org-create-notes)
 #+end_src
-*** Refile note
+
+Refiling settings:
+
+#+begin_src elisp
+  (setq org-refile-targets '((org-agenda-files :tag . "refile")))
+  (setq (org-refile-use-outline-path t))
+  (setq (org-outline-path-complete-in-steps nil))
+#+end_src
+
+Refiling a note:
+
 #+begin_src elisp
   (defun my-org-do-refile-note (refile-f)
     (let ((original-targets org-refile-targets))
@@ -1240,32 +1224,23 @@ https://github.com/bbatsov/crux
   (with-eval-after-load 'org-capture
     (define-key org-capture-mode-map (kbd "C-c C-S-w") #'my-org-refile-capture-note))
 #+end_src
-*** Store file link
-:PROPERTIES:
-:ID:       8ef81d25-6358-4bff-bdd6-d49580721877
-:END:
-#+begin_src elisp
-  (defun my-org-store-file-link ()
-    (interactive)
-    (let ((org-id-link-to-org-use-id nil))
-      (call-interactively #'org-store-link)))
 
-  (with-eval-after-load 'org
-    (define-key org-mode-map (kbd "C-c L") #'my-org-store-file-link))
-#+end_src
-*** Sort entries & format buffer
+Sorting task sub-trees:
+
 #+begin_src elisp
+  (defconst my-org-default-timestamp "[1900-01-01 Mon 00:00]")
+  
   (defun my-org-extract-created-timestamp ()
-    (or (org-entry-get nil "CREATED_AT") my-org/default-timestamp))
+    (or (org-entry-get nil "CREATED_AT") my-org-default-timestamp))
 
   (defun my-org-extract-closed-timestamp ()
-    (or (org-entry-get nil "CLOSED") my-org/default-timestamp))
+    (or (org-entry-get nil "CLOSED") my-org-default-timestamp))
 
   (defun my-org-sort-entries ()
     (interactive)
     (my-org-require-at-heading)
     (let ((log (my-org-has-tag-p "log")))
-      (let ((compare-func (if log 'org-string> 'org-string<)))
+      (let ((compare-func (if log 'org-string> 'org-string<))) ; Sort logs in reverse chronological order.
         (org-sort-entries nil ?f 'my-org-extract-created-timestamp compare-func)
         (org-sort-entries nil ?f 'my-org-extract-closed-timestamp compare-func))
       ;; By priority.
@@ -1284,15 +1259,11 @@ https://github.com/bbatsov/crux
 
     (add-hook 'org-after-refile-insert-hook #'my-org-format-buffer))
 #+end_src
-*** Operations on headings
-**** Add ID
+
+Completing a task as "won't do":
+
 #+begin_src elisp
-  (with-eval-after-load 'org
-    (define-key org-mode-map (kbd "C-c o C-i") #'org-id-get-create))
-#+end_src
-**** Complete as "won't do"
-#+begin_src elisp
-  (defun my-org-complete-as-wont-do ()
+  (defun my-org-complete-as-will-not-do ()
     (interactive)
     (my-org-require-at-heading)
     (when (not (string= (org-get-todo-state) "DONE"))
@@ -1300,7 +1271,7 @@ https://github.com/bbatsov/crux
         (org-todo 'done)
         (org-edit-headline (format "+%s+" heading)))))
 
-  (defun my-org-revert-wont-do ()
+  (defun my-org-revert-will-not-do ()
     (ignore-errors
       (when (not (string= org-state "DONE"))
         (let ((heading (org-get-heading t t t t)))
@@ -1310,11 +1281,13 @@ https://github.com/bbatsov/crux
 
 
   (with-eval-after-load 'org
-    (define-key org-mode-map (kbd "C-c o x") #'my-org-complete-as-wont-do)
+    (define-key org-mode-map (kbd "C-c o x") #'my-org-complete-as-will-not-do)
     
-    (add-hook 'org-after-todo-state-change-hook #'my-org-revert-wont-do -10))
+    (add-hook 'org-after-todo-state-change-hook #'my-org-revert-will-not-do -10))
 #+end_src
-**** Touch heading
+
+Command to add =CREATED_AT= timestamp to a heading:
+
 #+begin_src elisp
   (defun my-org-touch-heading ()
     (interactive)
@@ -1324,7 +1297,8 @@ https://github.com/bbatsov/crux
     (define-key org-mode-map (kbd "C-c o t") #'my-org-touch-heading))
 #+end_src
 
-**** Remove task prio when done
+Remove task priority when it's done:
+
 #+begin_src elisp
   (defun my-org-remove-prio-when-done ()
     (ignore-errors
@@ -1333,21 +1307,88 @@ https://github.com/bbatsov/crux
 
   (add-hook 'org-after-todo-state-change-hook #'my-org-remove-prio-when-done -10)
 #+end_src
-*** Copy src block
-#+begin_src elisp
-  (defun my-org-copy-src-block ()
-    (interactive)
-    (let ((element (org-element-context)))
-      (if (org-element-type-p element 'src-block)
-          (let ((info (org-babel-get-src-block-info)))
-            (kill-new (nth 1 info))
-            (message "Source block copied"))
-        (user-error "The cursor must be at a source block"))))
+*** Agenda
+Files:
 
-  (with-eval-after-load 'org
-    (define-key org-mode-map (kbd "C-c Y") #'my-org-copy-src-block)
-    (define-key org-mode-map [M-down-mouse-1] #'mouse-set-point)
-    (define-key org-mode-map [M-mouse-1] #'my-org-copy-src-block))
+#+begin_src elisp
+  (setq org-agenda-files
+        (list (expand-file-name "agenda" my-org-dir)
+              (expand-file-name "agenda/projects" my-org-dir)
+              (expand-file-name "agenda/areas" my-org-dir)))
+#+end_src
+
+Task prefix format in the agenda:
+
+#+begin_src elisp
+  (defun my-org-goto-first-heading ()
+    (goto-char (point-min))
+    (unless (org-at-heading-p) (org-forward-heading-same-level 1)))
+
+  (defun my-org-get-first-heading ()
+    (save-excursion
+      (save-restriction
+        (widen)
+        (my-org-goto-first-heading)
+        (when (org-at-heading-p)
+          (org-get-heading t t t t)))))
+
+  (defun my-org-agenda-category ()
+    (if (derived-mode-p 'org-mode)
+        (if (my-org-has-tag-p "project")
+            ""
+          (if-let ((top-level-heading (my-org-get-first-heading)))
+              (if (> (length top-level-heading) 19)
+                  (concat (substring top-level-heading 0 18) "…")
+                top-level-heading)
+            (buffer-file-name)))
+      ""))
+
+
+  (setq org-agenda-prefix-format '((agenda . " %i %-20(my-org-agenda-category) %?-12t% s")
+                                   (todo . " %i %-20(my-org-agenda-category) ")
+                                   (tags . " %i %-20(my-org-agenda-category) ")
+                                   (search . " %i %-20(my-org-agenda-category) ")))
+#+end_src
+
+Custom agenda commands:
+
+#+begin_src elisp
+  (defun my-org-day-agenda-task-prio-too-low-p ()
+    (let ((priority (org-get-priority (thing-at-point 'line t))))
+      (or (= priority 0)
+          (and (<= priority 2000) (not (my-org-direct-parent-has-tag-p "agenda"))))))
+
+  (defun my-org-day-agenda-skip-task ()
+    (let ((subtree-end (save-excursion (org-end-of-subtree t))))
+      (when (or (or (org-get-scheduled-time (point)) (org-get-deadline-time (point)))
+                (my-org-day-agenda-task-prio-too-low-p)
+                (my-org-direct-parent-has-tag-p "commit"))
+        subtree-end)))
+
+  (defun my-org-day-agenda-skip-project ()
+    (let ((subtree-end (save-excursion (org-end-of-subtree t)))
+          (priority (org-get-priority (thing-at-point 'line t))))
+      (when (= priority 0)
+        subtree-end)))
+
+  (defun my-org-day-agenda-skip-commitment ()
+    (let ((subtree-end (save-excursion (org-end-of-subtree t))))
+      (when (or (not (my-org-direct-parent-has-tag-p "commit"))
+                (my-org-day-agenda-task-prio-too-low-p))
+        subtree-end)))
+
+  (setq org-agenda-custom-commands
+        '(("d" "Day" ((agenda "" ((org-agenda-span 1)
+                                  (org-agenda-skip-scheduled-if-done t)
+                                  (org-agenda-skip-deadline-if-done t)
+                                  (org-agenda-skip-timestamp-if-done t)))
+                      (todo "TODO" ((org-agenda-overriding-header "Tasks")
+                                    (org-agenda-skip-function 'my-org-day-agenda-skip-task)))
+                      (tags "project" ((org-agenda-overriding-header "Projects")
+                                       (org-agenda-sorting-strategy '(priority-down))
+                                       (org-agenda-skip-function 'my-org-day-agenda-skip-project)))
+                      (todo "TODO" ((org-agenda-overriding-header "Commitments")
+                                    (org-agenda-skip-function 'my-org-day-agenda-skip-commitment)))))))
 #+end_src
 *** Org Modern
 https://github.com/minad/org-modern
