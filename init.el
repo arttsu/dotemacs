@@ -549,10 +549,6 @@
   (org-special-ctrl-a/e t)
   (org-use-speed-commands t)
   (org-confirm-babel-evaluate nil)
-  (org-id-link-to-org-use-id 'create-if-interactive-and-no-custom-id)
-  (org-log-done 'time)
-  (org-priority-lowest 69)
-  (org-priority-default 68)
   (org-tags-exclude-from-inheritance '("refile" "agenda" "project" "area" "sort" "commit"))
   (org-attach-id-dir (expand-file-name "attachments" my-org-dir))
   (org-attach-auto-tag nil)
@@ -561,9 +557,9 @@
   :init
   (require 'org-capture)
   :config
-  (require 'org-id)
   (require 'org-attach)
   (require 'org-mouse)
+  (require 'org-id)
   (add-hook 'org-mode-hook #'visual-line-mode)
   (add-hook 'org-babel-after-execute-hook #'org-link-preview-refresh)
   (org-babel-do-load-languages 'org-babel-load-languages
@@ -578,9 +574,7 @@
                  (window-width . 100)
                  (dedicated . t)))
   :bind (:map global-map
-              ("<f6>" . org-capture)
-              ("C-c a" . org-agenda)
-              ("C-c l" . org-store-link))
+              ("C-c a" . org-agenda))
   :bind (:map org-mode-map
 	      ("C-c o C-i") . org-id-get-create))
 
@@ -600,14 +594,6 @@
 (defun my-org-now-timestamp ()
   (format-time-string "[%Y-%m-%d %a %H:%M]"))
 
-(defun my-org-store-file-link ()
-  (interactive)
-  (let ((org-id-link-to-org-use-id nil))
-    (call-interactively #'org-store-link)))
-
-(with-eval-after-load 'org
-  (define-key org-mode-map (kbd "C-c L") #'my-org-store-file-link))
-
 (defun my-org-copy-src-block ()
   (interactive)
   (let ((element (org-element-context)))
@@ -622,6 +608,22 @@
   (define-key org-mode-map [M-down-mouse-1] #'mouse-set-point)
   (define-key org-mode-map [M-mouse-1] #'my-org-copy-src-block))
 
+(setq org-log-done 'time)
+(setq org-priority-lowest 69)
+(setq org-priority-default 68)
+
+(define-key global-map (kbd "C-c l") #'org-store-link)
+
+(setq org-id-link-to-org-use-id 'create-if-interactive-and-no-custom-id)
+
+(defun my-org-store-file-link ()
+  (interactive)
+  (let ((org-id-link-to-org-use-id nil))
+    (call-interactively #'org-store-link)))
+
+(with-eval-after-load 'org
+  (define-key org-mode-map (kbd "C-c L") #'my-org-store-file-link))
+
 (defun my-org-template (name)
   (expand-file-name (concat "templates/" name ".txt") user-emacs-directory))
 
@@ -634,6 +636,8 @@
         ("n" "note" entry ,(my-org-inbox-target) (file ,(my-org-template "note")))
         ("l" "log" entry ,(my-org-inbox-target) (file ,(my-org-template "log")))
         ("L" "log (including year)" entry ,(my-org-inbox-target) (file ,(my-org-template "log-with-year")))))
+
+(define-key global-map (kbd "<f6>") #'org-capture)
 
 (defun my-org-create-project ()
   (interactive)

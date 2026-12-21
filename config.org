@@ -58,9 +58,10 @@
       - [[#check-whether-a-heading-has-at-least-one-tag-from-a-given-set-of-tags][Check whether a heading has at least one tag from a given set of tags]]
       - [[#current-time-as-an-org-timestamp][Current time as an org timestamp]]
     - [[#misc-commands][Misc commands]]
-      - [[#command-to-store-a-file-link-to-an-org-heading-instead-of-an-id-link][Command to store a file-link to an org heading (instead of an ID-link)]]
       - [[#command-to-copy-a-source-block][Command to copy a source block]]
     - [[#capturing--task-management][Capturing & task management]]
+      - [[#task-management-settings][Task management settings]]
+      - [[#storing-links][Storing links]]
       - [[#capture-templates][Capture templates]]
       - [[#create-a-project][Create a project]]
       - [[#archive-a-project][Archive a project]]
@@ -947,10 +948,6 @@ https://github.com/bbatsov/crux
     (org-special-ctrl-a/e t)
     (org-use-speed-commands t)
     (org-confirm-babel-evaluate nil)
-    (org-id-link-to-org-use-id 'create-if-interactive-and-no-custom-id)
-    (org-log-done 'time)
-    (org-priority-lowest 69)
-    (org-priority-default 68)
     (org-tags-exclude-from-inheritance '("refile" "agenda" "project" "area" "sort" "commit"))
     (org-attach-id-dir (expand-file-name "attachments" my-org-dir))
     (org-attach-auto-tag nil)
@@ -959,9 +956,9 @@ https://github.com/bbatsov/crux
     :init
     (require 'org-capture)
     :config
-    (require 'org-id)
     (require 'org-attach)
     (require 'org-mouse)
+    (require 'org-id)
     (add-hook 'org-mode-hook #'visual-line-mode)
     (add-hook 'org-babel-after-execute-hook #'org-link-preview-refresh)
     (org-babel-do-load-languages 'org-babel-load-languages
@@ -976,9 +973,7 @@ https://github.com/bbatsov/crux
                    (window-width . 100)
                    (dedicated . t)))
     :bind (:map global-map
-                ("<f6>" . org-capture)
-                ("C-c a" . org-agenda)
-                ("C-c l" . org-store-link))
+                ("C-c a" . org-agenda))
     :bind (:map org-mode-map
   	      ("C-c o C-i") . org-id-get-create))
 #+end_src
@@ -1006,16 +1001,6 @@ https://github.com/bbatsov/crux
     (format-time-string "[%Y-%m-%d %a %H:%M]"))
 #+end_src
 *** Misc commands
-**** Command to store a file-link to an org heading (instead of an ID-link)
-#+begin_src elisp
-  (defun my-org-store-file-link ()
-    (interactive)
-    (let ((org-id-link-to-org-use-id nil))
-      (call-interactively #'org-store-link)))
-
-  (with-eval-after-load 'org
-    (define-key org-mode-map (kbd "C-c L") #'my-org-store-file-link))
-#+end_src
 **** Command to copy a source block
 #+begin_src elisp
   (defun my-org-copy-src-block ()
@@ -1033,6 +1018,34 @@ https://github.com/bbatsov/crux
     (define-key org-mode-map [M-mouse-1] #'my-org-copy-src-block))
 #+end_src
 *** Capturing & task management
+**** Task management settings
+#+begin_src elisp
+  (setq org-log-done 'time)
+  (setq org-priority-lowest 69)
+  (setq org-priority-default 68)
+#+end_src
+**** Storing links
+#+begin_src elisp
+  (define-key global-map (kbd "C-c l") #'org-store-link)
+#+end_src
+
+Store ID-links to org headings by default:
+
+#+begin_src elisp
+  (setq org-id-link-to-org-use-id 'create-if-interactive-and-no-custom-id)
+#+end_src
+
+In some cases I want a file-link instead of an ID-link though:
+
+#+begin_src elisp
+  (defun my-org-store-file-link ()
+    (interactive)
+    (let ((org-id-link-to-org-use-id nil))
+      (call-interactively #'org-store-link)))
+
+  (with-eval-after-load 'org
+    (define-key org-mode-map (kbd "C-c L") #'my-org-store-file-link))
+#+end_src
 **** Capture templates
 #+begin_src elisp
   (defun my-org-template (name)
@@ -1047,6 +1060,8 @@ https://github.com/bbatsov/crux
           ("n" "note" entry ,(my-org-inbox-target) (file ,(my-org-template "note")))
           ("l" "log" entry ,(my-org-inbox-target) (file ,(my-org-template "log")))
           ("L" "log (including year)" entry ,(my-org-inbox-target) (file ,(my-org-template "log-with-year")))))
+
+  (define-key global-map (kbd "<f6>") #'org-capture)
 #+end_src
 **** Create a project
 #+begin_src elisp
