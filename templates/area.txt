@@ -5,5 +5,5 @@
 :CREATED_AT: %3$s
 :END:
 ** Projects :sort:
-** Commitments :sort:
+** Commitments :sort:agenda:
 ** Tasks :refile:sort:
