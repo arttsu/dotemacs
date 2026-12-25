@@ -243,6 +243,29 @@
   :bind (:map dired-mode-map
               ("<tab>" . dired-find-file-other-window)))
 
+(defun my-normalize-filename (filename &optional prepend-ts time)
+  (let* ((name (file-name-sans-extension filename))
+	 (ext (file-name-extension filename t))
+	 (norm (concat (my-slugify name) ext)))
+    (if prepend-ts
+	(my-slug-prepend-ts norm nil time)
+      norm)))
+
+(defun my-dired-normalize-filename (arg)
+  (interactive "P")
+  (let ((files (dired-get-marked-files)))
+    (unwind-protect
+	(dolist (path files)
+	  (let* ((filename (file-name-nondirectory path))
+		 (norm (my-normalize-filename filename arg))
+		 (new-path (expand-file-name norm (file-name-directory path))))
+	    (unless (equal path new-path)
+	      (dired-rename-file path new-path nil))))
+      (revert-buffer))))
+
+(with-eval-after-load 'dired
+  (define-key dired-mode-map (kbd "C-c n") #'my-dired-normalize-filename))
+
 (use-package easysession
   :ensure (:host github :repo "jamescherti/easysession.el")
   :custom
