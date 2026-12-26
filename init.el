@@ -992,6 +992,20 @@
                                  (tags . " %i %-20(my-org-agenda-category) ")
                                  (search . " %i %-20(my-org-agenda-category) ")))
 
+(defun my-checklist-create-run ()
+  (interactive)
+  (let ((template-path (if (derived-mode-p 'dired-mode) (dired-get-filename) (buffer-file-name))))
+    (if (and (string= (file-name-directory template-path) (expand-file-name "~/org/checklists/"))
+	     (string= (file-name-extension template-path t) ".org"))
+	(let* ((timestamp (format-time-string "%Y%m%d-"))
+	       (template-name (file-name-nondirectory template-path))
+	       (run-name (concat timestamp template-name))
+	       (run-path (expand-file-name run-name "~/org/checklists/runs")))
+	  (copy-file template-path run-path)
+	  (find-file-other-window run-path)
+	  (replace-regexp "YYYY-MM-DD" (format-time-string "%Y-%m-%d")))
+      (user-error "Not a checklist"))))
+
 (use-package org-modern
   :ensure
   :after org

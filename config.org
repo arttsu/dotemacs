@@ -83,6 +83,7 @@
     - [[#refiling][Refiling]]
     - [[#sorting-subtrees][Sorting subtrees]]
     - [[#agenda][Agenda]]
+    - [[#checklists][Checklists]]
     - [[#org-modern][Org Modern]]
     - [[#org-node][Org Node]]
     - [[#toc][TOC]]
@@ -1433,6 +1434,23 @@ In some cases I want a file-link instead of an ID-link though:
                                    (todo . " %i %-20(my-org-agenda-category) ")
                                    (tags . " %i %-20(my-org-agenda-category) ")
                                    (search . " %i %-20(my-org-agenda-category) ")))
+#+end_src
+*** Checklists
+**** Create run
+#+begin_src elisp
+  (defun my-checklist-create-run ()
+    (interactive)
+    (let ((template-path (if (derived-mode-p 'dired-mode) (dired-get-filename) (buffer-file-name))))
+      (if (and (string= (file-name-directory template-path) (expand-file-name "~/org/checklists/"))
+  	     (string= (file-name-extension template-path t) ".org"))
+  	(let* ((timestamp (format-time-string "%Y%m%d-"))
+  	       (template-name (file-name-nondirectory template-path))
+  	       (run-name (concat timestamp template-name))
+  	       (run-path (expand-file-name run-name "~/org/checklists/runs")))
+  	  (copy-file template-path run-path)
+  	  (find-file-other-window run-path)
+  	  (replace-regexp "YYYY-MM-DD" (format-time-string "%Y-%m-%d")))
+        (user-error "Not a checklist"))))
 #+end_src
 *** Org Modern
 https://github.com/minad/org-modern
