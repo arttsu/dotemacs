@@ -220,6 +220,7 @@
 (my-define-jump my-jump-to-areas		"a" "~/org/agenda/areas")
 (my-define-jump my-jump-to-inbox		"i" "~/org/agenda/inbox.org")
 (my-define-jump my-jump-to-calendar		"c" "~/org/agenda/calendar.org")
+(my-define-jump my-jump-to-checklists           "L" "~/org/checklists")
 (my-define-jump my-jump-to-scratch		"x" (scratch-buffer))
 (my-define-jump my-jump-to-emacs-directory	"e" (find-file user-emacs-directory))
 (my-define-jump my-jump-to-config		"C" (find-file (expand-file-name "config.org" user-emacs-directory)))
