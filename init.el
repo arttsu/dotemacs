@@ -240,11 +240,7 @@
                                   (t "ls")))
   (dired-listing-switches (cond ((my-windows-p) dired-listing-switches)
                                 ((my-macos-p) (if (executable-find "gls") "-alh --group-directories-first" "-alh"))
-                                (t "-alh --group-directories-first")))
-  :bind (:map global-map
-              ("<f7>" . dired-jump))
-  :bind (:map dired-mode-map
-              ("<tab>" . dired-find-file-other-window)))
+                                (t "-alh --group-directories-first"))))
 
 (defun my-normalize-filename (filename &optional prepend-ts time)
   (let* ((name (file-name-sans-extension filename))
@@ -552,7 +548,7 @@
   :commands (crux-open-with)
   :init
   (with-eval-after-load 'dired
-    (define-key dired-mode-map (kbd "o") #'crux-open-with))
+    (define-key dired-mode-map (kbd "<tab>") #'crux-open-with))
   :bind (:map global-map
               ("C-o" . crux-smart-open-line)
               ("C-S-o" . crux-smart-open-line-above)
