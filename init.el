@@ -547,8 +547,6 @@
   :ensure
   :commands (crux-open-with)
   :init
-  (with-eval-after-load 'dired
-    (define-key dired-mode-map (kbd "<tab>") #'crux-open-with))
   :bind (:map global-map
               ("C-o" . crux-smart-open-line)
               ("C-S-o" . crux-smart-open-line-above)
