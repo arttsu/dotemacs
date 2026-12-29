@@ -36,6 +36,8 @@
 (setq create-lockfiles nil)
 (setq make-backup-files nil)
 
+(setq delete-by-moving-to-trash t)
+
 (setq global-auto-revert-non-file-buffers t)
 
 (global-auto-revert-mode +1)
@@ -242,9 +244,12 @@
                                 ((my-macos-p) (if (executable-find "gls") "-alh --group-directories-first" "-alh"))
                                 (t "-alh --group-directories-first")))
   (dired-omit-files "\\`[.#]")
+  (dired-recursive-copies 'always)
+  (dired-kill-when-opening-new-dired-buffer t)
   :config
   (require 'dired-x)
-  (add-hook 'dired-mode-hook #'dired-omit-mode))
+  (add-hook 'dired-mode-hook #'dired-omit-mode)
+  (add-hook 'dired-mode-hook #'dired-hide-details-mode))
 
 (defun my-normalize-filename (filename &optional prepend-ts time)
   (let* ((name (file-name-sans-extension filename))

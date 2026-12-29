@@ -208,6 +208,10 @@ Dependencies:
 #+end_src
 
 #+begin_src elisp
+  (setq delete-by-moving-to-trash t)
+#+end_src
+
+#+begin_src elisp
   (setq global-auto-revert-non-file-buffers t)
 
   (global-auto-revert-mode +1)
@@ -497,9 +501,12 @@ Implementation inspired by [[https://emacs.stackexchange.com/a/12164][this answe
                                   ((my-macos-p) (if (executable-find "gls") "-alh --group-directories-first" "-alh"))
                                   (t "-alh --group-directories-first")))
     (dired-omit-files "\\`[.#]")
+    (dired-recursive-copies 'always)
+    (dired-kill-when-opening-new-dired-buffer t)
     :config
     (require 'dired-x)
-    (add-hook 'dired-mode-hook #'dired-omit-mode))
+    (add-hook 'dired-mode-hook #'dired-omit-mode)
+    (add-hook 'dired-mode-hook #'dired-hide-details-mode))
 #+end_src
 
 **** Filename normalization
