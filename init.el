@@ -50,6 +50,11 @@
 (setq gc-cons-threshold (* 100 1024 1024))
 (setq gc-cons-percentage 0.2)
 
+(setq custom-file (expand-file-name "custom.el" user-emacs-directory))
+
+(when (file-readable-p custom-file)
+  (load custom-file))
+
 (when (my-macos-p)
   (setq mac-right-option-modifier 'none))
 

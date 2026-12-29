@@ -231,6 +231,13 @@ Tune performance per [[https://emacs-lsp.github.io/lsp-mode/page/performance/#pe
   (setq gc-cons-percentage 0.2)
 #+end_src
 
+#+begin_src elisp
+  (setq custom-file (expand-file-name "custom.el" user-emacs-directory))
+
+  (when (file-readable-p custom-file)
+    (load custom-file))
+#+end_src
+
 macOS: Make right option modifier behave like AltGr, so that I can use EurKEY keyboard layout.
 
 #+begin_src elisp
