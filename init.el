@@ -241,6 +241,7 @@
   (dired-listing-switches (cond ((my-windows-p) dired-listing-switches)
                                 ((my-macos-p) (if (executable-find "gls") "-alh --group-directories-first" "-alh"))
                                 (t "-alh --group-directories-first")))
+  (dired-omit-files "\\`[.#]")
   :config
   (require 'dired-x)
   (add-hook 'dired-mode-hook #'dired-omit-mode))
