@@ -33,14 +33,18 @@
   (require 'slug)
   (thread-first s (truncate-string-to-width maxlen) slug-r-trim-dash))
 
+(setq delete-by-moving-to-trash t)
+
 (setq create-lockfiles nil)
 (setq make-backup-files nil)
 
-(setq delete-by-moving-to-trash t)
-
 (setq global-auto-revert-non-file-buffers t)
-
 (global-auto-revert-mode +1)
+
+(setq custom-file (expand-file-name "custom.el" user-emacs-directory))
+
+(when (file-readable-p custom-file)
+  (load custom-file))
 
 (setq epg-pinentry-mode 'loopback)
 (setq epa-file-encrypt-to (list my-encrypt-to))
@@ -49,11 +53,6 @@
 (setq process-adaptive-read-buffering nil)
 (setq gc-cons-threshold (* 100 1024 1024))
 (setq gc-cons-percentage 0.2)
-
-(setq custom-file (expand-file-name "custom.el" user-emacs-directory))
-
-(when (file-readable-p custom-file)
-  (load custom-file))
 
 (when (my-macos-p)
   (setq mac-right-option-modifier 'none))
@@ -134,6 +133,12 @@
               ("C-x l" . pulsar-pulse-line)
               ("C-x L" . pulsar-highlight-temporarily)))
 
+(setq visible-bell t)
+
+(fset 'yes-or-no-p 'y-or-n-p)
+
+(repeat-mode +1)
+
 (setq inhibit-startup-message t)
 (setq initial-major-mode 'text-mode)
 (setq initial-scratch-message "✅ All systems go! 🚀🪐✨")
@@ -142,12 +147,6 @@
 (tool-bar-mode -1)
 (menu-bar-mode -1)
 (tooltip-mode -1)
-
-(setq visible-bell t)
-
-(fset 'yes-or-no-p 'y-or-n-p)
-
-(repeat-mode +1)
 
 (defun my-set-0-prefix-arg ()
   (interactive)
@@ -345,10 +344,10 @@
   :ensure
   :defer)
 
+(global-subword-mode +1)
+
 (define-key global-map (kbd "M-g w") #'forward-to-word)
 (define-key global-map (kbd "M-g W") #'backward-to-word)
-
-(global-subword-mode +1)
 
 (defun my-pop-mark ()
   (interactive)
@@ -495,7 +494,6 @@
 (define-key global-map (kbd "C-M-; d") #'duplicate-dwim)
 
 (define-key global-map (kbd "C-c d h") #'erase-buffer)
-
 (put 'erase-buffer 'disabled nil)
 
 (use-package smartparens

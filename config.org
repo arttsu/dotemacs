@@ -9,8 +9,6 @@
 - [[#early-initel][early-init.el]]
 - [[#initel][init.el]]
   - [[#global-utils][Global utils]]
-    - [[#system-type][System type]]
-    - [[#slugs][Slugs]]
   - [[#system][System]]
     - [[#supersave][Supersave]]
     - [[#macos-exec-path-from-shell][macOS: Exec Path From Shell]]
@@ -20,11 +18,8 @@
   - [[#interface-and-input][Interface and input]]
     - [[#reverse-input-mode][Reverse Input Mode]]
   - [[#navigation-and-workspaces][Navigation and workspaces]]
-    - [[#find-nextprevious-file][Find next/previous file]]
-    - [[#jumping-to-dirs-files-and-buffers][Jumping to dirs, files, and buffers]]
     - [[#project][Project]]
     - [[#dired][Dired]]
-      - [[#filename-normalization][Filename normalization]]
     - [[#easysession][Easysession]]
     - [[#ace-window][Ace Window]]
     - [[#transpose-frame][Transpose Frame]]
@@ -38,7 +33,6 @@
     - [[#corfu][Corfu]]
     - [[#consult][Consult]]
     - [[#ripgrep][ripgrep]]
-      - [[#ripgrepping-common-directories][ripgrepping common directories]]
   - [[#editing][Editing]]
     - [[#smartparens][Smartparens]]
     - [[#whole-line-or-region][Whole Line or Region]]
@@ -53,14 +47,12 @@
     - [[#attachments][Attachments]]
     - [[#links-and-ids][Links and IDs]]
     - [[#special-tags][Special tags]]
-      - [[#org-modern-tag-faces][Org Modern tag faces]]
     - [[#task-management][Task management]]
     - [[#capture-templates][Capture templates]]
     - [[#projects-areas-notes][Projects, areas, notes]]
     - [[#refiling][Refiling]]
     - [[#sorting-subtrees-and-buffer-formatting][Sorting subtrees and buffer formatting]]
     - [[#agenda][Agenda]]
-      - [[#custom-agenda-commands][Custom agenda commands]]
     - [[#checklists][Checklists]]
     - [[#org-modern][Org Modern]]
     - [[#org-node][Org Node]]
@@ -105,7 +97,8 @@ See headlines w/ =additional_setup= tag for features that require additional set
   ;; -*- lexical-binding: t; -*-
 #+end_src
 
-Set up [[https://github.com/progfolio/elpaca][Elpaca]]:
+***** Elpaca
+https://github.com/progfolio/elpaca
 
 #+begin_src elisp
   (setq package-enable-at-startup nil)
@@ -116,8 +109,7 @@ Set up [[https://github.com/progfolio/elpaca][Elpaca]]:
     (elpaca-use-package-mode))
 #+end_src
 
-Load local config:
-
+***** Local config
 #+begin_src elisp
   (let ((file (expand-file-name "local.el" user-emacs-directory)))
     (when (file-readable-p file)
@@ -133,7 +125,7 @@ Load local config:
 #+end_src
 
 ** Global utils
-*** System type
+***** System type
 #+begin_src elisp
   (defun my-macos-p ()
     (eq system-type 'darwin))
@@ -145,7 +137,7 @@ Load local config:
     (eq system-type 'windows-nt))
 #+end_src
 
-*** Slugs :dependencies:
+***** Slugs :dependencies:
 Dependencies:
 - [[https://flandrew.srht.site/listful/sw-emacs-slug.html][Slug]]
 - [[https://github.com/sindikat/unidecode][Unidecode]]
@@ -158,9 +150,7 @@ Dependencies:
   (use-package unidecode
     :ensure
     :defer)
-#+end_src
 
-#+begin_src elisp
   (defun my-slugify (s)
     (require 'slug)
     (require 'unidecode)
@@ -178,6 +168,7 @@ Dependencies:
     (thread-first s (truncate-string-to-width maxlen) slug-r-trim-dash))
 #+end_src
 
+******* Slug tests
 #+begin_src elisp :tangle no
   (ert-deftest test-slugs-slugify ()
     (should (equal (my-slugify "Привет Мир! 🙌") "privet-mir")))
@@ -201,28 +192,33 @@ Dependencies:
   (ert-run-tests-interactively "^test-slugs-")
 #+end_src
 
-** System :macOS:Windows:
-#+begin_src elisp
-  (setq create-lockfiles nil)
-  (setq make-backup-files nil)
-#+end_src
-
+** System
 #+begin_src elisp
   (setq delete-by-moving-to-trash t)
-#+end_src
 
-#+begin_src elisp
+  (setq create-lockfiles nil)
+  (setq make-backup-files nil)
+
   (setq global-auto-revert-non-file-buffers t)
-
   (global-auto-revert-mode +1)
 #+end_src
 
+***** Custom file
+#+begin_src elisp
+  (setq custom-file (expand-file-name "custom.el" user-emacs-directory))
+
+  (when (file-readable-p custom-file)
+    (load custom-file))
+#+end_src
+
+***** Encryption
 #+begin_src elisp
   (setq epg-pinentry-mode 'loopback)
   (setq epa-file-encrypt-to (list my-encrypt-to))
 #+end_src
 
-Tune performance per [[https://emacs-lsp.github.io/lsp-mode/page/performance/#performance][LSP Mode recommendations]]:
+***** Performance tuning
+[[https://emacs-lsp.github.io/lsp-mode/page/performance/#performance][LSP Mode recommendations]]
 
 #+begin_src elisp
   (setq read-process-output-max (* 1024 1024))
@@ -231,21 +227,16 @@ Tune performance per [[https://emacs-lsp.github.io/lsp-mode/page/performance/#pe
   (setq gc-cons-percentage 0.2)
 #+end_src
 
-#+begin_src elisp
-  (setq custom-file (expand-file-name "custom.el" user-emacs-directory))
-
-  (when (file-readable-p custom-file)
-    (load custom-file))
-#+end_src
-
-macOS: Make right option modifier behave like AltGr, so that I can use EurKEY keyboard layout.
+***** macOS: Right option modifier :macOS:
+Make right option modifier behave like AltGr, so that I can use EurKEY keyboard layout.
 
 #+begin_src elisp
   (when (my-macos-p)
     (setq mac-right-option-modifier 'none))
 #+end_src
 
-Windows: Set language environment to UTF-8. Don't remember the exact reason I added this. I think it was to have consistent line endings in files created on Windows and synced to macOS.
+***** Windows: Language environment :Windows:
+Set language environment to UTF-8. Don't remember the exact reason I added this. I think it was to have consistent line endings in files created on Windows and synced to macOS.
 
 #+begin_src elisp
   (when (my-windows-p)
@@ -315,8 +306,7 @@ https://protesilaos.com/emacs/modus-themes
     (modus-themes-variable-pitch-ui t))
 #+end_src
 
-Load the default theme on startup:
-
+***** Default theme
 #+begin_src elisp
   (defun my-modus-themes-load-default ()
     (when (bound-and-true-p my-modus-themes-default)
@@ -325,6 +315,7 @@ Load the default theme on startup:
   (add-hook 'elpaca-after-init-hook #'my-modus-themes-load-default)
 #+end_src
 
+***** Toggle theme
 #+begin_src elisp
   (defun my-modus-themes-toggle ()
     (interactive)
@@ -359,11 +350,21 @@ https://protesilaos.com/emacs/pulsar
 
 ** Interface and input
 #+begin_src elisp
+  (setq visible-bell t)
+
+  (fset 'yes-or-no-p 'y-or-n-p)
+
+  (repeat-mode +1)
+#+end_src
+
+***** Startup and scratch
+#+begin_src elisp
   (setq inhibit-startup-message t)
   (setq initial-major-mode 'text-mode)
   (setq initial-scratch-message "✅ All systems go! 🚀🪐✨")
 #+end_src
 
+***** Disabled UI
 #+begin_src elisp
   (scroll-bar-mode -1)
   (tool-bar-mode -1)
@@ -371,18 +372,7 @@ https://protesilaos.com/emacs/pulsar
   (tooltip-mode -1)
 #+end_src
 
-#+begin_src elisp
-  (setq visible-bell t)
-#+end_src
-
-#+begin_src elisp
-  (fset 'yes-or-no-p 'y-or-n-p)
-#+end_src
-
-#+begin_src elisp
-  (repeat-mode +1)
-#+end_src
-
+***** 0 prefix argument
 #+begin_src elisp
   (defun my-set-0-prefix-arg ()
     (interactive)
@@ -405,11 +395,13 @@ https://github.com/a13/reverse-im.el
 #+end_src
 
 ** Navigation and workspaces
+***** Window splitting
 #+begin_src elisp
   (setq split-width-threshold 160)
   (setq split-height-threshold nil)
 #+end_src
 
+***** Tab bar
 #+begin_src elisp
   (tab-bar-mode +1)
   (tab-bar-history-mode +1)
@@ -422,7 +414,7 @@ https://github.com/a13/reverse-im.el
     "<right>" #'tab-bar-history-forward)
 #+end_src
 
-*** Find next/previous file
+***** Find next/previous file
 Implementation inspired by [[https://emacs.stackexchange.com/a/12164][this answer on Stack Exchange]].
 
 #+begin_src elisp
@@ -456,7 +448,7 @@ Implementation inspired by [[https://emacs.stackexchange.com/a/12164][this answe
     "[" #'my-find-previous-file)
 #+end_src
 
-*** Jumping to dirs, files, and buffers
+***** Jumping to dirs, files, and buffers
 #+begin_src elisp
   (defmacro my-define-jump (name key target)
     `(progn
@@ -516,7 +508,7 @@ Implementation inspired by [[https://emacs.stackexchange.com/a/12164][this answe
     (add-hook 'dired-mode-hook #'dired-hide-details-mode))
 #+end_src
 
-**** Filename normalization
+***** Filename normalization
 #+begin_src elisp
   (defun my-normalize-filename (filename &optional prepend-ts time)
     (let* ((name (file-name-sans-extension filename))
@@ -542,6 +534,7 @@ Implementation inspired by [[https://emacs.stackexchange.com/a/12164][this answe
     (define-key dired-mode-map (kbd "C-c n") #'my-dired-normalize-filename))
 #+end_src
 
+****** Filename normalization tests
 #+begin_src elisp :tangle no
   (ert-deftest test-normalize-filename ()
     (should (equal (my-normalize-filename "Hello World.jpg") "hello-world.jpg"))
@@ -588,6 +581,7 @@ https://github.com/jamescherti/easysession.el
       visible-buffers))
 #+end_src
 
+***** Switch to main session
 #+begin_src elisp
   (defun my-easysession-switch-to-main ()
     (interactive)
@@ -596,6 +590,7 @@ https://github.com/jamescherti/easysession.el
   (define-key global-map (kbd "<f12> m") #'my-easysession-switch-to-main)
 #+end_src
 
+***** Reset session
 #+begin_src elisp
   (defun my-easysession-do-reset ()
     (when (and (boundp 'tab-bar-mode) tab-bar-mode)
@@ -641,14 +636,13 @@ https://github.com/emacsorphanage/transpose-frame
 
 ** Movement
 #+begin_src elisp
+  (global-subword-mode +1)
+
   (define-key global-map (kbd "M-g w") #'forward-to-word)
   (define-key global-map (kbd "M-g W") #'backward-to-word)
 #+end_src
 
-#+begin_src elisp
-  (global-subword-mode +1)
-#+end_src
-
+***** Pop mark
 #+begin_src elisp
   (defun my-pop-mark ()
     (interactive)
@@ -811,7 +805,7 @@ https://github.com/dajva/rg.el
                 ("C-x p G" . rg-project)))
 #+end_src
 
-**** ripgrepping common directories
+***** ripgrepping common directories
 #+begin_src elisp
   (defun my-rg-org-dir (arg)
     (interactive "P")
@@ -834,33 +828,20 @@ https://github.com/dajva/rg.el
 ** Editing
 #+begin_src elisp
   (setq save-interprogram-paste-before-kill t)
-#+end_src
 
-#+begin_src elisp
   (setq indent-tabs-mode nil)
   (setq tab-width 4)
-#+end_src
 
-#+begin_src elisp
   (setq require-final-newline t)
-#+end_src
 
-#+begin_src elisp
   (delete-selection-mode +1)
-#+end_src
 
-#+begin_src elisp
   (define-key global-map (kbd "M-z") #'zap-up-to-char)
   (define-key global-map (kbd "M-Z") #'zap-to-char)
-#+end_src
 
-#+begin_src elisp
   (define-key global-map (kbd "C-M-; d") #'duplicate-dwim)
-#+end_src
 
-#+begin_src elisp
   (define-key global-map (kbd "C-c d h") #'erase-buffer)
-
   (put 'erase-buffer 'disabled nil)
 #+end_src
 
@@ -989,16 +970,19 @@ https://github.com/bbatsov/crux
 #+end_src
 
 *** Org utils
+***** Org path
 #+begin_src elisp
   (defun my-org-path (path)
     (expand-file-name path my-org-dir))
 #+end_src
 
+***** Require at heading
 #+begin_src elisp
   (defun my-org-require-at-heading ()
     (unless (org-at-heading-p) (user-error "The cursor must be at a heading")))
 #+end_src
 
+***** Has tag
 #+begin_src elisp
   (defun my-org-has-tag-p (&rest tags)
     (let ((entry-tags (org-get-tags)))
@@ -1011,17 +995,20 @@ https://github.com/bbatsov/crux
           (apply 'my-org-has-tag-p tags)))))
 #+end_src
 
+***** Current org timestamp
 #+begin_src elisp
   (defun my-org-now-timestamp ()
     (format-time-string "[%Y-%m-%d %a %H:%M]"))
 #+end_src
 
+***** Goto first heading
 #+begin_src elisp
   (defun my-org-goto-first-heading ()
     (goto-char (point-min))
     (unless (org-at-heading-p) (org-forward-heading-same-level 1)))
 #+end_src
 
+***** Org template
 #+begin_src elisp
   (defun my-org-template (name)
     (expand-file-name (concat "templates/" name ".txt") user-emacs-directory))
@@ -1039,6 +1026,7 @@ https://github.com/bbatsov/crux
                                    (gnuplot . t))))
 #+end_src
 
+***** Copy src block
 #+begin_src elisp
   (defun my-org-copy-src-block ()
     (interactive)
@@ -1079,24 +1067,15 @@ https://github.com/yilkalargaw/org-auto-tangle
 #+begin_src elisp
   (with-eval-after-load 'org
     (require 'org-id))
-#+end_src
 
-#+begin_src elisp
   (define-key global-map (kbd "C-c o C-i") #'org-id-get-create)
-#+end_src
 
-#+begin_src elisp
   (define-key global-map (kbd "C-c l") #'org-store-link)
-#+end_src
 
-Store ID-links to org headings by default:
-
-#+begin_src elisp
   (setq org-id-link-to-org-use-id 'create-if-interactive-and-no-custom-id)
 #+end_src
 
-In some cases I want a file-link instead of an ID-link though:
-
+***** Store file link
 #+begin_src elisp
   (defun my-org-store-file-link ()
     (interactive)
@@ -1112,7 +1091,7 @@ In some cases I want a file-link instead of an ID-link though:
   (setq org-tags-exclude-from-inheritance '("refile" "agenda" "project" "area" "sort" "commit"))
 #+end_src
 
-**** Org Modern tag faces
+***** Org Modern tag faces
 :PROPERTIES:
 :ID:       f5ce4fdd-062d-4342-9289-9750c4fc2d27
 :END:
@@ -1129,13 +1108,12 @@ In some cases I want a file-link instead of an ID-link though:
 *** Task management
 #+begin_src elisp
   (setq org-log-done 'time)
-#+end_src
 
-#+begin_src elisp
   (setq org-priority-lowest 69)
   (setq org-priority-default 68)
 #+end_src
 
+***** Complete as won't do
 #+begin_src elisp
   (defun my-org-complete-as-will-not-do ()
     (interactive)
@@ -1160,6 +1138,7 @@ In some cases I want a file-link instead of an ID-link though:
     (add-hook 'org-after-todo-state-change-hook #'my-org-revert-will-not-do -10))
 #+end_src
 
+***** Touch heading
 #+begin_src elisp
   (defun my-org-touch-heading ()
     (interactive)
@@ -1169,6 +1148,7 @@ In some cases I want a file-link instead of an ID-link though:
     (define-key org-mode-map (kbd "C-c o t") #'my-org-touch-heading))
 #+end_src
 
+***** Remove prio when done
 #+begin_src elisp
   (defun my-org-remove-prio-when-done ()
     (ignore-errors
@@ -1194,6 +1174,7 @@ In some cases I want a file-link instead of an ID-link though:
 #+end_src
 
 *** Projects, areas, notes
+***** Create project
 #+begin_src elisp
   (defun my-org-create-project ()
     (interactive)
@@ -1235,6 +1216,7 @@ In some cases I want a file-link instead of an ID-link though:
   (define-key global-map (kbd "C-c o c p") #' my-org-create-project)
 #+end_src
 
+***** Archive project
 #+begin_src elisp
   (defun my-org-archive-project ()
     (interactive)
@@ -1266,6 +1248,7 @@ In some cases I want a file-link instead of an ID-link though:
     (define-key org-mode-map (kbd "C-c o z") #'my-org-archive-project))
 #+end_src
 
+***** Create area
 #+begin_src elisp
   (defun my-org-create-area ()
     (interactive)
@@ -1299,6 +1282,7 @@ In some cases I want a file-link instead of an ID-link though:
   (define-key global-map (kbd "C-c o c a") #'my-org-create-area)
 #+end_src
 
+***** Create notes
 #+begin_src elisp
   (defun my-org-create-notes ()
     (interactive)
@@ -1335,13 +1319,12 @@ In some cases I want a file-link instead of an ID-link though:
 *** Refiling
 #+begin_src elisp
   (setq org-refile-targets '((org-agenda-files :tag . "refile")))
-#+end_src
 
-#+begin_src elisp
   (setq org-refile-use-outline-path t)
   (setq org-outline-path-complete-in-steps nil)
 #+end_src
 
+***** Refile note
 #+begin_src elisp
   (defun my-org-do-refile-note (refile-f)
     (let ((original-targets org-refile-targets))
@@ -1410,19 +1393,16 @@ In some cases I want a file-link instead of an ID-link though:
 *** Agenda
 #+begin_src elisp
   (define-key global-map (kbd "C-c a") #'org-agenda)
-#+end_src
 
-#+begin_src elisp
   (setq org-agenda-files
         (list (expand-file-name "agenda" my-org-dir)
               (expand-file-name "agenda/projects" my-org-dir)
               (expand-file-name "agenda/areas" my-org-dir)))
-#+end_src
 
-#+begin_src elisp
   (setq org-agenda-hide-tags-regexp (rx (or "project" "area")))
 #+end_src
 
+***** Agenda commands buffer display
 #+begin_src elisp
   (add-to-list 'display-buffer-alist
                `(,(rx (or "*Org Agenda*" "*Agenda Commands*"))
@@ -1434,6 +1414,7 @@ In some cases I want a file-link instead of an ID-link though:
                  (dedicated . t)))
 #+end_src
 
+***** Agenda task prefix
 #+begin_src elisp
   (defun my-org-get-first-heading ()
     (save-excursion
@@ -1461,7 +1442,7 @@ In some cases I want a file-link instead of an ID-link though:
                                    (search . " %i %-20(my-org-agenda-category) ")))
 #+end_src
 
-**** Custom agenda commands
+***** Custom agenda commands
 #+begin_src elisp
   (defun my-org-day-agenda-task-prio-too-low-p ()
     (let ((priority (org-get-priority (thing-at-point 'line t))))
@@ -1502,6 +1483,7 @@ In some cases I want a file-link instead of an ID-link though:
 #+end_src
 
 *** Checklists
+***** Create checklist run
 #+begin_src elisp
   (defun my-checklist-create-run ()
     (interactive)
@@ -1751,6 +1733,7 @@ On macOS install deps via brew:
                   ("C-x 4 v" . vterm-other-window))))
 #+end_src
 
+***** Vterm conflicting keys
 #+begin_src elisp
   (defun my-vterm-unbind-conflicting-keys ()
     (local-unset-key (kbd "<f1>"))
@@ -1770,6 +1753,7 @@ On macOS install deps via brew:
   (add-hook 'vterm-mode-hook #'my-vterm-unbind-conflicting-keys)
 #+end_src
 
+***** Vterm project
 #+begin_src elisp
   (defun my-vterm-switch-to-new-buffer (name dir)
     (let ((default-directory dir))
@@ -1921,6 +1905,7 @@ https://github.com/karthink/gptel
      ("C-c m" . gptel-menu)))
 #+end_src
 
+***** Custom GPTel mode
 #+begin_src elisp
   (define-derived-mode my-gptel-mode markdown-mode "MyGPT")
 
@@ -1934,6 +1919,7 @@ https://github.com/karthink/gptel
   (add-hook 'my-gptel-mode-hook #'my-gptel-init)
 #+end_src
 
+***** GPTel send at end
 #+begin_src elisp
   (defun my-gptel-send-at-end ()
     (interactive)
@@ -1946,6 +1932,7 @@ https://github.com/karthink/gptel
     (define-key gptel-mode-map (kbd "C-c C-c") #'my-gptel-send-at-end))
 #+end_src
 
+***** GPTel erase buffer
 #+begin_src elisp
   (defun my-gptel-erase-buffer ()
     (interactive)
@@ -1979,6 +1966,7 @@ Depends on [[https://github.com/emacsorphanage/htmlize][HTMLize]] for exporting 
                 ("C-c M-z" . anki-editor-cloze-dwim)))
 #+end_src
 
+***** Custom Anki mode
 #+begin_src elisp
   (define-derived-mode my-anki-mode org-mode "Anki")
 
@@ -2003,6 +1991,7 @@ Setup on macOS:
   pipx install edge-tts
 #+end_src
 
+***** TTS voices
 #+begin_src elisp
   (defconst my-tts-voices '(("German" . ("de-DE-KatjaNeural"
                                          "de-DE-AmalaNeural"
@@ -2031,6 +2020,7 @@ Setup on macOS:
       (my-tts-random-voice language)))
 #+end_src
 
+***** Generate TTS
 #+begin_src elisp
   (defun my-tts-gen (start end &optional prefix)
     (interactive "r\nP")
@@ -2060,6 +2050,7 @@ Setup on macOS:
   (define-key my-anki-mode-map (kbd "C-c v g") #'my-tts-gen)
 #+end_src
 
+***** Play attached TTS MP3
 #+begin_src elisp
   (defun my-tts-play-attached-mp3 ()
     (interactive)
