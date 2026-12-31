@@ -229,6 +229,7 @@
 (my-define-jump my-jump-to-inbox            "i" (my-org-path "agenda/inbox.org"))
 (my-define-jump my-jump-to-calendar         "c" (my-org-path "agenda/calendar.org"))
 (my-define-jump my-jump-to-tasks            "t" (my-org-path "agenda/tasks.org"))
+(my-define-jump my-jump-to-journal          "j" (my-org-path "journal.org"))
 (my-define-jump my-jump-to-scratch          "x" (scratch-buffer))
 (my-define-jump my-jump-to-emacs-directory  "e" user-emacs-directory)
 (my-define-jump my-jump-to-config           "C" (expand-file-name "config.org" user-emacs-directory))
