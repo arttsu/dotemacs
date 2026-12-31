@@ -4,5 +4,4 @@
 :ID: %2$s
 :CREATED_AT: %3$s
 :END:
-** Commitments :agenda:commit:sort:
 ** Tasks :refile:sort:
