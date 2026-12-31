@@ -713,14 +713,15 @@
 (add-hook 'org-after-todo-state-change-hook #'my-org-remove-prio-when-done -10)
 
 (defun my-org-inbox-target ()
-  (let ((file (expand-file-name "agenda/inbox.org" my-org-dir)))
+  (let ((file (my-org-path "agenda/inbox.org")))
     `(file+headline ,file "Items")))
 
 (setq org-capture-templates
       `(("t" "to-do" entry ,(my-org-inbox-target) (file ,(my-org-template "todo")))
         ("n" "note" entry ,(my-org-inbox-target) (file ,(my-org-template "note")))
         ("l" "log" entry ,(my-org-inbox-target) (file ,(my-org-template "log")))
-        ("L" "log (including year)" entry ,(my-org-inbox-target) (file ,(my-org-template "log-with-year")))))
+        ("L" "log (including year)" entry ,(my-org-inbox-target) (file ,(my-org-template "log-with-year")))
+        ("j" "journal" entry (file+olp+datetree ,(my-org-path "journal.org")) "* %?")))
 
 (define-key global-map (kbd "<f6>") #'org-capture)
 
