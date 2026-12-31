@@ -372,11 +372,11 @@ https://protesilaos.com/emacs/pulsar
   (tooltip-mode -1)
 #+end_src
 
-***** 0 prefix argument
+***** 0 or 1 prefix argument
 #+begin_src elisp
-  (defun my-set-0-prefix-arg ()
-    (interactive)
-    (setq prefix-arg 0))
+  (defun my-set-0-prefix-arg (arg)
+    (interactive "P")
+    (if arg (setq prefix-arg 1) (setq prefix-arg 0)))
 
   (define-key global-map (kbd "<f5>") #'my-set-0-prefix-arg)
 #+end_src

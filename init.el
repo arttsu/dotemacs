@@ -148,9 +148,9 @@
 (menu-bar-mode -1)
 (tooltip-mode -1)
 
-(defun my-set-0-prefix-arg ()
-  (interactive)
-  (setq prefix-arg 0))
+(defun my-set-0-prefix-arg (arg)
+  (interactive "P")
+  (if arg (setq prefix-arg 1) (setq prefix-arg 0)))
 
 (define-key global-map (kbd "<f5>") #'my-set-0-prefix-arg)
 
