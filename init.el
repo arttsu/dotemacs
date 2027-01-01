@@ -778,7 +778,6 @@
            (archive-path (expand-file-name file-name archive-dir)))
       (unless (file-directory-p archive-dir) (make-directory archive-dir))
       (org-entry-put (point) "ARCHIVED" (my-org-now-timestamp))
-      (org-entry-put (point) "ROAM_EXCLUDE" "t")
       (save-buffer)
       (rename-file file-path archive-path)
       (set-visited-file-name archive-path)
@@ -1043,8 +1042,11 @@
   (org-mem-watch-dirs (list my-org-dir "~/stash"))
   (org-node-file-timestamp-format "%Y%m%dT%H%M%S-")
   (org-node-filter-fn (lambda (node)
-                        (and (string-match-p (rx line-start "~/" (or "org" "stash") "/") (org-mem-file node))
-                             (org-node-filter-no-roam-exclude-p node))))
+                        (let ((file (org-mem-file node)))
+                          (and
+                           (or (string-prefix-p "~/org/" file) (string-prefix-p "~/stash/" file))
+                           (not (string-prefix-p "~/org/agenda/projects/archive/" file))
+                           (org-node-filter-no-roam-exclude-p node)))))
   :config
   (org-mem-updater-mode)
   (org-node-cache-mode)
