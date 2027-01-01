@@ -482,7 +482,7 @@
 
 (setq save-interprogram-paste-before-kill t)
 
-(setq indent-tabs-mode nil)
+(setq-default indent-tabs-mode nil)
 (setq tab-width 4)
 
 (setq require-final-newline t)
