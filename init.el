@@ -1285,7 +1285,10 @@
           :request-params '(:tools [(:type "web_search")])))
   :bind
   (("C-c SPC" . gptel)
-   ("C-c m" . gptel-menu)))
+   ("C-c m" . gptel-menu))
+  :bind
+  (:map gptel-mode-map
+        ("C-c x" . gptel-abort)))
 
 (define-derived-mode my-gptel-mode markdown-mode "MyGPT")
 
@@ -1303,7 +1306,6 @@
   (deactivate-mark)
   (goto-char (point-max))
   (gptel-send))
-
 
 (with-eval-after-load 'gptel
   (define-key gptel-mode-map (kbd "C-c C-c") #'my-gptel-send-at-end))
