@@ -1170,7 +1170,8 @@ https://github.com/yilkalargaw/org-auto-tangle
           ("n" "note" entry ,(my-org-inbox-target) (file ,(my-org-template "note")))
           ("l" "log" entry ,(my-org-inbox-target) (file ,(my-org-template "log")))
           ("L" "log (including year)" entry ,(my-org-inbox-target) (file ,(my-org-template "log-with-year")))
-          ("j" "journal" entry (file+olp+datetree ,(my-org-path "journal.org")) "* %?")))
+          ("j" "journal" entry (file+olp+datetree ,(my-org-path "journal.org")) "* %?")
+          ("b" "bookmark" entry (file+headline ,(my-org-path "notes/bookmarks.org") "Inbox") (file ,(my-org-template "bookmark")))))
 
   (define-key global-map (kbd "<f6>") #'org-capture)
 #+end_src
